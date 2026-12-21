@@ -1,0 +1,31 @@
+name: CI
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check each Bash entry point
+        run: |
+          for script in scripts/*.sh; do
+            bash -n "$script"
+          done
+      - name: Run offline tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Check kit with no devices attached
+        run: |
+          # Doctor requires both tools. Permit only an empty device listing.
+          transport="$RUNNER_TEMP/empty-transport"
+          printf '%s\n' '#!/bin/sh' 'test "$#" -eq 1 && test "$1" = devices' > "$transport"
+          chmod 700 "$transport"
+          export ADB_BIN="$transport" FASTBOOT_BIN="$transport"
+          ./scripts/visor-doctor.sh --json

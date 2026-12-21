@@ -1,0 +1,9 @@
+{
+  "devices": [
+    {"id":"hw-signer-1","name":"Hardware Signer","category":"peripheral","model":"Spotpear ESP32-C3 1.44\"","usb":"303a:1001","firmware":"0.2.2 normal build","protocol":5,"tags":["CDC","USB-C"]},
+    {"id":"flipper-1","name":"flipper-demo","model":"Flipper Zero","category":"peripheral","usb":"0483:5740","firmware":"1.5.1","interfaces":["USB-C","BLE"]},
+    {"id":"watch-1","name":"Watch","model":"Waveshare ESP32-S3-Touch-AMOLED-2.06","category":"wearable","tags":["часы","ESP32-S3"]},
+    {"id":"devkit-1","name":"ESP32-DevKitC-V4","category":"board","chip":"ESP32","tags":["UART"]},
+    {"id":"android-1","name":"Spare Android","category":"phone","status":"unidentified"}
+  ]
+}

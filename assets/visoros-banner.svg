@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">VisorOS Mobile</title>
+  <desc id="desc">Own the hardware you paid for. An AI-native, MCP-first Linux and hardware OS with a vision of zero-barrier entry through a built-in agent.</desc>
+  <defs>
+    <linearGradient id="shell" x2="0" y2="1">
+      <stop stop-color="#f0f9ff"/><stop offset="1" stop-color="#7795ba"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="#bafcff"/><stop offset=".38" stop-color="#22D3EE"/><stop offset="1" stop-color="#06B6D4"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#06B6D4" stop-opacity=".85"/><stop offset="1" stop-color="#06B6D4" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M0 36V0H36" fill="none" stroke="#375479" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="shade">
+      <stop stop-color="#111827" stop-opacity="0"/><stop offset=".48" stop-color="#0B1020"/><stop offset="1" stop-color="#0B1020" stop-opacity=".3"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="360" fill="#0B1020"/>
+  <rect width="1200" height="360" fill="url(#grid)" opacity=".55"/>
+  <rect width="1200" height="360" fill="url(#shade)"/>
+  <ellipse cx="190" cy="179" rx="235" ry="213" fill="url(#halo)" opacity=".35"/>
+  <g stroke="#22D3EE" fill="none">
+    <circle cx="190" cy="180" r="151" opacity=".2" stroke-dasharray="2 6"/>
+    <path d="M0 180H45M335 180H369M190 0V39M190 321V360" opacity=".6"/>
+    <path d="M395 78H1104L1130 104H1200M395 290H1032L1058 264H1200" opacity=".28"/>
+    <path d="M395 78H470" stroke-width="4"/>
+    <path d="M1092 290L1104 278M1106 290L1118 278M1120 290L1132 278" stroke-width="4"/>
+    <circle cx="1032" cy="290" r="3" fill="#22D3EE"/>
+  </g>
+  <g transform="translate(36.4 26.4) scale(1.2)">
+  <g id="helmet">
+    <path fill="#111827" d="M25 92 48 53 89 26H167L208 53 231 92 216 163 154 229H102L40 163Z"/>
+    <path fill="url(#shell)" d="M26 94 49 53 90 26H166L207 53 230 94 176 77H80Z"/>
+    <path fill="#7998be" d="M26 94 49 53 90 26 66 64 105 77H80ZM230 94 207 53 166 26 190 64 151 77H176Z"/>
+    <path fill="#334766" d="M26 94 49 53 66 64ZM230 94 207 53 190 64Z"/>
+    <path fill="#0B1020" d="M102 25H154L145 39H111Z"/>
+    <path fill="#22D3EE" d="M115 31H141L139 34H117Z"/>
+    <ellipse cx="128" cy="121" rx="126" ry="52" fill="url(#halo)"/>
+    <path fill="url(#glass)" d="M26 101 128 117 230 101 208 132 153 145 128 166 103 145 48 132Z"/>
+    <path fill="none" stroke="#087e9d" stroke-width="2" d="M38 116 128 131 218 116M43 123 128 139 213 123" opacity=".8"/>
+    <path fill="#e1feff" d="M26 101 128 117 230 101 223 106 128 122 33 106Z"/>
+    <path fill="url(#shell)" d="M33 126 45 140 85 150 115 207 69 174 60 151 61 176 41 160ZM223 126 211 140 171 150 141 207 187 174 196 151 195 176 215 160Z"/>
+    <path fill="#435b7e" d="M69 174 85 150 115 207ZM187 174 171 150 141 207Z"/>
+    <path fill="#9bb6d7" d="M69 186 112 216H144L187 186 154 229H102Z"/>
+    <path fill="#22D3EE" d="M107 159 128 176 149 159 128 202Z"/>
+  </g>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="390" y="151" fill="#f3f8ff" font-size="78" font-weight="700" letter-spacing="-2">VisorOS <tspan fill="#22D3EE">Mobile</tspan></text>
+    <text x="395" y="198" fill="#f3f8ff" font-size="34" font-weight="700">Own the hardware you paid for.</text>
+    <g fill="#c6d6ed" font-size="26">
+      <text x="395" y="236">AI-native, MCP-first Linux &amp; hardware OS</text>
+      <text x="395" y="269" fill="#7debf9">Zero-barrier entry via a built-in agent</text>
+    </g>
+  </g>
+</svg>

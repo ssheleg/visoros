@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.apk
+*.img
+*.zip
+*.pem
+*.wheel
+*.whl
+registry.json
+.DS_Store
+
+visor-wallpaper.png
+active-mode.json

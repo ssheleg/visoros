@@ -1,0 +1,17 @@
+# package|category|role|source
+org.fdroid.fdroid|store|F-Droid|https://f-droid.org/
+dev.imranr.obtainium|store|Obtainium|https://github.com/ImranR98/Obtainium
+com.termux|linux|Termux|F-Droid
+com.termux.api|linux|Termux:API|F-Droid
+com.termux.widget|linux|Termux:Widget|F-Droid
+com.termux.boot|linux|Termux:Boot|F-Droid
+com.celzero.bravedns|network|RethinkDNS|F-Droid
+com.wireguard.android|network|WireGuard|F-Droid
+com.tailscale.ipn|network|Tailscale|https://tailscale.com/download/android
+org.cromite.cromite|browser|Cromite, probe WebUSB and Web Serial|https://github.com/uazo/cromite
+com.flipperdevices.app|usb|Flipper Mobile|https://github.com/flipperdevices/Flipper-Android-App
+de.kai_morich.serial_usb_terminal|usb|Serial USB Terminal, optional proprietary app|https://www.kai-morich.de/android/
+com.kunzisoft.keepass.free|vault|KeePassDX|F-Droid
+com.github.catfriend1.syncthingandroid|files|Syncthing-Fork|https://github.com/Catfriend1/syncthing-android
+app.organicmaps|maps|Organic Maps|F-Droid
+helium314.keyboard|input|HeliBoard|https://github.com/Helium314/HeliBoard

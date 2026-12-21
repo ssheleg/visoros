@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "mesh": {
+    "transport": ["Tailscale", "WireGuard"],
+    "bind_env": "VISOR_MESH_IP",
+    "range": "100.64.0.0/10",
+    "peer_policy": "explicit peers only, deny LAN and public ingress",
+    "public_ports": [],
+    "android_vpn": "one VpnService per profile, filter at exit or AFWall+ with root"
+  },
+  "inbound": {
+    "enabled": false,
+    "name": "Inbound OS Connector",
+    "protocols": ["MCP over HTTPS", "SSH forced command"],
+    "authentication": "peer ACL plus authenticated gateway",
+    "auth_env": "VISOR_GATEWAY_AUTH",
+    "require_estop_clear": true,
+    "methods": ["registry.search", "registry.show", "registry.stats"],
+    "shell": false
+  },
+  "mac_host": {
+    "enabled": false,
+    "direction": "bidirectional",
+    "require_estop_clear": true,
+    "auth_env": "VISOR_BRIDGE_AUTH",
+    "endpoints": {
+      "Mac Host Orchestrator": "VISOR_ORCHESTRATOR_URL",
+      "Mac Host Model Bridge": "VISOR_BRIDGE_URL",
+      "Custom OpenAI-Compatible Endpoint": "VISOR_CUSTOM_URL",
+      "Flipper Host Bridge": "VISOR_FLIPPER_URL",
+      "Codex": "VISOR_CODEX_URL",
+      "Ollama": "VISOR_OLLAMA_URL"
+    },
+    "offload": "approved public jobs via authenticated mesh proxy only"
+  },
+  "accounts": {
+    "openrouter": {"endpoint_env": "OPENROUTER_BASE_URL", "api_key_env": "OPENROUTER_API_KEY"},
+    "subscription_oauth": ["Codex CLI", "Claude Code", "Cursor"],
+    "self_hosted": {"endpoint_env": "VISOR_CUSTOM_URL", "api_key_env": "VISOR_CUSTOM_AUTH", "mesh_only": true},
+    "storage": "KeePassDX or private runtime environment file, chmod 600",
+    "forward_sessions": false
+  },
+  "hardware_bus": {
+    "default": "read_only",
+    "hw_signer": {"usb": "303a:1001", "client": "hw-signer/pwa", "deny": ["firmware", "PIN", "kc", "eFuse"]},
+    "flipper": {"usb": "0483:5740", "id": "flipper-demo", "exclusive": true},
+    "esp32": {"tool": "esptool", "bridges": ["CP210x", "CH340", "FTDI", "USB CDC"], "auto_select": false},
+    "registry": {"offline": true, "target_count": 221, "export": "export-sanitized"}
+  }
+}
