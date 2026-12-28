@@ -3,15 +3,15 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-22D3EE)](LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/ssheleg/visoros/ci.yml?branch=main&label=CI)](https://github.com/ssheleg/visoros/actions/workflows/ci.yml)
 [![Python and Bash tests](https://img.shields.io/badge/tests-Python%20%2B%20Bash-334766)](tests/test_kit.py)
-[![Visor Home 0.4.0](https://img.shields.io/badge/Visor_Home-0.4.0-40be72)](https://github.com/ssheleg/visoros/tree/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher)
+[![Visor Home 0.4.0](https://img.shields.io/badge/Visor_Home-0.4.0-40be72)](https://github.com/ssheleg/visoros/blob/33392b3dbb9f2978520da42a865b1b922fabae23/launcher/README.md)
 
-[English](README.md) · [Русский](README-RU.md)
+[Launcher guide](LAUNCHER.md) · [Architecture](ARCHITECTURE.md) · [Device guide](TUTORIAL.md)
 
 # VisorOS
 
 **Build a phone dashboard, then give an old Android a job.** Visor Home 0.4.0 is a launcher you can try without root. Put project charts, an ASCII weather map and device readings on separate desks. Add [HomeDroid](https://github.com/sudiptacmd/homedroid/releases/tag/v2.1.1) to use the phone as a file server, a small web host or an MQTT broker.
 
-[Launcher source](https://github.com/ssheleg/visoros/tree/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher) · [Android build guide](https://github.com/ssheleg/visoros/blob/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher/README.md) · [Widget kit](https://github.com/ssheleg/visoros/tree/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher/kit) · [Home server guide](https://github.com/ssheleg/visoros/blob/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher/HOMEDROID.md)
+[Launcher source](https://github.com/ssheleg/visoros/tree/33392b3dbb9f2978520da42a865b1b922fabae23/launcher) · [Android build guide](https://github.com/ssheleg/visoros/blob/33392b3dbb9f2978520da42a865b1b922fabae23/launcher/README.md) · [Widget kit](https://github.com/ssheleg/visoros/tree/33392b3dbb9f2978520da42a865b1b922fabae23/launcher/kit) · [Home server guide](https://github.com/ssheleg/visoros/blob/33392b3dbb9f2978520da42a865b1b922fabae23/launcher/HOMEDROID.md)
 
 <p align="center">
   <img src="assets/home-040.svg" width="32%" alt="Visor Home with the clock, ASCII map and system readings"/>
@@ -19,7 +19,7 @@
   <img src="assets/server-040.svg" width="32%" alt="HomeDroid service planner showing the sensor preset"/>
 </p>
 
-*Vector previews from the public build. The interface is in Russian. Station 07 uses sample data.*
+*English previews from the public build. Station 07 uses sample data. Choose another language in Settings → Language.*
 
 ## Try the launcher on your computer
 
@@ -27,19 +27,19 @@ The Android toolkit lives on `main`. The commands below open the **0.4.0 develop
 
 ```bash
 git clone --no-checkout https://github.com/ssheleg/visoros.git visor-home-040
-git -C visor-home-040 checkout --detach dc125e5b6b7cf974f5225445b95e99c645be491d
+git -C visor-home-040 checkout --detach 33392b3dbb9f2978520da42a865b1b922fabae23
 python3 -B visor-home-040/launcher/pack.py visor-home-040/Visor-Home.html
 ```
 
-Open `visor-home-040/Visor-Home.html` in your browser. Select **+ → Панель из файла** and choose [example.json](https://github.com/ssheleg/visoros/blob/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher/kit/example.json) from `launcher/kit`. Change a value in your local file and import it again to refresh the chart. App launching and Android widgets require the Android build.
+Open `visor-home-040/Visor-Home.html` in your browser. Select **+ → Panel from file** and choose [example.json](https://github.com/ssheleg/visoros/blob/33392b3dbb9f2978520da42a865b1b922fabae23/launcher/kit/example.json) from `launcher/kit`. Change a value in your local file and import it again to refresh the chart. App launching and Android widgets require the Android build.
 
 ## Turn a spare phone into a server
 
 1. **Check the architecture.** Use the ABI of the installed Android system. A 64-bit processor can run a 32-bit OS. On ARMv7, start with file transfers and Syncthing. HomeDroid 2.1.1 requires a supported 64-bit system for Jellyfin, Immich and Home Assistant.
-2. **Plan the workload.** Open **Сервер → Домашний сервер → Подобрать модули**. Choose files and web hosting, sensors or media. Visor estimates storage and RAM. Saving a plan leaves the phone unchanged apart from your selection.
+2. **Plan the workload.** Open **Server → Home server → Choose modules**. Choose files and web hosting, sensors or media. Visor estimates storage and RAM. Saving a plan leaves the phone unchanged apart from your selection.
 3. **Set up HomeDroid separately.** Create the administrator account on a trusted network. Enable one service at a time and test a restore before relying on the phone for backups. Return to Visor to connect the status and dock clock widgets through Android.
 
-The [snapshot adapter](https://github.com/ssheleg/visoros/blob/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher/homedroid_snapshot.py) converts a previously authorized status export into a small, dated file for a second phone. It keeps numeric readings and omits network addresses, names and credentials.
+The [snapshot adapter](https://github.com/ssheleg/visoros/blob/33392b3dbb9f2978520da42a865b1b922fabae23/launcher/homedroid_snapshot.py) converts a previously authorized status export into a small, dated file for a second phone. It keeps numeric readings and omits network addresses, names and credentials.
 
 **Test status.** The launcher and the handoff to HomeDroid were tested on an Android 16 emulator through the widget permission prompts. Long-running services, power use and recovery still need testing on physical phones. The launcher uses a temporary signing identity for each lab build. Export your layout before removing a trial build.
 
@@ -47,7 +47,7 @@ The [snapshot adapter](https://github.com/ssheleg/visoros/blob/dc125e5b6b7cf974f
 
 | Goal | Start here |
 | --- | --- |
-| Customize your Android home screen | [Visor Home 0.4.0](https://github.com/ssheleg/visoros/tree/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher) runs on Android 10 or later. Try it from the app drawer before changing your default Home. |
+| Customize your Android home screen | [Visor Home 0.4.0](https://github.com/ssheleg/visoros/blob/33392b3dbb9f2978520da42a865b1b922fabae23/launcher/README.md) runs on Android 10 or later. Try it from the app drawer before changing your default Home. |
 | Explore hardware without a phone | The [Mobile toolkit quickstart](#quickstart) finds an ESP32 in an example inventory and previews Linux setup. |
 | Develop a native OS or a board port | The [roadmap](ROADMAP.md) covers native Linux, single-board computers and agent integrations. A flashable phone image is outside this preview. |
 
@@ -91,7 +91,9 @@ Doctor needs both `adb` and `fastboot`. `ok` describes the kit. `adb_ready` also
 
 ### 4. Optional GSI plan
 
-**Unlocking or flashing can erase data and leave a phone unbootable.** Back up first and verify a recovery path. Follow the [device guide (RU)](TUTORIAL-RU.md). For a compatible Treble device, set `CODENAME` to the exact device code, `SYSTEM_IMG` to the extracted `system.img` path and `SYSTEM_SHA256` to its trusted SHA-256 digest.
+Verified with tests and mocks. Downloading and flashing the base image requires a connected Android device or its exact model.
+
+**Unlocking or flashing can erase data and leave a phone unbootable.** Back up first and verify a recovery path. Follow the [device guide](TUTORIAL.md). For a compatible Treble device, set `CODENAME` to the exact device code, `SYSTEM_IMG` to the extracted `system.img` path and `SYSTEM_SHA256` to its trusted SHA-256 digest.
 
 ```bash
 ./scripts/wipe-and-flash.sh --dry-run --mode gsi \
@@ -149,6 +151,6 @@ Start with [contribution guidelines](CONTRIBUTING.md) and the [code of conduct](
 - **Device profiles** need a codename, recovery procedure and synthetic detection fixture.
 - **Hardware connectors** can start with one read-only operation and a disconnect test.
 - **Authorized security modules** need a defined lab scope and an ESTOP refusal test.
-- **Docs and translations** can improve the [architecture guide (RU)](ARCHITECTURE-RU.md), tutorial or a command example.
+- **Docs and app localization** can improve the [architecture guide](ARCHITECTURE.md), tutorial or a command example.
 
 Read the [research and adoption matrix](docs/RESEARCH.md) for the reasoning behind these choices. Contributions are covered by the [MIT license](LICENSE).

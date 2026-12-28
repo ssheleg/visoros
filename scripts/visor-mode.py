@@ -90,7 +90,7 @@ def options():
         if name == 'set':
             p.add_argument('mode', choices=MODES)
             p.add_argument('--model')
-            p.add_argument('--reload-cmd', help='Доверенная локальная команда без оболочки')
+            p.add_argument('--reload-cmd', help='Trusted local command to run without a shell')
             p.add_argument('--dry-run', action='store_true')
         else:
             p.add_argument('--json', action='store_true')
@@ -107,7 +107,7 @@ def show(data, as_json):
 
 def guard(mode, reload):
     if stopped() and (mode == 'unlock' or reload):
-        sys.exit('ESTOP ACTIVE. Переход в unlock и перезагрузка запрещены.')
+        sys.exit('ESTOP ACTIVE. Switching to unlock mode and reloading are blocked.')
 
 
 def main():
@@ -135,22 +135,22 @@ def main():
              args.json)
         return
     if any(path.resolve() == Path(name).expanduser().resolve() for name in FLAGS if name):
-        sys.exit('ESTOP нельзя использовать как файл состояния.')
+        sys.exit('The ESTOP flag cannot serve as the state file.')
     mode = args.mode
     model = defaults[mode] if args.model is None else args.model
     if model not in routes[mode]:
-        sys.exit('Модель недоступна для выбранного режима. Проверьте models.')
+        sys.exit('Model unavailable in this mode. Run models to see the available options.')
     command = []
     if args.reload_cmd is not None:
         command = shlex.split(args.reload_cmd)
         if (not command or not all(re.fullmatch(r'[a-zA-Z0-9_@./:+-]+', s) for s in command)
                 or Path(command[0]).name in ('sh','bash','dash','zsh','fish','env','sudo')
                 or any(s in ('-c', '-e', '--eval') for s in command[1:])):
-            sys.exit('Укажите доверенный обработчик без оболочки и управляющих символов.')
+            sys.exit('Use a trusted handler without a shell or control characters.')
     guard(mode, command)
     data = dict(mode=mode, model=model, endpoint_env=routes[mode][model], reload_needed=True)
     print('PLAN' if args.dry_run else 'SET', mode, model, data['endpoint_env'])
-    print('RELOAD', command[0] if command else 'нужна перезагрузка оркестратора')
+    print('RELOAD', command[0] if command else 'orchestrator reload required')
     if args.dry_run:
         return
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -168,7 +168,7 @@ def main():
                                         VISOR_STATE=str(path.absolute()), VISOR_CONFIG=str(config.absolute()),
                                         ESTOP_PATHS=os.pathsep.join(FLAGS)))
             except (OSError, subprocess.SubprocessError):
-                sys.exit('Профиль сохранён. Перезагрузка не подтверждена.')
+                sys.exit('Profile saved. Could not confirm the reload.')
             guard(mode, command)
             save(path, dict(data, reload_needed=False))
     finally:
@@ -179,4 +179,4 @@ if __name__ == '__main__':
     try:
         main()
     except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError):
-        sys.exit('Ошибка профиля. Проверьте конфигурацию, состояние и права доступа.')
+        sys.exit('Profile error. Check the configuration, state file and permissions.')

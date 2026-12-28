@@ -4,7 +4,7 @@ if ! command -v python3 >/dev/null; then
     if [[ ${1:-} == --json ]]; then
         echo '{"ok":false,"tools":{"python3":false}}'
     else
-        echo "Не найден python3"
+        echo "python3 not found"
     fi
     exit 1
 fi

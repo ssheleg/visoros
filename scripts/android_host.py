@@ -22,13 +22,13 @@ PIXEL = set(('tokay caiman komodo comet shiba husky akita panther cheetah lynx '
 LINEAGE = set(('guacamole fajita enchilada beryllium alioth dumpling cheeseburger sargo '
                'bonito lavender sweet kebab lemonade lemonadep instantnoodle hotdog '
                'redfin bramble sunfish coral flame crosshatch blueline').split())
-CONNECT = 'Нет доступного Android. Подключите USB-кабель с данными, разрешите отладку USB или войдите в fastboot.'
-UNAUTHORIZED = ('Телефон подключён, но отладка не авторизована: разблокируйте экран, '
-                'нажмите «Разрешить отладку по USB» и поставьте галочку '
-                '«Всегда разрешать с этого компьютера»')
+CONNECT = 'No Android device available. Connect a USB data cable and authorize USB debugging, or enter fastboot mode.'
+UNAUTHORIZED = ('USB debugging is not authorized. Unlock the connected phone, '
+                'verify the computer fingerprint and confirm “Allow USB debugging”. '
+                'Select “Always allow from this computer” only for a trusted computer.')
 XIAOMI = set('angelican angelica cattail dandelion lavender sweet beryllium alioth'.split())
-MI_UNLOCK = ('Xiaomi/MIUI: включите OEM Unlocking, привяжите Mi Account через мобильные данные SIM '
-             'в «Статус Mi Unlock». Нужен Mi Unlock Tool (возможна пауза 72–168 ч). Разблокировка стирает данные.')
+MI_UNLOCK = ('On Xiaomi devices running MIUI, enable OEM unlocking and link your Mi Account over mobile data '
+             'in Mi Unlock status. Mi Unlock Tool may require you to wait 72 to 168 hours. Unlocking erases your data.')
 
 
 def require(condition, message):
@@ -39,7 +39,7 @@ def require(condition, message):
 def read(*cmd, optional=False):
     p = subprocess.run(cmd, capture_output=True, text=True, errors='replace', timeout=15)
     if p.returncode:
-        require(optional, f'Не удалось выполнить {cmd[1]}')
+        require(optional, f'Could not run {cmd[1]}')
         return ''
     # Fastboot reports getvar on stderr, adb may report daemon startup there.
     return (p.stdout + ('\n' + p.stderr if 'getvar' in cmd else '')).strip()
@@ -80,15 +80,15 @@ def discover(adb_only=False, passive=False):
         elif shutil.which(binary):
             listing = read(binary, 'devices')
         else:
-            require(mode.upper() + '_BIN' not in os.environ, f'Не найден {mode}')
+            require(mode.upper() + '_BIN' not in os.environ, f'Could not find {mode}')
             continue
         for line in listing.splitlines():
             if not line.strip() or line.startswith(('List of devices attached', '* daemon')):
                 continue
             fields = line.split()
-            require(len(fields) >= 2, 'Неизвестный ответ транспорта')
+            require(len(fields) >= 2, 'Unexpected transport response')
             devices.append((mode, fields[0], fields[1]))
-    require(len(devices) <= 1, 'Подключите ровно одно устройство')
+    require(len(devices) <= 1, 'Connect exactly one device')
     return devices[0] if devices else ('none', '', 'unavailable' if unavailable else '')
 
 
@@ -124,25 +124,25 @@ def recommendation(d):
     note = ''
     if (code in XIAOMI or d.get('miui_version') or
             (d.get('manufacturer') or '').lower() in ('xiaomi', 'redmi', 'poco')):
-        note = (' ' + MI_UNLOCK + ' Для GSI проверьте совместимый vbmeta и отключение AVB/dm-verity. '
-                'При is-logical:system=yes нужен fastbootd.')
+        note = (' ' + MI_UNLOCK + ' For a GSI, verify vbmeta compatibility and the AVB/dm-verity requirements. '
+                'If is-logical:system=yes, the device requires fastbootd.')
     if code in PIXEL:
-        return ('GrapheneOS. Проверьте поддержку модели и OEM Unlocking. '
-                'Web https://grapheneos.org/install/web или CLI https://grapheneos.org/install/cli')
+        return ('GrapheneOS. Check device support and OEM unlocking. '
+                'Web https://grapheneos.org/install/web or CLI https://grapheneos.org/install/cli')
     if code in LINEAGE:
-        return (f'LineageOS. Проверьте вариант и актуальные сборки https://wiki.lineageos.org/devices/{code}/ . '
-                'При mainline-поддержке оцените postmarketOS.' + note)
+        return (f'LineageOS. Check the device variant and current builds at https://wiki.lineageos.org/devices/{code}/ '
+                'Consider postmarketOS if the mainline kernel supports this device.' + note)
     if d['treble']:
-        layout = {True: 'A/B', False: 'A-only', None: 'слоты неизвестны'}[d['ab']]
-        image = 'уточните ABI и разметку'
+        layout = {True: 'A/B', False: 'A-only', None: 'unknown slot layout'}[d['ab']]
+        image = 'check the ABI and partition layout'
         if d['abi'] == 'arm64-v8a' and d['ab'] is not None:
-            image = 'arm64_bvN' if d['ab'] else 'arm64_avN либо arm64_bvN при system-as-root'
+            image = 'arm64_bvN' if d['ab'] else 'arm64_avN or arm64_bvN for system-as-root'
         elif (d['abi'] == 'armeabi-v7a' and not d.get('abi_list64')
               and 'arm64' not in (d.get('abi_list') or '')):
-            image = 'a64_bvN (32-bit userspace, формат A/B) только после подтверждения binder64 и system-as-root'
-        return (f'Project Treble AOSP GSI, {layout}, {image}, vanilla без GApps. '
-                'Проверьте system-as-root и vendor. VNDKLite только по требованиям порта.' + note)
-    return 'Недостаточно данных. Проверьте поддержку модели и Treble в Android через adb.' + note
+            image = 'a64_bvN (32-bit userspace, A/B format) only after confirming binder64 and system-as-root'
+        return (f'Project Treble AOSP GSI, {layout}, {image}, vanilla without GApps. '
+                'Verify system-as-root and vendor compatibility. Use VNDKLite only if the port requires it.' + note)
+    return 'Insufficient information. Check device support and use adb to verify Treble support in Android.' + note
 
 
 def detect(args):
@@ -155,7 +155,7 @@ def detect(args):
     d.update(mode=mode, serial=serial or None, state=state or 'none')
     # Doctor only needs the transport state. Never start a client in passive mode.
     if mode == 'adb' and args.passive and 'ADB_BIN' not in os.environ:
-        d['recommendation'] = 'Для проверки свойств запустите detect-device.sh без --passive.'
+        d['recommendation'] = 'Run detect-device.sh without --passive to inspect device properties.'
         print(json.dumps(d, ensure_ascii=False) if args.json else f'{mode} {serial} {state}')
         return
     if mode != 'none':
@@ -178,7 +178,7 @@ def detect(args):
         d['dynamic_partitions'] = boolean(var(serial, 'is-logical:system'))
     d['recommendation'] = recommendation(d) if mode != 'none' else (state + ' ' + CONNECT).strip()
     if state == 'unavailable':
-        d['recommendation'] = 'Сервер adb недоступен. Авторизация неизвестна. Проверьте подключение в обычном терминале.'
+        d['recommendation'] = 'The adb server is unavailable. Authorization status is unknown. Check the connection in a local terminal.'
     if state == 'unauthorized':
         d['recommendation'] = 'unauthorized: ' + UNAUTHORIZED
     if args.json:
@@ -206,106 +206,106 @@ def expected_hash(args, image):
             m = re.fullmatch(r'([A-Fa-f0-9]{64})(?:[ \t]+\*?(.+))?', line)
             if m and (m[2] == image.name or (not m[2] and len(lines) == 1)):
                 matches.append(m[1])
-        require(len(matches) == 1, 'Нужна одна контрольная сумма SHA-256 для файла')
+        require(len(matches) == 1, 'Provide exactly one SHA-256 checksum for this file')
         return matches[0].lower()
-    require(re.fullmatch('[a-fA-F0-9]{64}', args.sha256), 'Некорректный SHA-256')
+    require(re.fullmatch('[a-fA-F0-9]{64}', args.sha256), 'Invalid SHA-256 digest')
     return args.sha256.lower()
 
 
 def flash(args):
     require(not args.force_generic_unlock or args.unlock_bootloader,
-            '--force-generic-unlock требует --unlock-bootloader')
+            '--force-generic-unlock requires --unlock-bootloader')
     require((args.vbmeta is None) == (args.vbmeta_sha256 is None),
-            'Укажите вместе --vbmeta и --vbmeta-sha256')
+            'Specify --vbmeta and --vbmeta-sha256 together')
     image = Path(args.image).absolute()
     require(image.is_file() and image.stat().st_size and not image.is_symlink(),
-            'Нужен непустой обычный файл образа')
+            'The image must be a nonempty regular file')
     expected = expected_hash(args, image)
     originals = {image: image.stat()}
     if args.vbmeta is not None:
-        require(args.mode == 'gsi', 'vbmeta допустим только в режиме gsi')
+        require(args.mode == 'gsi', 'vbmeta is only supported in gsi mode')
         vbmeta = Path(args.vbmeta).absolute()
         require(vbmeta.suffix.lower() == '.img' and not vbmeta.is_symlink()
                 and vbmeta.is_file() and vbmeta.stat().st_size and not vbmeta.samefile(image),
-                'Нужен отдельный непустой обычный файл vbmeta .img')
+                'Use a separate nonempty regular .img file for vbmeta')
         originals[vbmeta] = vbmeta.stat()
         require(re.fullmatch('[a-fA-F0-9]{64}', args.vbmeta_sha256)
-                and checksum(vbmeta) == args.vbmeta_sha256.lower(), 'SHA-256 vbmeta не совпадает')
-    require(checksum(image) == expected, 'SHA-256 не совпадает')
-    require(re.fullmatch('[A-Za-z0-9_.-]+', args.expected_codename), 'Некорректный codename')
+                and checksum(vbmeta) == args.vbmeta_sha256.lower(), 'The vbmeta SHA-256 digest does not match')
+    require(checksum(image) == expected, 'The image SHA-256 digest does not match')
+    require(re.fullmatch('[A-Za-z0-9_.-]+', args.expected_codename), 'Invalid device codename')
     if args.mode == 'factory':
         require(image.suffix.lower() == '.zip' and zipfile.is_zipfile(image),
-                'Нужен совместимый fastboot update ZIP')
+                'A compatible fastboot update ZIP is required')
         with zipfile.ZipFile(image) as archive:
             require('android-info.txt' in archive.namelist() and 'boot.img' in archive.namelist(),
-                    'Не найден внутренний fastboot update ZIP')
+                    'Could not find the inner fastboot update ZIP')
     else:
-        require(image.suffix.lower() == '.img', 'Нужен распакованный файл .img')
+        require(image.suffix.lower() == '.img', 'Use an extracted .img file')
     mode, serial, state = discover()
     require((mode, state) in [('adb','device'), ('fastboot','fastboot')], CONNECT)
     code, lock = identity(mode, serial)
-    require(code == args.expected_codename, 'Codename не совпадает с устройством')
+    require(code == args.expected_codename, 'The codename does not match the device')
     print(f'{mode} {serial} {code} {lock} SHA-256 OK')
-    require(lock != 'unknown', 'Невозможно подтвердить состояние загрузчика')
+    require(lock != 'unknown', 'Could not verify the bootloader state')
     if lock == 'locked' and args.unlock_bootloader and not args.force_generic_unlock:
         require(code.lower() not in XIAOMI and not (
             mode == 'adb' and prop(serial, 'ro.miui.ui.version.name')), MI_UNLOCK)
     if mode == 'adb':
-        require(not args.apply, 'Войдите в fastboot и повторите проверку')
+        require(not args.apply, 'Enter fastboot mode and repeat the check')
         print('PLAN adb -s', serial, 'reboot bootloader')
-        print('Повторите проверку в fastboot перед записью. Режим', args.mode)
+        print('Repeat the check in fastboot mode before writing. Selected mode', args.mode)
         return
 
     def execute(*action):
         if args.apply:
             require(discover() == (mode, serial, state) and identity(mode, serial) == (code, lock),
-                    'Устройство или состояние загрузчика изменилось')
+                    'The device or bootloader state changed')
             for path, original in originals.items():
                 current = path.stat()
                 require(not path.is_symlink() and os.path.samestat(original, current)
                         and original.st_ctime_ns == current.st_ctime_ns
-                        and original.st_size == current.st_size, 'Файл образа изменился')
+                        and original.st_size == current.st_size, 'The image file changed')
         run(args.apply, FASTBOOT, '-s', serial, *action)
 
     if lock == 'locked':
-        require(args.unlock_bootloader, 'Загрузчик заблокирован. Разблокировка стирает данные.')
-        require(boolean(var(serial, 'is-userspace')) is not True, 'Войдите в bootloader')
+        require(args.unlock_bootloader, 'The bootloader is locked. Unlocking erases your data.')
+        require(boolean(var(serial, 'is-userspace')) is not True, 'Enter bootloader mode')
         execute('flashing', 'unlock')
-        print('Подтвердите на телефоне. Прошивка не начата. Повторите проверку после разблокировки.')
+        print('Confirm on the phone. Flashing has not started. Repeat the check after unlocking.')
         return
-    require(not args.unlock_bootloader, 'Уже разблокирован. Повторите без флага разблокировки.')
+    require(not args.unlock_bootloader, 'The bootloader is already unlocked. Retry without the unlock flag.')
     if args.mode == 'factory':
         execute('-w', 'update', image)
     else:
         if args.mode == 'gsi':
             if boolean(var(serial, 'is-logical:system')):
-                require(boolean(var(serial, 'is-userspace')), 'Для logical system нужен fastbootd')
+                require(boolean(var(serial, 'is-userspace')), 'A logical system partition requires fastbootd')
             if args.vbmeta is not None:
-                print('Внимание: запись vbmeta отключает AVB/dm-verity. После записи system будет сброс данных.')
+                print('Warning! Flashing vbmeta disables AVB/dm-verity. Flashing the system image is followed by a data wipe.')
                 execute('--disable-verity', '--disable-verification', 'flash', 'vbmeta', vbmeta)
             execute('flash', 'system', image)
             execute('-w')
         else:
             size = var(serial, 'partition-size:recovery')
-            require(size and int(size, 16) >= image.stat().st_size, 'Не подтверждён размер recovery')
+            require(size and int(size, 16) >= image.stat().st_size, 'Could not verify that the recovery partition is large enough')
             execute('flash', 'recovery', image)
-            print('Сброс и установка ОС отдельно по инструкции recovery для вашей модели.')
+            print('Follow the recovery guide for your device to wipe data and install the OS separately.')
 
 
 def provision(args):
-    require(not args.push_runtime or args.push_linux_setup, "--push-runtime требует --push-linux-setup")
+    require(not args.push_runtime or args.push_linux_setup, "--push-runtime requires --push-linux-setup")
     apply = not args.dry_run
     if args.dns_host:
         require(not args.skip_hardening and len(args.dns_host) <= 253 and
                 re.fullmatch(r'(?:[a-zA-Z0-9][a-zA-Z0-9-]{0,62}\.)+[a-zA-Z]{2,63}', args.dns_host),
-                'Укажите DNS-имя провайдера DoT')
+                'Specify the DNS hostname of the DoT provider')
     serial = 'SERIAL'
     if apply:
         mode, serial, state = discover(adb_only=True)
         require((mode, state) == ('adb', 'device'), CONNECT)
     adb = [ADB, '-s', serial]
     if args.apk_dir:
-        require(args.apk_dir.is_dir(), 'Нет каталога APK')
+        require(args.apk_dir.is_dir(), 'APK directory not found')
     if not args.skip_apk:
         installed = set()
         if apply:
@@ -318,11 +318,11 @@ def provision(args):
             if 'package:' + package in installed:
                 print('OK', package)
             elif apk and apk.is_file():
-                require(not apk.is_symlink() and apk.stat().st_size, 'Некорректный APK')
+                require(not apk.is_symlink() and apk.stat().st_size, 'Invalid APK')
                 if apply:
-                    require(shutil.which('aapt'), 'Для проверки APK нужны Android SDK Build Tools (aapt)')
+                    require(shutil.which('aapt'), 'Android SDK Build Tools (aapt) are required to verify the APK')
                     manifest = read('aapt', 'dump', 'badging', str(apk.absolute()))
-                    require(manifest.startswith(f"package: name='{package}'"), 'Другой package ID')
+                    require(manifest.startswith(f"package: name='{package}'"), 'Package ID mismatch')
                 run(apply, *adb, 'install', '-r', apk.absolute())
             else:
                 print('MANUAL', package, category, role, source, sep=' | ')
@@ -357,7 +357,7 @@ def provision(args):
         for path in (HERE / 'visor-mode.py', HERE / 'visor-mode.sh', CONFIG / 'connectors.example.yaml'):
             run(apply, *adb, 'push', path, dest + path.name)
     if args.registry_export:
-        require(args.registry_export.is_file(), 'Нет публичного индекса')
+        require(args.registry_export.is_file(), 'Public index not found')
         if apply:
             with tempfile.TemporaryDirectory() as work:
                 export = Path(work) / 'registry.json'
@@ -373,7 +373,7 @@ def main():
     sub = parser.add_subparsers(required=True)
     detection = sub.add_parser('detect', allow_abbrev=False)
     detection.add_argument('--json', action='store_true')
-    detection.add_argument('--passive', action='store_true', help='Только состояние adb без запуска сервера')
+    detection.add_argument('--passive', action='store_true', help='Read adb status without starting the server')
     detection.set_defaults(func=detect)
     flashing = sub.add_parser('flash', allow_abbrev=False)
     flashing.set_defaults(func=flash)
@@ -387,8 +387,8 @@ def main():
     action.add_argument('--apply', action='store_true')
     action.add_argument('--dry-run', action='store_true')
     flashing.add_argument('--unlock-bootloader', action='store_true')
-    flashing.add_argument('--force-generic-unlock', action='store_true', help='Разрешить стандартную разблокировку Xiaomi')
-    flashing.add_argument('--vbmeta', help='Отдельный образ vbmeta.img для GSI')
+    flashing.add_argument('--force-generic-unlock', action='store_true', help='Allow the standard bootloader unlock operation on Xiaomi devices')
+    flashing.add_argument('--vbmeta', help='Separate vbmeta.img file for a GSI')
     flashing.add_argument('--vbmeta-sha256')
     setup = sub.add_parser('provision', allow_abbrev=False)
     setup.set_defaults(func=provision)
@@ -405,4 +405,4 @@ if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
-        sys.exit(f'Ошибка: {error}')
+        sys.exit(f'Error: {error}')

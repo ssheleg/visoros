@@ -151,7 +151,7 @@ def main():
             device.update(usb_fallback())
         device = {k:v for k,v in device.items() if v is not None}
     except (OSError, ValueError, KeyError, subprocess.SubprocessError):
-        device = dict(state='error', recommendation='Проверьте транспорт и число устройств.')
+        device = dict(state='error', recommendation='Check the transport and the number of connected devices.')
     try:
         # Keep the stop indicator available even when a profile is corrupt.
         active = runpy.run_path(str(BIN/'visor-mode.py'))['stopped']()
@@ -165,13 +165,13 @@ def main():
     if args.json:
         print(json.dumps(report, ensure_ascii=False))
     else:
-        for title, items in [('Утилиты', tools), ('Комплект', checks)]:
+        for title, items in [('Tools', tools), ('Kit', checks)]:
             print(title, ', '.join(k for k,v in items.items() if not v) or 'OK')
         print('Android', device['state'], device.get('model',''), device.get('recommendation',''))
-        print('ESTOP', estop, 'только чтение' if report['read_only'] else '')
-        print('Профиль', mode.get('mode','?'), mode.get('model','?'), mode.get('endpoint_env','?'))
-        print('Нужна перезагрузка', {True:'да',False:'нет'}.get(mode.get('reload_needed'),'?'))
-        print('Проверено файлов', scan['files'], 'замечаний', scan['findings'])
+        print('ESTOP', estop, 'read-only' if report['read_only'] else '')
+        print('Profile', mode.get('mode','?'), mode.get('model','?'), mode.get('endpoint_env','?'))
+        print('Reload required', {True:'yes',False:'no'}.get(mode.get('reload_needed'),'?'))
+        print('Files checked', scan['files'], 'findings', scan['findings'])
     return 0 if ok else 1
 
 
