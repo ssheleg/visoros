@@ -88,7 +88,7 @@ const path = require("node:path");
     await click("Студия");
     await click("Удалить стол");
     await click("Удалить");
-    assert.equal(await page.evaluate(() => state.pages.length), 7);
+    assert.equal(await page.evaluate(() => state.pages.length), 8);
     await page.evaluate(()=>{state.pages=state.pages.slice(0,1);state.active=0;draw()});
     await click("Главная");
     assert.equal(await page.getByText("Удалить стол").count(), 0);

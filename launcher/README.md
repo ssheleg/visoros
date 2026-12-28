@@ -1,4 +1,4 @@
-# Visor Home 0.3.1 | Two editions, one workspace
+# Visor Home 0.4.0 | Two editions, one workspace
 
 This directory contains a lab Android app and a self-contained browser preview with optional weather requests. The system edition below is a target contract. This package contains no handset image or device installer. See [scenarios](../docs/ux/scenarios.md) for user flows.
 
@@ -38,6 +38,7 @@ Version 1 has tone (dawn, forest or plum), active (zero-based page) and 1 to 12 
 
 | Type | Payload | Behavior |
 | --- | --- | --- |
+| server | Local module plan | [HomeDroid status, clock and resource planning](HOMEDROID.md) |
 | note | value, up to 600 characters | Edit on tap |
 | count | finite value, magnitude up to 10^12 | Adjust locally by one or edit |
 | pin | app component | Resolve on tap, show unavailable on failure |

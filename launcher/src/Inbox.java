@@ -17,7 +17,9 @@ import java.util.List;
 public final class Inbox {
     private static final String[] PACKAGES = {"org.telegram.messenger", "org.telegram.messenger.web"};
     private static final String CHATS = "org.telegram.messenger.ChatsWidgetProvider";
-    private static final int BIND = 310, CONFIGURE = 314;
+    private final int BIND, CONFIGURE;
+    private final boolean server;
+    private volatile int supported;
     private final Activity activity;
     private final WebView view;
     private final SharedPreferences store;
@@ -27,55 +29,65 @@ public final class Inbox {
     private boolean listening;
     private volatile int availability;
 
-    public Inbox(Activity activity, WebView view) {
+    public Inbox(Activity activity, WebView view, boolean server) {
+        this.server = server;
+        BIND = server ? 330 : 310;
+        CONFIGURE = BIND + 4;
         this.activity = activity;
         this.view = view;
-        store = activity.getSharedPreferences("home-widgets", Activity.MODE_PRIVATE);
+        store = activity.getSharedPreferences(server ? "server-widgets" : "home-widgets", Activity.MODE_PRIVATE);
         manager = AppWidgetManager.getInstance(activity);
-        host = new AppWidgetHost(activity, 731);
+        host = new AppWidgetHost(activity, server ? 732 : 731);
     }
 
-    private static boolean valid(int slot) { return slot >= 1 && slot <= 3; }
+    private boolean valid(int slot) { return slot >= 1 && slot <= (server ? 2 : 3); }
     private int current(int slot) { return store.getInt("widget" + slot, 0); }
 
     // Only this nonblocking snapshot is read from the WebView bridge thread.
     public String state(int slot) {
         int value = availability;
-        if (!valid(slot) || value == 0) return "unsupported";
+        if (!valid(slot) || value == 0 || (supported & (1 << slot)) == 0) return "unsupported";
         return (value & (1 << slot)) != 0 ? "bound" : "ready";
     }
 
-    private static boolean approved(AppWidgetProviderInfo info) {
+    private boolean approved(AppWidgetProviderInfo info, int slot) {
         if (info == null || info.provider == null || !Process.myUserHandle().equals(info.getProfile())
-                || (info.widgetCategory & AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN) == 0
-                || !CHATS.equals(info.provider.getClassName())) return false;
+                || (info.widgetCategory & AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN) == 0) return false;
+        if (server) return Server.PKG.equals(info.provider.getPackageName())
+                && (Server.PKG + (slot == 1 ? ".StatusWidget" : ".DockClockWidget")).equals(info.provider.getClassName())
+                && Server.trusted(activity);
+        if (!CHATS.equals(info.provider.getClassName())) return false;
         String pkg = info.provider.getPackageName();
         return PACKAGES[0].equals(pkg) || PACKAGES[1].equals(pkg);
     }
 
-    private List<ComponentName> providers() {
+    private List<ComponentName> providers(int slot) {
         List<ComponentName> list = new ArrayList<>();
-        if (manager != null) for (String pkg : PACKAGES) {
+        if (manager != null) for (String pkg : (server ? new String[]{Server.PKG} : PACKAGES)) {
             try {
                 for (AppWidgetProviderInfo p : manager.getInstalledProvidersForPackage(pkg, Process.myUserHandle()))
-                    if (approved(p)) list.add(p.provider);
+                    if (approved(p, slot)) list.add(p.provider);
             } catch (RuntimeException unavailable) { /* Another distribution may be installed. */ }
         }
         return list;
     }
 
-    private AppWidgetProviderInfo lookup(int id) {
+    private AppWidgetProviderInfo lookup(int id, int slot) {
         if (id > 0 && manager != null) try {
             AppWidgetProviderInfo p = manager.getAppWidgetInfo(id);
-            if (approved(p)) return p;
+            if (approved(p, slot)) return p;
         } catch (RuntimeException unavailable) { /* Package removal or profile change. */ }
         return null;
     }
 
     private void update() {
-        int value = providers().isEmpty() ? 0 : 1;
-        for (int i = 1; i <= 3; i++)
-            if (lookup(current(i)) != null) value |= 1 << i;
+        int value = 1, mask = 0;
+        boolean telegram = !server && !providers(1).isEmpty();
+        for (int i = 1; valid(i); i++) {
+            if (telegram || (server && !providers(i).isEmpty())) mask |= 1 << i;
+            if (lookup(current(i), i) != null) value |= 1 << i;
+        }
+        supported = mask;
         availability = value;
         if (!activity.isDestroyed())
             view.evaluateJavascript("if(typeof draw==='function')draw()", null);
@@ -130,14 +142,15 @@ public final class Inbox {
         if (!listening) start();
         if (!listening) { notice("Система не поддерживает виджеты"); return; }
         int id = current(slot);
-        AppWidgetProviderInfo info = lookup(id);
+        AppWidgetProviderInfo info = lookup(id, slot);
         if (info != null) { show(slot, id, info); return; }
-        List<ComponentName> choices = providers();
+        List<ComponentName> choices = providers(slot);
         if (choices.isEmpty()) {
             update();
-            notice("Виджет чатов Telegram недоступен на этом устройстве");
+            notice(server ? "Виджет HomeDroid недоступен" : "Виджет чатов Telegram недоступен на этом устройстве");
             return;
         }
+        if (server) { begin(slot, choices.get(0)); return; }
         String[] labels = new String[choices.size()];
         for (int i = 0; i < labels.length; i++) labels[i] = choices.get(i).getPackageName();
         dialog = new AlertDialog.Builder(activity)
@@ -170,12 +183,12 @@ public final class Inbox {
 
     private void failed() {
         clearPending();
-        notice("Не удалось подключить виджет. Проверьте настройки Telegram");
+        notice(server ? "Не удалось подключить виджет HomeDroid" : "Не удалось подключить виджет. Проверьте настройки Telegram");
         update();
     }
 
     public boolean result(int requestCode, int resultCode, Intent data) {
-        if (requestCode < 310 || requestCode > 319) return false;
+        if (requestCode < BIND || requestCode > BIND + 9) return false;
         if (store.getInt("request", 0) != requestCode) return true;
         int id = store.getInt("pending", 0);
         try {
@@ -193,7 +206,7 @@ public final class Inbox {
     }
 
     private void advance(int slot, int id, boolean configured) {
-        AppWidgetProviderInfo p = lookup(id);
+        AppWidgetProviderInfo p = lookup(id, slot);
         if (!valid(slot) || p == null || !p.provider.flattenToString().equals(store.getString("provider", ""))) {
             failed();
             return;
@@ -228,7 +241,7 @@ public final class Inbox {
             LinearLayout bar = new LinearLayout(activity);
             bar.setGravity(Gravity.CENTER_VERTICAL);
             TextView title = new TextView(activity);
-            title.setText("TELEGRAM / 0" + slot);
+            title.setText(server ? (slot == 1 ? "HOMEDROID" : "DOCK") : "TELEGRAM / 0" + slot);
             title.setTypeface(Typeface.MONOSPACE);
             title.setTextColor(Color.rgb(34, 211, 238));
             title.setTextSize(15);
@@ -253,6 +266,6 @@ public final class Inbox {
             dialog = panel;
             panel.show();
             window.setLayout(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT);
-        } catch (RuntimeException e) { notice("Не удалось открыть виджет Telegram"); }
+        } catch (RuntimeException e) { notice(server ? "Виджет HomeDroid недоступен" : "Не удалось открыть виджет Telegram"); }
     }
 }

@@ -24,7 +24,8 @@ public final class Home extends Activity {
     private Telemetry telemetry;
     private Gadgets gadgets;
     private Forecast forecast;
-    private Inbox inbox;
+    private Inbox inbox, serverPanels;
+    private Server server;
     private SharedPreferences links;
     private String pickedKind, export;
     private Uri pending;
@@ -36,7 +37,9 @@ public final class Home extends Activity {
         telemetry = new Telemetry(this);
         gadgets = new Gadgets(this);
         forecast = new Forecast(this, view);
-        inbox = new Inbox(this, view);
+        inbox = new Inbox(this, view, false);
+        serverPanels = new Inbox(this, view, true);
+        server = new Server(this, serverPanels);
         view.setBackgroundColor(Color.rgb(6,11,18));
         getWindow().setStatusBarColor(Color.rgb(6,11,18));
         getWindow().setNavigationBarColor(Color.rgb(6,11,18));
@@ -131,6 +134,8 @@ public final class Home extends Activity {
         }
         @JavascriptInterface public String telemetry() { return telemetry.read(); }
         @JavascriptInterface public void forecast(String city) { forecast.request(city); }
+        @JavascriptInterface public String serverInfo() { return server.info(); }
+        @JavascriptInterface public void serverAction(int id) { runOnUiThread(() -> server.act(id)); }
         @JavascriptInterface public String inboxState(int slot) { return inbox.state(slot); }
         @JavascriptInterface public void openInbox(int slot) { runOnUiThread(() -> inbox.open(slot)); }
         @JavascriptInterface public void forgetInbox(int slot) { runOnUiThread(() -> inbox.forget(slot)); }
@@ -163,7 +168,7 @@ public final class Home extends Activity {
             });
         }
         @JavascriptInterface public void pick(String kind) {
-            if (!"layout".equals(kind) && !"project".equals(kind) && !"panel".equals(kind)) return;
+            if (!"layout".equals(kind) && !"project".equals(kind) && !"server".equals(kind) && !"panel".equals(kind)) return;
             runOnUiThread(() -> {
                 pickedKind = kind;
                 pending = null;
@@ -229,7 +234,7 @@ public final class Home extends Activity {
                         + "," + key.isEmpty() + "," + JSONObject.quote(key) + ")";
                 runOnUiThread(() -> {
                     if (isDestroyed()) return;
-                    if (key.isEmpty() && kind.equals("project")) pending = uri;
+                    if (key.isEmpty() && (kind.equals("project") || kind.equals("server"))) pending = uri;
                     view.evaluateJavascript(call, null);
                 });
             } catch (IOException | RuntimeException e) { inform("Файл недоступен или больше 512 КБ"); }
@@ -237,7 +242,7 @@ public final class Home extends Activity {
     }
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (inbox.result(request, result, data)) return;
+        if (inbox.result(request, result, data) || serverPanels.result(request, result, data)) return;
         if (result != RESULT_OK || data == null || data.getData() == null) return;
         Uri uri = data.getData();
         if (!"content".equals(uri.getScheme())) return;
@@ -265,6 +270,7 @@ public final class Home extends Activity {
     }
     @Override protected void onStart() {
         super.onStart();
+        serverPanels.start();
         inbox.start();
     }
     @Override public void onRequestPermissionsResult(int code, String[] names, int[] grants) {
@@ -273,6 +279,7 @@ public final class Home extends Activity {
     }
     @Override protected void onStop() {
         forecast.stop();
+        serverPanels.stop();
         inbox.stop();
         super.onStop();
     }

@@ -473,6 +473,7 @@
       const $ = (s) => document.getElementById(s),
         bridge = window.Visor;
       const icons = {
+        server:"M3 3h18v7H3zM3 14h18v7H3zM6 6h2M6 17h2",
         gadgets:"M6 4h12v16H6zM9 1v3M15 1v3M9 8h6v5H9zM11 17h2",
         hub:"M4 3h16v13H9l-5 5ZM8 8h8M8 12h5",
         journal:"M3 4h18v16H3zM6 9l3 3-3 3M12 15h5",
@@ -541,7 +542,7 @@
         say.timer = setTimeout(() => ($("status").hidden = true), 3600);
       }
       const types = {
-        gadgets:"Гаджеты",hub:(ownerPack.hub||"Проекты")+" CEO",journal:"Консоль",
+        server:"Домашний сервер",gadgets:"Гаджеты",hub:(ownerPack.hub||"Проекты")+" CEO",journal:"Консоль",
         instrument:"Панель из файла",system:"Система",weather:"Погода",agent:"Помощник",inbox:"Telegram",
         note: "Заметка",
         count: "Счётчик",
@@ -567,6 +568,7 @@
           },
           {name:"Агент", widgets:[{type:"agent",title:"Помощник",wide:true,color:"dark"}]},
           {name:ownerPack.hub||"Центр", widgets:[{type:"hub",title:"Связь с CEO",wide:true,color:"dark"},{type:"board",title:"Доска проекта",wide:true,color:"dark",source:"",starter:true}]},
+          {name:"Сервер",widgets:[{type:"server",title:"Домашний сервер",wide:true,color:"dark"},{type:"system",title:"Система",wide:true,color:"dark"},{type:"journal",title:"Консоль",wide:true,color:"dark"}]},
           {name:"Гаджеты",widgets:[{type:"gadgets",title:"Подключения",wide:true,color:"dark"},{type:"system",title:"Система",wide:true,color:"dark"}]},
           ...[1,2,3].map(slot=>({name:"TG "+slot,widgets:[{type:"inbox",slot,title:"Telegram "+slot,wide:true,color:"dark"}]}))
         ],
@@ -826,6 +828,7 @@
             if(w.type==="system")telemetryCard(b);
             if(w.type==="inbox")inboxCard(b,w.slot);
             if(w.type==="agent"){agentCard(b);b.append(el("small","Среда · "+runtimeLabel()))}
+            if(w.type==="server")serverCard(b);
             if(w.type==="gadgets")gadgetCard(b);
             if(w.type==="journal")visorIdentity.card(b);
             if(w.type==="hub")hubCard(b);
@@ -949,6 +952,7 @@
         if(w.type==="system")return telemetryOpen();
         if(w.type==="inbox")return inboxOpen(w.slot);
         if(w.type==="agent")return runtimeLaunch();
+        if(w.type==="server")return serverOpen();
         if(w.type==="gadgets")return gadgetOpen();
         if(w.type==="journal")return consoleOpen();
         if(w.type==="hub")return hubOpen();
@@ -1251,7 +1255,8 @@
           if (typeof raw !== "string" || new Blob([raw]).size > 524288) throw Error("size");
           let x = JSON.parse(raw);
           if(kind==="panel"){if(new Blob([raw]).size>65536)throw Error("size");return panelImport(x)}
-          if (kind === "project") {
+          if (kind === "server" && x.id !== "hd-snapshot") return say("Выберите снимок HomeDroid");
+          if (kind === "project" || kind === "server") {
             let f = project(x),
               old = feeds.find((p) => p.id === f.id);
             if (expected && (!old || expected !== f.id))
@@ -1261,7 +1266,7 @@
             let apply = () => {
               feeds = feeds.filter((p) => p.id !== f.id).concat(f);
               for (let w of state.pages.flatMap(p=>p.widgets))
-                if (w.type === "board" && w.starter && !w.source) {
+                if (f.id !== "hd-snapshot" && w.type === "board" && w.starter && !w.source) {
                   w.source = f.id;
                   w.keys = f.metrics.slice(0, 3).map((m) => m.id);
                 }
@@ -1338,7 +1343,7 @@
       }
       function settings() {
         let items = [el("p", bridge ? "Visor Home · Android" : "Visor Home · Предпросмотр в браузере")];
-        items.push(btn("Панель быстрого запуска",desktopSettings,"apps"),btn("Знак и консоль",visorIdentity.settingsView,"journal"),btn("Среда агента · "+runtimeLabel(),runtimeOpen,"agent"),btn(hubName+" CEO",hubOpen,"hub"),btn("Подключённые гаджеты",gadgetOpen,"gadgets"),hud.action(),btn("Шаблоны и имя помощника",()=>agentSetup(),"agent"),btn("Блоки Telegram",inboxSettings,"inbox"));
+        items.push(btn("Панель быстрого запуска",desktopSettings,"apps"),btn("Знак и консоль",visorIdentity.settingsView,"journal"),btn("Среда агента · "+runtimeLabel(),runtimeOpen,"agent"),btn(hubName+" CEO",hubOpen,"hub"),btn("Домашний сервер",()=>serverOpen(),"server"),btn("Подключённые гаджеты",gadgetOpen,"gadgets"),hud.action(),btn("Шаблоны и имя помощника",()=>agentSetup(),"agent"),btn("Блоки Telegram",inboxSettings,"inbox"));
         if (bridge) items.push(btn("Домашний экран Android", () => bridge.chooseHome(), "apps"));
         items.push(
           btn(
@@ -1407,6 +1412,7 @@
       /*inline:assistant.js*/
       /*inline:forecast.js*/
       /*inline:navigation.js*/
+      /*inline:server.js*/
       /*inline:gadgets.js*/
       /*inline:runtime.js*/
       /*inline:desktop.js*/

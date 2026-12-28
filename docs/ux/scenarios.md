@@ -20,3 +20,9 @@ Status: proposed. Channel: human.
 
 ### System bars and keyboard
 On an edge-to-edge Android display, launch Home, open the drawer from the dock and focus search. Keep the header below the status icons and all touch targets outside the navigation bar. The visible page resizes when the keyboard opens. Close it and check that the dock is reachable again. Cover the idle and typing states with [the viewport check](../../launcher/tests/check_viewport.py).
+
+### Home server
+An owner opens Server from a fresh workspace, adds the card to an older desk or uses Settings. Show Android ABI, available storage, RAM and thermal data when reported. Show unknowns in a web preview. Choosing a module changes only the local plan. Recheck architecture and free storage before setup. A 32-bit phone can keep a lightweight file and sensor role. Exclude incompatible modules even if a saved selection came from a different device.
+With the official companion installed, allow opening its app and binding Status or Dock independently. Require the system bind decision whenever Android asks. Reject another signing identity and mismatched providers. Cancelling leaves existing slots intact. Forgetting a server panel does not change a Telegram slot or stop the server. An uninstalled package, a bound widget and a running server are distinct. Opening a service, signing in, setting up remote access and publishing stay explicit actions in the companion.
+
+A user imports a reduced server observation. Show its date and numeric gauges on the Server card. Reject an older replacement or a different project selected in this flow. Preserve empty project widgets on the main and project desks. Do not copy the linked file into a workspace export. See [server tests](../../launcher/tests/server.cjs).

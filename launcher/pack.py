@@ -9,7 +9,7 @@ import sys
 MODULES = [
     "kit/tokens.css", "console.css", "matrix.css", "identity.css", "assistant.js",
     "forecast.js", "navigation.js", "instruments.js", "telemetry.js", "panels.js",
-    "hud.js", "gadgets.js", "runtime.js", "desktop.js", "hub.js", "signal.js", "identity.js"
+    "hud.js", "gadgets.js", "server.js", "runtime.js", "desktop.js", "hub.js", "signal.js", "identity.js"
 ]
 
 

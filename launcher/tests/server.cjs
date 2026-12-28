@@ -1,0 +1,51 @@
+const {webkit}=require("playwright"),assert=require("node:assert/strict");
+(async()=>{
+ const b=await webkit.launch(process.env.WEBKIT_BIN?{executablePath:process.env.WEBKIT_BIN}:{});
+ try{
+  const p=await b.newPage({viewport:{width:320,height:680},reducedMotion:"reduce"});
+  p.setDefaultTimeout(5000);
+  const errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await p.goto(require('node:url').pathToFileURL(process.env.VISOR_HTML).href);
+  const press=name=>p.getByRole('button',{name,exact:true}).last().click();
+  await press('Сервер'); await press('Домашний сервер');
+  assert.match(await p.locator('#body').innerText(),/Предпросмотр/);
+  await p.evaluate(()=>{window.calls=[];window.hd={abi:'armeabi-v7a',state:'missing',api:30};
+    window.mockServer={serverInfo:()=>JSON.stringify(hd),telemetry:()=>JSON.stringify({ramTotal:1871470592,ramUsed:800000000,diskTotal:20000000000,diskFree:2000000000}),serverAction:i=>calls.push(i)};
+    serverOpen(mockServer)});
+  await press('Подобрать модули');
+  assert.equal(await p.locator('[data-module=immich] input').isDisabled(),true);
+  assert.equal(await p.locator('[data-module=homeassistant] input').isDisabled(),true);
+  assert.equal(await p.locator('[data-module=jellyfin] input').isDisabled(),true);
+  await p.locator('[data-module=syncthing] input').check();
+  await p.locator('[data-module=mosquitto] input').check();
+  assert.match(await p.locator('#hdEstimate').innerText(),/50 МБ/);
+  await press('Сохранить план');
+  assert.match(await p.locator('#body').innerText(),/Syncthing/);
+  await p.evaluate(()=>{hd.state="untrusted";serverOpen(mockServer)});
+  assert.equal(await p.getByRole('button',{name:'Открыть HomeDroid'}).count(),0);
+  await p.evaluate(()=>{hd={state:'verified',abi:'arm64-v8a',api:37,status:'ready',clock:'bound',version:'2.1.1'};serverOpen(mockServer)});
+  await press('Открыть HomeDroid');await press('Подключить статус');await press('Открыть часы');
+  assert.deepEqual(await p.evaluate(()=>calls),[0,1,2]);
+  await press('Подобрать модули');
+  assert.equal(await p.locator('[data-module=immich] input').isDisabled(),false);
+  await p.locator('[data-module=immich] input').check();
+  await p.locator('[data-module=homeassistant] input').check();
+  assert.match(await p.locator('#hdEstimate').innerText(),/Недостаточно/);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await press('Сохранить план');
+  await p.evaluate(()=>{hd.abi='armeabi-v7a';serverOpen(mockServer)});
+  assert.doesNotMatch(await p.locator('#hdPlan').innerText(),/Immich/);
+  await p.evaluate(()=>{hide();receive("server",JSON.stringify({schema:"visor.project/1",id:"other",name:"Other",updated:"2025-01-01T10:00:00Z",metrics:[{id:"ram",label:"RAM",value:5}]}))});
+  assert.equal(await p.evaluate(()=>feeds.length),0);
+  const snapshot={schema:"visor.project/1",id:"hd-snapshot",name:"HomeDroid",updated:"2025-01-01T10:00:00Z",metrics:[
+   {id:"ram",label:"RAM",value:75},{id:"storage",label:"Disk",value:0},{id:"running",label:"Running",value:1},{id:"total",label:"Total",value:2}]};
+  await p.evaluate(s=>receive("server",JSON.stringify(s)),snapshot);
+  assert.match(await p.locator('[data-type=server]').innerText(),/Службы · 1 \/ 2/);
+  assert.equal(await p.locator('.hd-meter').count(),2);
+  assert.equal(await p.evaluate(()=>state.pages.flatMap(p=>p.widgets).some(w=>w.source==="hd-snapshot")),false);
+  await p.evaluate(s=>receive("server",JSON.stringify({...s,updated:"2024-01-01T10:00:00Z"})),snapshot);
+  assert.match(await p.evaluate(()=>feeds[0].updated),/^2025/);
+  assert.deepEqual(errors,[]);
+  console.log("PASS server preview, ABI gates, disk estimate, saved plan, signer and widget actions");
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
