@@ -5,6 +5,7 @@ const {webkit}=require("playwright"), assert=require("node:assert/strict");
  const p=await b.newPage({viewport:{width:392,height:806}});
  const errors=[];p.on("pageerror",e=>errors.push(e.message));p.setDefaultTimeout(7500);
  await p.addInitScript(()=>{window.calls=[];window.Visor={ceoDraft:(name,text)=>calls.push(text),ceoAvailable:()=>false}});
+ await p.addInitScript(() => localStorage.setItem("visor.language.1", "ru"));
  await p.goto(require("node:url").pathToFileURL(process.env.VISOR_HTML).href);
  const press=name=>p.getByRole("button",{name,exact:true}).last().click();
  const branded=await p.evaluate(()=>!!ownerPack.points);

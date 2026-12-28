@@ -73,27 +73,27 @@ function telemetryCard(element) {
   };
   if (bridge) {
     const d = telemetryRead();
-    const unit = (n) => (n / 1e9).toLocaleString("ru-RU", { maximumFractionDigits: 1 });
+    const unit = (n) => (n / 1e9).toLocaleString(displayLocale, { maximumFractionDigits: 1 });
     add(
-      "Заряд",
-      d.battery === null ? "Нет данных" : (d.charging ? "+ " : "") + d.battery + "%",
+      tr("Battery"),
+      d.battery === null ? tr("No data") : (d.charging ? "+ " : "") + d.battery + "%",
       d.battery === null ? null : d.battery / 100,
       true,
     );
     add(
-      "ОЗУ",
-      d.ramTotal ? unit(d.ramUsed) + "/" + unit(d.ramTotal) + " ГБ" : "Нет данных",
+      tr("RAM"),
+      d.ramTotal ? unit(d.ramUsed) + "/" + unit(d.ramTotal) + tr(" GB") : tr("No data"),
       d.ramTotal ? d.ramUsed / d.ramTotal : null,
     );
     add(
-      "Своб.",
-      d.diskTotal ? unit(d.diskFree) + "/" + unit(d.diskTotal) + " ГБ" : "Нет данных",
+      tr("Free"),
+      d.diskTotal ? unit(d.diskFree) + "/" + unit(d.diskTotal) + tr(" GB") : tr("No data"),
       d.diskTotal ? d.diskFree / d.diskTotal : null,
     );
   } else {
-    add("Окно", innerWidth + " × " + innerHeight + " px");
-    add("Плотность", devicePixelRatio.toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + "×");
-    add("Сеанс", Math.floor(performance.now() / 1000) + " с");
+    add(tr("Viewport"), innerWidth + " × " + innerHeight + " px");
+    add(tr("Density"), devicePixelRatio.toLocaleString(displayLocale, { maximumFractionDigits: 2 }) + "×");
+    add(tr("Session"), Math.floor(performance.now() / 1000) + tr(" s"));
   }
   element.append(panel);
 }
@@ -102,16 +102,16 @@ function telemetryOpen() {
   const view = el("div");
   telemetryCard(view);
   sheet(
-    bridge ? "Устройство" : "Предпросмотр",
+    bridge ? tr("Device") : tr("Preview"),
     view,
     el(
       "p",
       bridge
-        ? "Показаны заряд, занятая оперативная память и свободное место в разделе данных. Плюс рядом с процентом означает зарядку."
-        : "Это размеры окна в CSS-пикселях, масштаб экрана и время с открытия страницы. Показания телефона доступны в Android.",
+        ? tr("Battery level, RAM in use and free data storage. A plus sign next to the percentage means charging.")
+        : tr("Viewport size in CSS pixels, screen density and time since opening the page. Android provides phone readings."),
     ),
     btn(
-      "Обновить",
+      tr("Update"),
       () => {
         draw();
         telemetryOpen();

@@ -11,6 +11,7 @@ const path = require("node:path");
     page.on("pageerror", (e) => errors.push(e.message));
     page.setDefaultTimeout(8000);
     page.setDefaultNavigationTimeout(20000);
+    await page.addInitScript(() => localStorage.setItem("visor.language.1", "ru"));
     await page.goto(require("node:url").pathToFileURL(process.env.VISOR_HTML).href);
     const click = (label) => page.getByRole("button", { name: label, exact: true }).last().click();
     await page.locator("#clock").waitFor();
@@ -136,6 +137,7 @@ const path = require("node:path");
         chooseHome: () => calls.push("home"),
       };
     });
+    await android.addInitScript(() => localStorage.setItem("visor.language.1", "ru"));
     await android.goto(page.url());
     await android.locator("#dock button").last().click();
     await android.getByText("Пример", { exact: true }).click();

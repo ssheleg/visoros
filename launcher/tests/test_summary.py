@@ -17,6 +17,16 @@ class Snapshot(unittest.TestCase):
         self.assertNotIn("hidden", str(result))
         self.assertEqual([x["value"] for x in result["metrics"]], [0, 0, 1, 1, 0, 0])
 
+    def test_english_metric_labels_preserve_user_title(self):
+        title = "Café"
+        result = summarize(dict(tasks=[dict(id="a", status="done")], nextCursor=None),
+                           "orchard", title, "2025-01-01T10:00:00Z")
+        self.assertEqual(result["name"], title)
+        self.assertEqual({x["id"]: x["label"] for x in result["metrics"]}, {
+            "backlog": "Backlog", "running": "In progress", "done": "Done",
+            "review": "In review", "cancelled": "Cancelled", "paused": "Paused",
+        })
+
     def test_bad_rows(self):
         r = dict(id="a", status="backlog")
         for rows in [[], [r, r], [dict(r, project_id="other")], [dict(r, status="invalid")]]:

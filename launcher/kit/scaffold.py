@@ -152,7 +152,8 @@ def render(data):
 <h1></h1><section id="grid"></section>
 <footer>LOCAL DATA <span>VISOR HOME / KIT 01</span></footer></main>
 <script type="application/json" id="payload">{payload}</script>
-<script>{charts}
+<script>const tr = label => label;
+{charts}
 </script><script>{APP}</script></html>"""
 
 

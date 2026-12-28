@@ -5,6 +5,7 @@ const example=require("../kit/example.json");
  try{
  const p=await b.newPage({viewport:{width:320,height:620},reducedMotion:"reduce"});
  const errors=[];p.on("pageerror",e=>errors.push(e.message));p.setDefaultTimeout(7500);
+ await p.addInitScript(() => localStorage.setItem("visor.language.1", "ru"));
  await p.goto(require('node:url').pathToFileURL(process.env.VISOR_HTML).href);
  const press=name=>p.getByRole("button",{name,exact:true}).last().click();
  await p.waitForSelector("#clock svg");

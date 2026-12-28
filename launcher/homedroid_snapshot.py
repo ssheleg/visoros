@@ -34,12 +34,12 @@ def snapshot(payload, observed):
                 raise ValueError("Unknown service state")
             states.append(service["state"])
             restarts += integer(service["restarts"])
-        add("running", "Работают", states.count("running"))
-        add("total", "Всего служб", len(states))
-        add("backoff", "Ждут перезапуска", states.count("backoff"))
-        add("restarts", "Перезапуски", integer(restarts))
-    add("server", "Сервер включён", int(status["running"]))
-    for prefix, label in (("ram", "Занято ОЗУ"), ("storage", "Занято места")):
+        add("running", "Running services", states.count("running"))
+        add("total", "Total services", len(states))
+        add("backoff", "Awaiting restart", states.count("backoff"))
+        add("restarts", "Restarts", integer(restarts))
+    add("server", "Server running", int(status["running"]))
+    for prefix, label in (("ram", "RAM used"), ("storage", "Storage used")):
         free = integer(status[prefix + "FreeMb"])
         total = integer(status[prefix + "TotalMb"])
         if not total or free > total:
@@ -49,7 +49,7 @@ def snapshot(payload, observed):
     if battery != -1:
         if integer(battery) > 100:
             raise ValueError("Invalid battery")
-        add("battery", "Заряд", battery, "%")
+        add("battery", "Battery", battery, "%")
     return dict(schema="visor.project/1", id="hd-snapshot", name="HomeDroid",
                 updated=stamp.isoformat(timespec="milliseconds"), metrics=metrics)
 

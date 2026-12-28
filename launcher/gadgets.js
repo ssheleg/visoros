@@ -2,10 +2,10 @@
 const gadgetPanel = (() => {
   const key = "visor.gadgets.visibility.1";
   const groups = [
-    ["usb", "USB", "USB-периферия"],
-    ["bt", "BT", "Bluetooth-аудио"],
-    ["audio", "AUX", "Проводные и другие выходы"],
-    ["local", "INT", "Встроенные динамики"],
+    ["usb", "USB", tr("USB peripherals")],
+    ["bt", "BT", tr("Bluetooth audio")],
+    ["audio", "AUX", tr("Wired and other outputs")],
+    ["local", "INT", tr("Built-in speakers")],
   ];
   const hidden = new Set();
   try {
@@ -13,52 +13,52 @@ const gadgetPanel = (() => {
     if (Array.isArray(saved)) for (const [id] of groups) if (saved.includes(id)) hidden.add(id);
   } catch (e) {}
   const usbClass = {
-    0: "Составное устройство",
-    1: "Аудио",
-    2: "Связь",
-    3: "Устройство ввода",
-    6: "Камера",
-    7: "Принтер",
-    8: "Накопитель",
-    9: "USB-хаб",
-    10: "Передача данных",
-    11: "Считыватель карт",
-    14: "Видео",
-    16: "Аудио и видео",
-    224: "Беспроводной адаптер",
-    239: "Составное устройство",
-    255: "Класс производителя",
+    0: tr("Composite device"),
+    1: tr("Audio"),
+    2: tr("Communications"),
+    3: tr("Input device"),
+    6: tr("Camera"),
+    7: tr("Printer"),
+    8: tr("Storage"),
+    9: tr("USB hub"),
+    10: tr("Data transfer"),
+    11: tr("Card reader"),
+    14: tr("Video"),
+    16: tr("Audio and video"),
+    224: tr("Wireless adapter"),
+    239: tr("Composite device"),
+    255: tr("Vendor class"),
   };
   // AudioDeviceInfo.TYPE_* stable platform constants.
   const routes = {
-    1: "Разговорный динамик",
-    2: "Динамик",
-    3: "Гарнитура",
-    4: "Наушники",
-    5: "Линейный выход",
-    6: "Цифровой выход",
+    1: tr("Earpiece"),
+    2: tr("Speaker"),
+    3: tr("Headset"),
+    4: tr("Headphones"),
+    5: tr("Line out"),
+    6: tr("Digital output"),
     7: "Bluetooth SCO",
     8: "Bluetooth A2DP",
     9: "HDMI",
     10: "HDMI ARC",
-    11: "USB-аудио",
-    12: "USB-аксессуар",
-    13: "Док-станция",
+    11: tr("USB audio"),
+    12: tr("USB accessory"),
+    13: tr("Dock"),
     14: "FM",
-    18: "Телефонная линия",
+    18: tr("Phone line"),
     19: "AUX",
-    20: "IP-аудио",
-    21: "Аудиошина",
-    22: "USB-гарнитура",
-    23: "Слуховой аппарат",
-    24: "Защищённый динамик",
-    25: "Удалённый микшер",
-    26: "BLE-гарнитура",
-    27: "BLE-колонка",
+    20: tr("IP audio"),
+    21: tr("Audio bus"),
+    22: tr("USB headset"),
+    23: tr("Hearing aid"),
+    24: tr("Protected speaker"),
+    25: tr("Remote mixer"),
+    26: tr("BLE headset"),
+    27: tr("BLE speaker"),
     29: "HDMI eARC",
-    30: "BLE-вещание",
-    31: "Аналоговая док-станция",
-    32: "Многоканальная группа",
+    30: tr("BLE broadcast"),
+    31: tr("Analog dock"),
+    32: tr("Multichannel group"),
   };
   const code = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 65535;
   const hex = (n) => n.toString(16).padStart(4, "0").toUpperCase();
@@ -73,7 +73,7 @@ const gadgetPanel = (() => {
         data.usb.every((d) => d && code(d.vid) && code(d.pid) && code(d.type))
       ) {
         items.usb = data.usb.map((d) => [
-          usbClass[d.type] || "Устройство USB",
+          usbClass[d.type] || tr("USB device"),
           hex(d.vid) + ":" + hex(d.pid),
         ]);
       }
@@ -87,7 +87,7 @@ const gadgetPanel = (() => {
             : [7, 8, 23, 26, 27, 30].includes(type)
               ? "bt"
               : "audio";
-          items[id].push([routes[type] || "Другой аудиовыход", ""]);
+          items[id].push([routes[type] || tr("Other audio output"), ""]);
         }
       }
     } catch (e) {}
@@ -115,17 +115,17 @@ const gadgetPanel = (() => {
     document.head.append(css);
   }
   function summary(items, id) {
-    if (id === "usb" && items.unsupported) return "Нет USB Host";
+    if (id === "usb" && items.unsupported) return tr("USB host unavailable");
     const list = items[id];
-    if (!list) return "Нет данных";
-    if (!list.length) return "Нет подключений";
+    if (!list) return tr("No data");
+    if (!list.length) return tr("No connections");
     return list[0][0] + (list.length > 1 ? " +" + (list.length - 1) : "");
   }
   function card(element) {
     styles();
     const view = el("div", null, "vg-feed");
     if (!bridge) {
-      view.append(el("div", "USB и аудиовыходы"), el("div", "Доступны в Android", "vg-tag"));
+      view.append(el("div", tr("USB and audio outputs")), el("div", tr("Available on Android"), "vg-tag"));
     } else {
       const items = inventory();
       for (const [id, tag, label] of groups) {
@@ -140,7 +140,7 @@ const gadgetPanel = (() => {
         );
         view.append(row);
       }
-      if (!view.childElementCount) view.append(el("div", "Выбрать устройства"));
+      if (!view.childElementCount) view.append(el("div", tr("Choose devices")));
     }
     element.append(view);
   }
@@ -152,8 +152,8 @@ const gadgetPanel = (() => {
       el(
         "p",
         bridge
-          ? "Доступные аудиовыходы могут принадлежать одному устройству. Виджет показывает их отдельно. Подключение телефона к компьютеру здесь не учитывается."
-          : "Список устройств доступен в Android. Здесь можно настроить видимость групп.",
+          ? tr("One device can have several audio outputs. The widget lists each separately. A phone connected to a computer does not appear here.")
+          : tr("Android lists available devices. Choose which groups to show here."),
       ),
     );
     for (const [id, tag, label] of groups) {
@@ -166,7 +166,7 @@ const gadgetPanel = (() => {
           try {
             localStorage.setItem(key, JSON.stringify([...hidden]));
           } catch (e) {
-            say("Настройка сохранена до закрытия");
+            say(tr("Changes last until you close the app"));
           }
           draw();
           open();
@@ -190,10 +190,10 @@ const gadgetPanel = (() => {
     }
     if (bridge) {
       if (typeof bridge.bluetoothSettings === "function")
-        list.push(btn("Настройки Bluetooth", () => bridge.bluetoothSettings()));
+        list.push(btn(tr("Bluetooth settings"), () => bridge.bluetoothSettings()));
       list.push(
         btn(
-          "Обновить список",
+          tr("Refresh list"),
           () => {
             draw();
             open();
@@ -203,7 +203,7 @@ const gadgetPanel = (() => {
         ),
       );
     }
-    sheet("Устройства", ...list);
+    sheet(tr("Devices"), ...list);
   }
   return { card, open };
 })();

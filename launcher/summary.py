@@ -28,9 +28,9 @@ def summarize(response, project_id, title, observed):
     return {"schema": "visor.project/1", "id": project_id, "name": title,
             "updated": date.isoformat(), "metrics": [
                 {"id": key, "label": label, "value": totals[key]}
-                for key, label in [("backlog", "В плане"), ("running", "В работе"),
-                                   ("done", "Готово"), ("review", "Проверка"),
-                                   ("cancelled", "Отменено"), ("paused", "На паузе")]]}
+                for key, label in [("backlog", "Backlog"), ("running", "In progress"),
+                                   ("done", "Done"), ("review", "In review"),
+                                   ("cancelled", "Cancelled"), ("paused", "Paused")]]}
 
 
 if __name__ == "__main__":

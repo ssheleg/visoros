@@ -2,38 +2,38 @@
 const visorRuntimes = (() => {
   const storage = "visorRuntime1";
   const choices = [
-    ["local", "Visor", "Команды выполняются здесь. Интернет и языковая модель не нужны."],
+    ["local", "Visor", tr("Commands run locally and work offline without a language model.")],
     [
       "hermes",
       "Hermes",
-      "Нужен установленный Hermes. Подойдёт Linux или Termux на Android ARM64. Запустите агент в терминале или подключите клиент отдельно.",
+      tr("Install Hermes on Linux or in Termux on Android ARM64. Start the agent in a terminal or connect a separate client."),
     ],
     [
       "openclaw",
       "OpenClaw",
-      "Для клиента нужен работающий Gateway на отдельном компьютере, например с Linux. Сопряжение выполняется в клиенте.",
+      tr("Run the Gateway on a separate computer such as a Linux host. Pair it in the client."),
     ],
     [
       "pi",
       "Pi",
-      "Агент для терминала. Нужен хост с Pi и Node.js, например Linux. Откройте сеанс вручную в терминальном клиенте.",
+      tr("Use a terminal on a host with Pi and Node.js installed. Open the session in your terminal client."),
     ],
-    ["project", "Агент проектов", "Выберите клиент своего проекта. Вход и выбор проекта остаются в клиенте."],
+    ["project", tr("Project agent"), tr("Select your project client. Sign in and choose a project there.")],
     [
       "custom",
-      "Свой агент",
-      "Укажите имя и выберите приложение. Проверьте подключение и разрешения в самом клиенте.",
+      tr("Custom agent"),
+      tr("Enter a name and choose an app. Check the connection and permissions in the client."),
     ],
   ];
   const providers = [
-    ["auto", "По выбору клиента"],
-    ["local", "На устройстве"],
+    ["auto", tr("Client default")],
+    ["local", tr("On device")],
     ["ollama", "Ollama"],
     ["openai", "OpenAI"],
     ["anthropic", "Anthropic"],
     ["google", "Google"],
     ["openrouter", "OpenRouter"],
-    ["other", "Другой провайдер"],
+    ["other", tr("Other provider")],
   ];
   const definition = (id) => choices.find((row) => row[0] === id);
   const title = (kind, p) => (kind === "custom" && p.name ? p.name : definition(kind)[1]);
@@ -79,7 +79,7 @@ const visorRuntimes = (() => {
     const { active, profiles } = load();
     return title(active, profiles[active] || {});
   }
-  const offline = () => btn("Локальные команды", () => agentOpen());
+  const offline = () => btn(tr("Local commands"), () => agentOpen());
   const note = (text) => el("p", text);
   function configure(reason = "") {
     const prefs = load(),
@@ -87,13 +87,13 @@ const visorRuntimes = (() => {
     let kind = prefs.active;
     const draft = { ...prefs.profiles };
     function edit() {
-      const selected = select("Агент", "rtKind", choices, kind);
+      const selected = select(tr("Agent"), "rtKind", choices, kind);
       const fields = el("div");
       fields.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr);gap:8px";
-      const save = btn("Проверить настройки", review, null, "go");
+      const save = btn(tr("Review settings"), review, null, "go");
       const items = [selected, fields, save, offline()];
       if (typeof reason === "string" && reason) items.unshift(note(reason));
-      sheet("Выбор агента", ...items);
+      sheet(tr("Choose agent"), ...items);
       $("rtKind").onchange = () => {
         draft[kind] = form();
         kind = $("rtKind").value;
@@ -105,29 +105,29 @@ const visorRuntimes = (() => {
         if (kind !== "local") {
           const bound = apps.find((a) => a.id === p.app);
           const stateText = bound
-            ? "Клиент выбран. Связь с агентом не проверена."
+            ? tr("Client selected. Agent connection unverified.")
             : p.app
-              ? "Выбранный клиент недоступен."
-              : "Клиент не выбран.";
-          if (kind === "custom") nodes.push(field("Имя агента", "rtName", p.name, "input", 24));
+              ? tr("Selected client unavailable.")
+              : tr("No client selected.");
+          if (kind === "custom") nodes.push(field(tr("Agent name"), "rtName", p.name, "input", 24));
           const app = select(
-            "Приложение Android",
+            tr("Android app"),
             "rtApp",
-            [["", "Без привязки"], ...apps.map((a) => [a.id, a.name + " · " + a.id.split("/")[0]])],
+            [["", tr("Unlinked")], ...apps.map((a) => [a.id, a.name + " · " + a.id.split("/")[0]])],
             bound ? p.app : "",
           );
           if (!apps.length) app.querySelector("select").disabled = true;
           nodes.push(
             app,
-            note(bridge ? stateText : "Привязка приложения доступна на Android."),
-            select("Провайдер", "rtProvider", providers, p.provider),
-            field("Модель по желанию", "rtModel", p.model, "input", 80),
-            note("Это локальные предпочтения. Выберите ту же модель в клиенте. Не вводите ключи или адреса."),
+            note(bridge ? stateText : tr("Link an app on Android.")),
+            select(tr("Provider"), "rtProvider", providers, p.provider),
+            field(tr("Model (optional)"), "rtModel", p.model, "input", 80),
+            note(tr("These preferences stay here. Select the same model in the client. Keep keys and addresses out of this field.")),
           );
         }
         fields.replaceChildren(...nodes);
         if ($("rtModel")) {
-          $("rtModel").placeholder = "Например, qwen3:8b";
+          $("rtModel").placeholder = tr("Try qwen3:8b");
           $("rtModel").autocomplete = "off";
           $("rtModel").spellcheck = false;
         }
@@ -146,44 +146,44 @@ const visorRuntimes = (() => {
     function review() {
       const raw = form(),
         p = checked(kind, raw);
-      if (kind === "custom" && (!p.name || p.name !== raw.name)) return say("Укажите имя из букв и цифр");
-      if (kind !== "local" && raw.model !== p.model) return say("Укажите только название модели");
+      if (kind === "custom" && (!p.name || p.name !== raw.name)) return say(tr("Use letters and numbers in the name"));
+      if (kind !== "local" && raw.model !== p.model) return say(tr("Enter the model name only"));
       const app = p.app && apps.find((a) => a.id === p.app);
       draft[kind] = p;
       const lines = [title(kind, p)];
       if (kind !== "local") {
-        lines.push(providers.find((row) => row[0] === p.provider)[1], p.model || "Модель по выбору клиента");
+        lines.push(providers.find((row) => row[0] === p.provider)[1], p.model || tr("Client chooses the model"));
         if (app)
           lines.push(
-            "Открывать приложение «" + app.name + "»",
+            tr("Open app «") + app.name + "»",
             app.id,
-            "На запуск передаётся только идентификатор приложения.",
+            tr("Only the app ID is used to launch it."),
           );
-        else lines.push("Без привязки. Кнопка агента откроет настройку.");
-      } else lines.push("Открывать локальные команды.");
+        else lines.push(tr("No client linked. The agent button will open setup."));
+      } else lines.push(tr("Open local commands."));
       sheet(
-        "Проверить выбор",
+        tr("Review selection"),
         note(lines.join("\n")),
         btn(
-          "Сохранить",
+          tr("Save"),
           () => {
             if (p.app && !available().some((a) => a.id === p.app && a.name === app.name))
-              return configure("Приложение изменилось. Выберите его заново.");
+              return configure(tr("App changed. Choose it again."));
             const profiles = { ...prefs.profiles };
             if (kind !== "local") profiles[kind] = p;
             try {
               localStorage.setItem(storage, JSON.stringify({ active: kind, profiles }));
             } catch {
-              return say("Настройки не сохранены. Проверьте память");
+              return say(tr("Settings not saved. Check free space"));
             }
             hide();
             draw();
-            say("Выбран агент · " + currentLabel());
+            say(tr("Selected agent · ") + currentLabel());
           },
           null,
           "go",
         ),
-        btn("Изменить", edit),
+        btn(tr("Edit"), edit),
         offline(),
       );
     }
@@ -193,15 +193,15 @@ const visorRuntimes = (() => {
     const { active, profiles } = load();
     if (active === "local") return agentOpen();
     const id = profiles[active].app;
-    if (!id) return configure("Выберите приложение для запуска или откройте локальные команды.");
+    if (!id) return configure(tr("Choose an app to launch or open local commands."));
     const app = available().find((a) => a.id === id);
-    if (!app) return configure("Клиент недоступен. Выберите другой.");
+    if (!app) return configure(tr("Client unavailable. Choose another."));
     try {
       bridge.launch(app.id);
       hide();
-      say("Запуск запрошен · " + app.name);
+      say(tr("Launch requested · ") + app.name);
     } catch {
-      configure("Не удалось открыть приложение.");
+      configure(tr("Could not open the app."));
     }
   }
   return { configure, launch, currentLabel };

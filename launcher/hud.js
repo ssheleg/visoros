@@ -83,9 +83,9 @@ const hud = (() => {
  new MutationObserver(update).observe(home,{attributes:true,attributeFilter:["data-tone"]});
  setInterval(()=>{if(!document.hidden&&visible)time()},1000);
  time();update();
- return {action:()=>btn(frozen?"Включить анимацию":"Остановить анимацию",()=>{
+ return {action:()=>btn(frozen?tr("Start animation"):tr("Stop animation"),()=>{
   frozen=!frozen;
   try{localStorage.setItem("visorStill",frozen?"yes":"no")}catch{}
-  hide();update();if(reduced.matches&&!frozen)say("В системе включено уменьшение движения");
+  hide();update();if(reduced.matches&&!frozen)say(tr("Reduced motion is on in system settings"));
  },"sun")};
 })();

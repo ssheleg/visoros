@@ -16,10 +16,10 @@ final class Server {
     static final String PKG = "dev.homedroid";
     private static final String RELEASE = "https://github.com/sudiptacmd/homedroid/releases/tag/v2.1.1";
     private static final String SIGNER = "6c88b998279bedaa1ff6725d25aa9d570b130bb415280874101ae0a2858eb5b4";
-    private final Activity activity;
+    private final Home activity;
     private final Inbox panels;
 
-    Server(Activity activity, Inbox panels) {
+    Server(Home activity, Inbox panels) {
         this.activity = activity;
         this.panels = panels;
     }
@@ -67,7 +67,8 @@ final class Server {
                 .addCategory(Intent.CATEGORY_LAUNCHER).setClassName(PKG, PKG+".MainActivity"));
             else if (id == 1 || id == 2) panels.open(id);
         } catch (RuntimeException unavailable) {
-            Toast.makeText(activity, "Проверьте установку HomeDroid и доступность браузера", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, activity.localized("Check that HomeDroid and a browser are installed",
+                "Проверьте установку HomeDroid и доступность браузера"), Toast.LENGTH_LONG).show();
         }
     }
 }

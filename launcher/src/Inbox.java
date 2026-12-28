@@ -20,7 +20,7 @@ public final class Inbox {
     private final int BIND, CONFIGURE;
     private final boolean server;
     private volatile int supported;
-    private final Activity activity;
+    private final Home activity;
     private final WebView view;
     private final SharedPreferences store;
     private final AppWidgetManager manager;
@@ -29,7 +29,7 @@ public final class Inbox {
     private boolean listening;
     private volatile int availability;
 
-    public Inbox(Activity activity, WebView view, boolean server) {
+    public Inbox(Home activity, WebView view, boolean server) {
         this.server = server;
         BIND = server ? 330 : 310;
         CONFIGURE = BIND + 4;
@@ -140,23 +140,24 @@ public final class Inbox {
         if (!valid(slot) || activity.isFinishing() || activity.isDestroyed()) return;
         if (dialog != null && dialog.isShowing()) return;
         if (!listening) start();
-        if (!listening) { notice("Система не поддерживает виджеты"); return; }
+        if (!listening) { notice(activity.localized("This device does not support widgets", "Система не поддерживает виджеты")); return; }
         int id = current(slot);
         AppWidgetProviderInfo info = lookup(id, slot);
         if (info != null) { show(slot, id, info); return; }
         List<ComponentName> choices = providers(slot);
         if (choices.isEmpty()) {
             update();
-            notice(server ? "Виджет HomeDroid недоступен" : "Виджет чатов Telegram недоступен на этом устройстве");
+            notice(server ? activity.localized("HomeDroid widget unavailable", "Виджет HomeDroid недоступен")
+                    : activity.localized("Telegram chat widget unavailable on this device", "Виджет чатов Telegram недоступен на этом устройстве"));
             return;
         }
         if (server) { begin(slot, choices.get(0)); return; }
         String[] labels = new String[choices.size()];
         for (int i = 0; i < labels.length; i++) labels[i] = choices.get(i).getPackageName();
         dialog = new AlertDialog.Builder(activity)
-                .setTitle("Telegram / " + slot + " · Выберите клиент")
+                .setTitle("Telegram / " + slot + activity.localized(" · Choose an app", " · Выберите клиент"))
                 .setItems(labels, (d, i) -> begin(slot, choices.get(i)))
-                .setNegativeButton("Отмена", null).show();
+                .setNegativeButton(activity.localized("Cancel", "Отмена"), null).show();
     }
 
     private void begin(int slot, ComponentName component) {
@@ -183,7 +184,8 @@ public final class Inbox {
 
     private void failed() {
         clearPending();
-        notice(server ? "Не удалось подключить виджет HomeDroid" : "Не удалось подключить виджет. Проверьте настройки Telegram");
+        notice(server ? activity.localized("Could not connect the HomeDroid widget", "Не удалось подключить виджет HomeDroid")
+                    : activity.localized("Could not connect the widget. Check your Telegram settings", "Не удалось подключить виджет. Проверьте настройки Telegram"));
         update();
     }
 
@@ -247,7 +249,7 @@ public final class Inbox {
             title.setTextSize(15);
             bar.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
             Button close = new Button(activity);
-            close.setText("Закрыть");
+            close.setText(activity.localized("Close", "Закрыть"));
             close.setOnClickListener(v -> panel.dismiss());
             bar.addView(close);
             body.addView(bar, new LinearLayout.LayoutParams(-1, -2));
@@ -259,13 +261,14 @@ public final class Inbox {
                 try { widget.updateAppWidgetSize(null, width, height, width, height); }
                 catch (RuntimeException unavailable) {
                     panel.dismiss();
-                    notice("Размер виджета недоступен");
+                    notice(activity.localized("This widget size is unavailable", "Размер виджета недоступен"));
                 }
             });
             panel.setContentView(body);
             dialog = panel;
             panel.show();
             window.setLayout(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT);
-        } catch (RuntimeException e) { notice(server ? "Виджет HomeDroid недоступен" : "Не удалось открыть виджет Telegram"); }
+        } catch (RuntimeException e) { notice(server ? activity.localized("HomeDroid widget unavailable", "Виджет HomeDroid недоступен")
+                    : activity.localized("Could not open the Telegram widget", "Не удалось открыть виджет Telegram")); }
     }
 }

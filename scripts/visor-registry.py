@@ -153,7 +153,7 @@ def main():
         matches = [r for r in rows if any(str(r[k]).casefold() == args.query.casefold()
                                          for k in ('id', 'name') if k in r)]
         if len(matches) != 1:
-            sys.exit('Нет однозначного совпадения. Используйте search и точный id.')
+            sys.exit('No unique match. Run search and use the exact device ID.')
         result = matches[0]
     else:
         query = args.query.casefold()
@@ -165,4 +165,4 @@ if __name__ == '__main__':
     try:
         main()
     except (OSError, ValueError, TypeError, SyntaxError, RecursionError):
-        sys.exit('Ошибка индекса или экспорта. Проверьте формат и укажите новый выходной файл.')
+        sys.exit('Could not read the index or export it. Check the format and choose a new output file.')

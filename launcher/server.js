@@ -1,36 +1,36 @@
 // HomeDroid v2.1.1 public module facts, independently presented. Estimates in decimal MB.
 // Null sizes have no fixed cost. No setup commands, credentials or URLs in a plan.
 const hdModules = [
- ["files","Файлы и SFTP",null,0,"Передача файлов между устройствами"],
- ["caddy","Caddy",null,0,"Локальный сайт"],
- ["syncthing","Syncthing",35,0,"Синхронизация папок"],
- ["mosquitto","Mosquitto",15,0,"MQTT для датчиков"],
- ["homeassistant","Home Assistant",900,1,"Core без USB, Bluetooth и дополнений OS"],
- ["node-red","Node-RED",120,1,"Сценарии автоматизации"],
- ["immich","Immich",1600,1,"Резервные копии фото без распознавания лиц"],
- ["jellyfin","Jellyfin",420,1,"Видеотека · желательно 2 ГБ свободного места"],
- ["navidrome","Navidrome",215,0,"Музыкальная библиотека"],
- ["audiobookshelf","Audiobookshelf",430,1,"Книги и подкасты"],
- ["aria2","aria2",5,0,"Очередь загрузок"],
- ["qbittorrent","qBittorrent",60,0,"Торренты и медиатека"],
- ["llama","llama.cpp",null,1,"Локальная модель GGUF · Android 10+"],
- ["opencode","OpenCode",400,1,"Помощник для кода"],
- ["n8n","n8n",1500,1,"Рабочие процессы"],
- ["adguard","AdGuard Home",40,0,"Локальный DNS"],
- ["vaultwarden","Vaultwarden",200,0,"Хранилище паролей"],
- ["stalwart","Stalwart",230,0,"Почта"],
- ["minecraft","Minecraft",350,1,"Сервер Paper"],
- ["filex","FileX",230,1,"Файловый обмен"],
- ["romm","RomM",1100,1,"Каталог игр"],
- ["fireshare","Fireshare",550,1,"Обмен видео"],
- ["opentubex-sync","OpenTubeX Sync",90,1,"Синхронизация OpenTubeX"],
- ["ytptube","YTPTube",1200,1,"Архив видео"],
- ["brightbean","BrightBean",450,1,"Планирование публикаций"],
- ["prowlarr","Prowlarr",230,0,"Индексаторы"],
- ["radarr","Radarr",250,0,"Каталог фильмов"],
- ["sonarr","Sonarr",260,1,"Каталог сериалов"],
- ["seerr","Seerr",400,1,"Запросы к медиатеке"],
- ["holyarrs","HolyArrs",60,0,"Управление медиатекой"]
+ ["files",tr("Files and SFTP"),null,0,tr("Transfer files between devices")],
+ ["caddy","Caddy",null,0,tr("Local website")],
+ ["syncthing","Syncthing",35,0,tr("Folder sync")],
+ ["mosquitto","Mosquitto",15,0,tr("MQTT for sensors")],
+ ["homeassistant","Home Assistant",900,1,tr("Core without USB, Bluetooth or OS add-ons")],
+ ["node-red","Node-RED",120,1,tr("Home automation")],
+ ["immich","Immich",1600,1,tr("Photo backups without face recognition")],
+ ["jellyfin","Jellyfin",420,1,tr("Video library · Allow 2 GB of free space")],
+ ["navidrome","Navidrome",215,0,tr("Music library")],
+ ["audiobookshelf","Audiobookshelf",430,1,tr("Books and podcasts")],
+ ["aria2","aria2",5,0,tr("Download queue")],
+ ["qbittorrent","qBittorrent",60,0,tr("Torrents and media")],
+ ["llama","llama.cpp",null,1,tr("Local GGUF model · Android 10+")],
+ ["opencode","OpenCode",400,1,tr("Coding assistant")],
+ ["n8n","n8n",1500,1,tr("Workflows")],
+ ["adguard","AdGuard Home",40,0,tr("Local DNS")],
+ ["vaultwarden","Vaultwarden",200,0,tr("Password vault")],
+ ["stalwart","Stalwart",230,0,tr("Mail")],
+ ["minecraft","Minecraft",350,1,tr("Paper server")],
+ ["filex","FileX",230,1,tr("File sharing")],
+ ["romm","RomM",1100,1,tr("Game library")],
+ ["fireshare","Fireshare",550,1,tr("Video sharing")],
+ ["opentubex-sync","OpenTubeX Sync",90,1,tr("OpenTubeX sync")],
+ ["ytptube","YTPTube",1200,1,tr("Video archive")],
+ ["brightbean","BrightBean",450,1,tr("Post scheduling")],
+ ["prowlarr","Prowlarr",230,0,tr("Indexers")],
+ ["radarr","Radarr",250,0,tr("Movie library")],
+ ["sonarr","Sonarr",260,1,tr("TV library")],
+ ["seerr","Seerr",400,1,tr("Media requests")],
+ ["holyarrs","HolyArrs",60,0,tr("Media management")]
 ];
 // Approximate working ranges from upstream's published sizing table, not a reservation.
 const hdRam={files:[10,10],caddy:[40,60],syncthing:[40,150],mosquitto:[5,15],
@@ -43,18 +43,18 @@ function hdBudget(all,s){
  const low=all.reduce((a,x)=>a+(hdRam[x[0]]?.[0]||0),75);
  const high=all.reduce((a,x)=>a+(hdRam[x[0]]?.[1]||0),75);
  const unknown=all.filter(x=>!hdRam[x[0]]).map(x=>x[1]);
- return "ОЗУ ≈ "+low+"…"+high+" МБ"+(unknown.length?" + "+unknown.join(", "):"")+
-  (s.available!==null&&high*1e6>s.available?" · Мало свободной памяти":"");
+ return tr("RAM ≈ ")+low+"…"+high+tr(" MB")+(unknown.length?" + "+unknown.join(", "):"")+
+  (s.available!==null&&high*1e6>s.available?tr(" · Low memory"):"");
 }
 function hdSnapshot(){
  const source=feeds.find(f=>f.id==="hd-snapshot");
  if(!source)return null;
  const n=el("div",null,"hd-rack");
- n.append(el("small","Снимок HomeDroid · "+stamp(source)));
+ n.append(el("small",tr("HomeDroid snapshot · ")+stamp(source)));
  const get=id=>source.metrics.find(m=>m.id===id)?.value;
- if(get("server")===0||get("server")===1)n.append(el("div",get("server")?"Сервер был включён":"Сервер был выключен"));
- if(Number.isInteger(get("running"))&&Number.isInteger(get("total")))n.append(el("div","Службы · "+get("running")+" / "+get("total")));
- for(const [key,name] of [["ram","ОЗУ"],["storage","Диск"],["battery","Заряд"]]){
+ if(get("server")===0||get("server")===1)n.append(el("div",get("server")?tr("Server was on"):tr("Server was off")));
+ if(Number.isInteger(get("running"))&&Number.isInteger(get("total")))n.append(el("div",tr("Services · ")+get("running")+" / "+get("total")));
+ for(const [key,name] of [["ram",tr("RAM")],["storage",tr("Disk")],["battery",tr("Battery")]]){
    const value=get(key);if(!Number.isFinite(value)||value<0||value>100)continue;
    const row=el("div",null,"hd-meter"),meter=el("progress");
    meter.max=100;meter.value=value;meter.setAttribute("aria-label",name);
@@ -76,7 +76,7 @@ function hdRead(host) {
  const chosen=hdModules.filter(x=>saved.includes(x[0])&&allow(x));
  const ram=ok(t.ramTotal)?t.ramTotal:null, disk=ok(t.diskFree)?t.diskFree:null;
  const lite=arch==="armeabi-v7a"||ram!==null&&ram<3*1024**3;
- const status=({preview:"Предпросмотр · Android нужен для запуска",verified:"HomeDroid установлен",missing:"HomeDroid не установлен",untrusted:"Другая подпись HomeDroid"})[d.state]||"Статус приложения неизвестен";
+ const status=({preview:tr("Preview · Launch on Android"),verified:tr("HomeDroid installed"),missing:tr("HomeDroid not installed"),untrusted:tr("HomeDroid signature mismatch")})[d.state]||tr("App status unknown");
  const available=ram!==null&&ok(t.ramUsed)&&t.ramUsed<=ram?ram-t.ramUsed:null;
  return {d,arch,allow,chosen,ram,disk,lite,status,available};
 }
@@ -85,7 +85,7 @@ function hdSummary(s){
  const head=el("div",null,"hd-head");
  head.append(el("b",s.arch?(s.lite?"LITE":"SERVER"):"LAB"),el("span",s.arch||"ANDROID"));
  node.append(head,el("div",s.status+(s.d.state==="verified"&&/^[0-9.]{1,14}$/.test(s.d.version)?" · "+s.d.version:""),"hd-state"));
- const info=el("small",s.chosen.length?"В плане · "+s.chosen.map(x=>x[1]).join(" / "):"Подобрать модули для телефона");
+ const info=el("small",s.chosen.length?tr("Planned · ")+s.chosen.map(x=>x[1]).join(" / "):tr("Choose modules for this phone"));
  node.append(info);
  if(s.chosen.length)node.append(el("small",hdBudget(s.chosen,s)));
  return node;
@@ -97,61 +97,61 @@ function hdPlanner(host){
  const selected=()=>options.filter(v=>v.input.checked&&!v.input.disabled).map(v=>v.x);
  const update=()=>{
    const all=selected(),mb=all.reduce((a,x)=>a+(x[2]||0),0);
-   estimate.textContent="Выбрано "+all.length+" · "+(mb?"≈ "+mb+" МБ":"размер уточняется")+
-    (s.disk!==null&&mb*1e6>s.disk?" · Недостаточно места":"")+(all.length?" · "+hdBudget(all,s):"");
+   estimate.textContent=tr("Selected ")+all.length+" · "+(mb?"≈ "+mb+tr(" MB"):tr("size unknown"))+
+    (s.disk!==null&&mb*1e6>s.disk?tr(" · Not enough space"):"")+(all.length?" · "+hdBudget(all,s):"");
  };
  for(const x of hdModules){
    const row=el("label");row.dataset.module=x[0];
    const input=el("input");input.type="checkbox";input.checked=s.chosen.includes(x);
    input.disabled=!s.allow(x);input.onchange=update;
    const body=el("span",x[1]);body.append(el("small",x[4]));
-   row.append(input,body,el("small",input.disabled?(s.arch?"64 бит":"Нужна ABI"):x[2]?x[2]+" МБ":""));
+   row.append(input,body,el("small",input.disabled?(s.arch?tr("64-bit"):tr("ABI required")):x[2]?x[2]+tr(" MB"):""));
    options.push({x,input});box.append(row);
  }
  const preset=(title,ids)=>btn(title,()=>{for(const {x,input} of options)input.checked=!input.disabled&&ids.includes(x[0]);update()},"server");
  update();
- sheet("План сервера",el("small","HomeDroid 2.1.1 · Без учёта Linux, моделей и ваших файлов. Сохранение не устанавливает модули."),
-   preset("Файлы и сайт",["files","caddy","syncthing"]),
-   preset("Датчики и дом",["mosquitto","homeassistant","node-red"]),
-   preset("Медиатека",["navidrome","jellyfin","immich"]),
-   box,estimate,btn("Сохранить план",()=>{
-     try{localStorage.setItem(hdKey,JSON.stringify(selected().map(x=>x[0])))}catch{return say("На устройстве не удалось сохранить план")}
+ sheet(tr("Server plan"),el("small",tr("HomeDroid 2.1.1 · Estimates exclude Linux, models and your files. Saving a plan installs nothing.")),
+   preset(tr("Files and web"),["files","caddy","syncthing"]),
+   preset(tr("Sensors and home"),["mosquitto","homeassistant","node-red"]),
+   preset(tr("Media library"),["navidrome","jellyfin","immich"]),
+   box,estimate,btn(tr("Save plan"),()=>{
+     try{localStorage.setItem(hdKey,JSON.stringify(selected().map(x=>x[0])))}catch{return say(tr("Could not save this plan on the device"))}
      draw();serverOpen(host)
-   },"edit","go"),btn("Назад",()=>serverOpen(host),"prev"));
+   },"edit","go"),btn(tr("Back"),()=>serverOpen(host),"prev"));
 }
 function serverOpen(host=bridge){
  const s=hdRead(host),d=s.d, rows=[hdSummary(s)];
- const act=(title,id)=>btn(title,()=>{try{host.serverAction(id)}catch{say("Действие недоступно")}},"server");
+ const act=(title,id)=>btn(title,()=>{try{host.serverAction(id)}catch{say(tr("Action unavailable"))}},"server");
  if(d.state==="verified"){
-   rows.push(act("Открыть HomeDroid",0));
-   for(const [key,i,name] of [["status",1,"статус"],["clock",2,"часы"]]){
-     if(!["ready","bound"].includes(d[key])){rows.push(el("small","Виджет недоступен · "+name));continue}
+   rows.push(act(tr("Open HomeDroid"),0));
+   for(const [key,i,name] of [["status",1,tr("status")],["clock",2,tr("clock")]]){
+     if(!["ready","bound"].includes(d[key])){rows.push(el("small",tr("Widget unavailable · ")+name));continue}
      const bound=d[key]==="bound";
-     rows.push(act((bound?"Открыть ":"Подключить ")+name,i));
-     if(bound)rows.push(btn("Убрать "+name,()=>{
-       sheet("Убрать виджет?",el("p","Сервер продолжит работать. Вы сможете подключить виджет снова."),
-        btn("Убрать",()=>{host.serverAction(i+2);hide()},"close"),btn("Отмена",()=>serverOpen(host),"prev"))
+     rows.push(act((bound?tr("Open "):tr("Connect "))+name,i));
+     if(bound)rows.push(btn(tr("Remove ")+name,()=>{
+       sheet(tr("Remove widget?"),el("p",tr("The server will keep running. You can reconnect the widget later.")),
+        btn(tr("Remove"),()=>{host.serverAction(i+2);hide()},"close"),btn(tr("Cancel"),()=>serverOpen(host),"prev"))
      },"close"));
    }
-   rows.push(el("small","Состояние служб показывает виджет HomeDroid. Обновление может занять время."));
+   rows.push(el("small",tr("The HomeDroid widget shows service status. Updates may take time.")));
  }else if(d.state==="missing"||d.state==="untrusted"){
-   rows.push(el("p",d.state==="missing"?"Для этого телефона выберите APK "+(s.arch||"после проверки архитектуры")+".":"Подпись отличается от релиза 2.1.1. Подключение виджетов недоступно."),
-   act("Релиз на GitHub",5));
+   rows.push(el("p",d.state==="missing"?tr("Choose this APK for your phone · ")+(s.arch||tr("after checking the architecture"))+".":tr("Signature differs from release 2.1.1. Widget connection unavailable.")),
+   act(tr("GitHub release"),5));
  }
- if(d.heat>=3)rows.push(el("p","Телефон нагрелся. Отложите запуск тяжёлых служб."));
- if(d.saving===true)rows.push(el("small","Энергосбережение может останавливать сервер."));
- if(d.state==="verified"&&d.version!=="2.1.1")rows.push(el("small","Каталог для 2.1.1 может отличаться от установленной версии."));
- if(s.lite)rows.push(el("small","Начните с одной службы. Проверьте нагрев и работу после выключения экрана."));
+ if(d.heat>=3)rows.push(el("p",tr("Phone is hot. Let it cool before starting heavy services.")));
+ if(d.saving===true)rows.push(el("small",tr("Battery saver may stop the server.")));
+ if(d.state==="verified"&&d.version!=="2.1.1")rows.push(el("small",tr("The 2.1.1 catalog may differ from your installed version.")));
+ if(s.lite)rows.push(el("small",tr("Start with one service. Check the temperature and test with the screen off.")));
  rows[0].id="hdPlan";
  const snapshot=hdSnapshot();if(snapshot)rows.push(snapshot);
- rows.push(btn("Подобрать модули",()=>hdPlanner(host),"apps","go"),
-  btn("Порядок запуска",()=>sheet("Первый запуск",
-   el("p","1. Откройте HomeDroid. Задайте пароль панели на телефоне. Оставьте удалённый доступ выключенным."),
-   el("p","2. Откройте Modules. Устанавливайте выбранные службы по одной. Сразу создайте учётную запись администратора каждой службы."),
-   el("p","3. Проверьте панель и восстановление пробного файла. Затем при необходимости настройте Tailscale или Cloudflare Tunnel в HomeDroid."),
-   el("p","4. Вернитесь в Visor и подключите виджет статуса. Для панели используйте адрес, показанный в HomeDroid."),
-   btn("Назад",()=>serverOpen(host),"prev")),"journal"),
-  btn("Снимок с другого телефона",()=>sheet("Снимок сервера",el("p","Выберите файл Visor, который собрал адаптер HomeDroid. Снимок показывает состояние на момент выгрузки."),btn("Выбрать снимок",()=>pick("server"),"import"),btn("Источники и обновления",sources,"refresh"),btn("Назад",()=>serverOpen(host),"prev")),"import"),
-  btn("Обновить",()=>serverOpen(host),"refresh"));
- sheet("Домашний сервер",...rows);
+ rows.push(btn(tr("Choose modules"),()=>hdPlanner(host),"apps","go"),
+  btn(tr("Setup steps"),()=>sheet(tr("First launch"),
+   el("p",tr("1. Open HomeDroid. Set a dashboard password on the phone. Leave remote access off.")),
+   el("p",tr("2. Open Modules. Install services one at a time. Create each administrator account immediately.")),
+   el("p",tr("3. Check the dashboard and restore a test file. If needed, then set up Tailscale or Cloudflare Tunnel in HomeDroid.")),
+   el("p",tr("4. Return to Visor and connect the status widget. Use the dashboard address shown in HomeDroid.")),
+   btn(tr("Back"),()=>serverOpen(host),"prev")),"journal"),
+  btn(tr("Snapshot from another phone"),()=>sheet(tr("Server snapshot"),el("p",tr("Choose a Visor file from the HomeDroid adapter. It shows the server at the time of export.")),btn(tr("Choose snapshot"),()=>pick("server"),"import"),btn(tr("Sources and updates"),sources,"refresh"),btn(tr("Back"),()=>serverOpen(host),"prev")),"import"),
+  btn(tr("Update"),()=>serverOpen(host),"refresh"));
+ sheet(tr("Home server"),...rows);
 }

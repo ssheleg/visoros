@@ -26,3 +26,6 @@ An owner opens Server from a fresh workspace, adds the card to an older desk or 
 With the official companion installed, allow opening its app and binding Status or Dock independently. Require the system bind decision whenever Android asks. Reject another signing identity and mismatched providers. Cancelling leaves existing slots intact. Forgetting a server panel does not change a Telegram slot or stop the server. An uninstalled package, a bound widget and a running server are distinct. Opening a service, signing in, setting up remote access and publishing stay explicit actions in the companion.
 
 A user imports a reduced server observation. Show its date and numeric gauges on the Server card. Reject an older replacement or a different project selected in this flow. Preserve empty project widgets on the main and project desks. Do not copy the linked file into a workspace export. See [server tests](../../launcher/tests/server.cjs).
+
+### Language
+- S18 (F2). Open Home with no language preference on any system locale. The interface and dates start in English. Choose Settings → Language, switch to Russian, reopen and switch back. Preserve desk order, custom names, notes, data and device settings. Invalid preferences fall back to English. Verify with `launcher/tests/language.cjs`.

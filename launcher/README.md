@@ -1,5 +1,7 @@
 # Visor Home 0.4.0 | Two editions, one workspace
 
+English is the default. Change it in **Settings → Language**. The choice stays on this device and does not travel with desk exports. [Launcher guide](../LAUNCHER.md) covers setup, project panels, local commands and transfers.
+
 This directory contains a lab Android app and a self-contained browser preview with optional weather requests. The system edition below is a target contract. This package contains no handset image or device installer. See [scenarios](../docs/ux/scenarios.md) for user flows.
 
 ## What to run

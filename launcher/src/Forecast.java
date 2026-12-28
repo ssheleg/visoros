@@ -1,7 +1,6 @@
 package org.visoros.home.lab;
 
 import android.Manifest;
-import android.app.Activity;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.location.LocationListener;
@@ -27,7 +26,7 @@ import org.json.JSONObject;
 final class Forecast {
     private static final int REQUEST = 605;
     private static final String PROVIDER = LocationManager.NETWORK_PROVIDER;
-    private final Activity host;
+    private final Home host;
     private final WebView view;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -37,7 +36,7 @@ final class Forecast {
     private boolean waitingPermission, busy, closed;
     private final Runnable timeout = () -> located(null);
 
-    Forecast(Activity host, WebView view) {
+    Forecast(Home host, WebView view) {
         this.host = host;
         this.view = view;
         manager = host.getSystemService(LocationManager.class);
@@ -139,7 +138,7 @@ final class Forecast {
                 if (!city.isEmpty()) {
                     String encoded = URLEncoder.encode(city, "UTF-8");
                     JSONArray matches = read("https://geocoding-api.open-meteo.com/v1/search?name="
-                            + encoded + "&count=1&language=ru").optJSONArray("results");
+                            + encoded + "&count=1&language=" + host.localized("en", "ru")).optJSONArray("results");
                     if (matches == null || matches.length() == 0) { finish(null, "city"); return; }
                     JSONObject match = matches.getJSONObject(0);
                     lat = match.getDouble("latitude");

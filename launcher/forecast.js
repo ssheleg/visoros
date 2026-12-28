@@ -216,10 +216,10 @@ const weatherWidget = (() => {
     point = null,
     query = "";
   const errors = {
-    city: "Город не найден. Уточните название",
-    location: "Не удалось определить место. Введите город",
-    denied: "Доступ к геопозиции закрыт. Введите город",
-    offline: "Нет ответа от сервиса погоды. Повторите позже",
+    city: tr("City not found. Check the spelling"),
+    location: tr("Location unavailable. Enter a city"),
+    denied: tr("Location access denied. Enter a city"),
+    offline: tr("Weather service unavailable. Try again later"),
   };
   function land(x, y) {
     const row = forecastLand[y];
@@ -313,16 +313,16 @@ const weatherWidget = (() => {
     if (stored) result = validate(stored);
   } catch (e) {}
   function weather(code) {
-    if (code === 0) return "Ясно";
-    if (code <= 2) return "Малооблачно";
-    if (code === 3) return "Облачно";
-    if (code === 45 || code === 48) return "Туман";
-    if (code >= 51 && code <= 57) return "Морось";
-    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "Снег";
-    if (code >= 95) return "Гроза";
-    if (code >= 80 && code <= 82) return "Ливень";
-    if (code >= 61 && code <= 67) return "Дождь";
-    return "Погода";
+    if (code === 0) return tr("Clear");
+    if (code <= 2) return tr("Partly cloudy");
+    if (code === 3) return tr("Cloudy");
+    if (code === 45 || code === 48) return tr("Fog");
+    if (code >= 51 && code <= 57) return tr("Drizzle");
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return tr("Snow");
+    if (code >= 95) return tr("Thunderstorm");
+    if (code >= 80 && code <= 82) return tr("Showers");
+    if (code >= 61 && code <= 67) return tr("Rain");
+    return tr("Weather");
   }
   function render(tile, large = false) {
     const wrap = el("div", null, "wx-panel"),
@@ -331,14 +331,14 @@ const weatherWidget = (() => {
     if (result) {
       const c = result.current;
       copy.append(
-        el("div", result.name || "Моя локация", "wx-city"),
+        el("div", result.name || tr("My location"), "wx-city"),
         el("div", c.temperature_2m + "°C", "wx-now"),
         el("div", weather(c.weather_code)),
       );
     } else
       copy.append(
-        el("div", busy ? "Запрос прогноза…" : "Выбрать город", "wx-hint"),
-        el("div", "Прогноз на 4 дня", "wx-info"),
+        el("div", busy ? tr("Fetching forecast…") : tr("Choose city"), "wx-hint"),
+        el("div", tr("4-day forecast"), "wx-info"),
       );
     head.append(copy, map(large));
     wrap.append(head);
@@ -351,7 +351,7 @@ const weatherWidget = (() => {
         day.append(
           el(
             "span",
-            date.toLocaleDateString("ru-RU", { weekday: "short", timeZone: "UTC" }).toUpperCase() +
+            date.toLocaleDateString(displayLocale, { weekday: "short", timeZone: "UTC" }).toUpperCase() +
               " " +
               s.slice(-2),
           ),
@@ -361,13 +361,13 @@ const weatherWidget = (() => {
         if (large) day.append(el("span", weather(d.weather_code[i])));
         days.append(day);
       });
-      if(typeof instrumentChart==="function")wrap.append(instrumentChart({kind:"trend",title:"Максимум и минимум на четыре дня",values:d.temperature_2m_max,low:d.temperature_2m_min,unit:"°C"}));
+      if(typeof instrumentChart==="function")wrap.append(instrumentChart({kind:"trend",title:tr("Four days of highs and lows"),values:d.temperature_2m_max,low:d.temperature_2m_min,unit:"°C"}));
       wrap.append(days);
       const time = result.current.time;
       wrap.append(
         el(
           "div",
-          "Снимок " +
+          tr("Snapshot ") +
             time.slice(8, 10) +
             "." +
             time.slice(5, 7) +
@@ -384,12 +384,12 @@ const weatherWidget = (() => {
       wrap.append(
         el(
           "div",
-          point ? "@ Приблизительное место · Natural Earth" : "Карта мира · Natural Earth",
+          point ? tr("@ Approximate location · Natural Earth") : tr("World map · Natural Earth"),
           "wx-info",
         ),
       );
     if (fault) wrap.append(el("div", fault, "wx-error"));
-    if (busy && result) wrap.append(el("div", "Обновление…", "wx-info"));
+    if (busy && result) wrap.append(el("div", tr("Updating…"), "wx-info"));
     tile.append(wrap);
   }
   function validPoint(lat, lon) {
@@ -409,7 +409,7 @@ const weatherWidget = (() => {
       try {
         localStorage.setItem(storage, JSON.stringify(safe));
       } catch (e) {
-        say("Прогноз доступен до закрытия");
+        say(tr("Forecast available until you close the app"));
       }
     } catch (e) {
       fault = errors[error] || errors.offline;
@@ -452,7 +452,7 @@ const weatherWidget = (() => {
         position;
       if (city) {
         const data = await get(
-          "https://geocoding-api.open-meteo.com/v1/search?count=1&language=ru&name=" +
+          "https://geocoding-api.open-meteo.com/v1/search?count=1&language=" + language + "&name=" +
             encodeURIComponent(city),
         );
         const first = data.results?.[0];
@@ -488,7 +488,7 @@ const weatherWidget = (() => {
     }
   }
   function open() {
-    if (busy) return say("Запрашиваем прогноз");
+    if (busy) return say(tr("Getting forecast"));
     const elements = [];
     if (result) {
       const panel = el("div");
@@ -496,34 +496,34 @@ const weatherWidget = (() => {
       elements.push(panel);
     }
     if (fault && !result) elements.push(el("p", fault));
-    const input = field("Город", "wx-city", query || (result?.name || "").replace(/ [A-Z]{2}$/, ""));
-    input.querySelector("input").placeholder = "Например, Варшава";
+    const input = field(tr("City"), "wx-city", query || (result?.name || "").replace(/ [A-Z]{2}$/, ""));
+    input.querySelector("input").placeholder = tr("Try Warsaw");
     elements.push(
       input,
       el(
         "p",
-        "Open-Meteo получит название города и его координаты. Для погоды рядом отправим только координаты, округлённые до 0,1°. Геопозиция запрашивается один раз.",
+        tr("Open-Meteo receives the city name and coordinates. For nearby weather we request your location once and send only coordinates rounded to 0.1°."),
       ),
       btn(
-        "Показать прогноз",
+        tr("Show forecast"),
         () => {
           const value = document.getElementById("wx-city").value.trim();
-          if (value.length < 2) return say("Введите название города");
+          if (value.length < 2) return say(tr("Enter a city name"));
           request(value);
         },
         null,
         "go",
       ),
-      btn("Использовать моё место", () => request("")),
+      btn(tr("Use my location"), () => request("")),
       el(
         "p",
-        "Погода обновляется по нажатию. Время указано для выбранного места. Карта с отметкой хранится до закрытия. Данные Open-Meteo, GeoNames и Natural Earth.",
+        tr("Tap to refresh. Times are local to the selected place. The map marker lasts until you close the app. Data from Open-Meteo, GeoNames and Natural Earth."),
       ),
     );
     if (result)
       elements.push(
         btn(
-          "Удалить прогноз",
+          tr("Clear forecast"),
           () => {
             result = null;
             point = null;
@@ -532,7 +532,7 @@ const weatherWidget = (() => {
             try {
               localStorage.removeItem(storage);
             } catch (e) {
-              say("Не удалось очистить сохранённый прогноз");
+              say(tr("Could not clear the saved forecast"));
             }
             hide();
             draw();
@@ -541,7 +541,7 @@ const weatherWidget = (() => {
           "danger",
         ),
       );
-    sheet("Погода", ...elements);
+    sheet(tr("Weather"), ...elements);
   }
   return { render, open, receive };
 })();

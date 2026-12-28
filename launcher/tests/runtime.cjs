@@ -18,6 +18,7 @@ const { pathToFileURL } = require("node:url");
         launch: (...args) => window.calls.push(args),
       };
     });
+    await p.addInitScript(() => localStorage.setItem("visor.language.1", "ru"));
     await p.goto(pathToFileURL(process.env.VISOR_HTML).href);
     assert.equal(await p.evaluate(() => runtimeLabel()), "Visor");
     await p.evaluate(() => runtimeLaunch());

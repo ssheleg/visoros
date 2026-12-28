@@ -21,6 +21,15 @@ class ServerSnapshot(unittest.TestCase):
         self.assertNotIn("excluded", json.dumps(result))
         self.assertEqual([x['value'] for x in result['metrics']], [1, 2, 1, 3, 1, 75, 45])
 
+    def test_english_metric_labels(self):
+        result = snapshot(dict(status=dict(self.data, battery=81), services=[]), self.stamp)
+        self.assertEqual({x["id"]: x["label"] for x in result["metrics"]}, {
+            "running": "Running services", "total": "Total services",
+            "backoff": "Awaiting restart", "restarts": "Restarts",
+            "server": "Server running", "ram": "RAM used", "storage": "Storage used",
+            "battery": "Battery",
+        })
+
     def test_missing_is_not_zero(self):
         data = snapshot(self.data, self.stamp)
         self.assertEqual([x["id"] for x in data["metrics"]], ["server", "ram", "storage"])

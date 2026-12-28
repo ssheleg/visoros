@@ -11,6 +11,8 @@ const path = require("node:path");
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.setContent('<body style="background:#040b09"><div id="charts"></div></body>');
+    await page.addScriptTag({ path: path.resolve(__dirname, "../ru.js") });
+    await page.evaluate(() => { window.tr = label => russian[label] || label; });
     await page.addScriptTag({ path: path.resolve(__dirname, "../instruments.js") });
     const result = await page.evaluate(() => {
       const sample = (kind, values, extra = {}) =>

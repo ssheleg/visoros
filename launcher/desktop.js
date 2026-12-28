@@ -3,17 +3,17 @@ const visorDesktop = (() => {
   const defaults = ["projects", "prompt", "add", "assistant", "apps"];
   const key = "visorDesktop1";
   const actions = new Map([
-    ["projects", ["Проекты", "board", () => sources()]],
+    ["projects", [tr("Projects"), "board", () => sources()]],
     ["prompt", ["visor>", null, () => (typeof runtimeLaunch === "function" ? runtimeLaunch() : agentOpen())]],
-    ["add", ["Добавить виджет", "plus", () => add()]],
-    ["assistant", ["Шаблоны и помощник", "agent", () => agentSetup()]],
-    ["apps", ["Приложения", "apps", () => drawer("launch")]],
-    ["hub", [(ownerPack.hub||"Проекты")+" CEO", "hub", () => hubOpen()]],
-    ["gadgets", ["Гаджеты", "instrument", () => gadgetOpen()]],
-    ["runtime", ["Настройка агента", "agent", () => runtimeOpen()]],
-    ["console", ["Консоль", "note", () => consoleOpen()]],
-    ["weather", ["Погода", "weather", () => forecastOpen()]],
-    ["settings", ["Настройки", "settings", () => settings()]],
+    ["add", [tr("Add widget"), "plus", () => add()]],
+    ["assistant", [tr("Templates and assistant"), "agent", () => agentSetup()]],
+    ["apps", [tr("Apps"), "apps", () => drawer("launch")]],
+    ["hub", [(ownerPack.hub||tr("Projects"))+" CEO", "hub", () => hubOpen()]],
+    ["gadgets", [tr("Gadgets"), "instrument", () => gadgetOpen()]],
+    ["runtime", [tr("Agent setup"), "agent", () => runtimeOpen()]],
+    ["console", [tr("Console"), "note", () => consoleOpen()]],
+    ["weather", [tr("Weather"), "weather", () => forecastOpen()]],
+    ["settings", [tr("Settings"), "settings", () => settings()]],
   ]);
   const css = el(
     "style",
@@ -76,7 +76,7 @@ const visorDesktop = (() => {
     try {
       localStorage.setItem(key, JSON.stringify(next));
     } catch {
-      say("Не удалось сохранить панель. Проверьте свободное место");
+      say(tr("Could not save the dock. Check free space"));
       return false;
     }
     prefs = next;
@@ -89,17 +89,17 @@ const visorDesktop = (() => {
       words.length > 1
         ? Array.from(words[0])[0] + Array.from(words[1])[0]
         : Array.from(words[0]).slice(0, 2).join("");
-    const glyph = el("b", letters.toLocaleUpperCase("ru"), "drawer-monogram");
+    const glyph = el("b", letters.toLocaleUpperCase(displayLocale), "drawer-monogram");
     glyph.setAttribute("aria-hidden", "true");
     return glyph;
   };
   function launch(app) {
-    if (!bridge) return say("Запуск доступен на Android");
+    if (!bridge) return say(tr("Launch apps on Android"));
     try {
       hide();
       bridge.launch(app.id);
     } catch {
-      say("Приложение недоступно");
+      say(tr("App unavailable"));
     }
   }
   const label = (slot) => (actions.has(slot) ? actions.get(slot)[0] : slot.name);
@@ -122,16 +122,16 @@ const visorDesktop = (() => {
   }
   const hasSlot = (slot) => prefs.dock.some((x) => pinId(x) === pinId(slot));
   function appendSlot(slot, after) {
-    if (hasSlot(slot)) return say("Уже на панели");
-    if (prefs.dock.length >= 6) return say("На панели шесть кнопок. Освободите одно место");
+    if (hasSlot(slot)) return say(tr("Already on the dock"));
+    if (prefs.dock.length >= 6) return say(tr("The dock holds six buttons. Remove one first"));
     if (storePrefs({ dock: [...prefs.dock, slot] })) after();
   }
   function choose() {
     const items = [];
     for (const [id, [title, glyph]] of actions)
       if (!hasSlot(id)) items.push(btn(title, () => appendSlot(id, configure), glyph));
-    items.push(btn("Выбрать приложение", () => drawer("dock"), "apps"));
-    sheet("Добавить действие", ...items, btn("Назад", configure, "prev"));
+    items.push(btn(tr("Choose app"), () => drawer("dock"), "apps"));
+    sheet(tr("Add action"), ...items, btn(tr("Back"), configure, "prev"));
   }
   function configure() {
     const rows = prefs.dock.map((slot, i) => {
@@ -142,9 +142,9 @@ const visorDesktop = (() => {
         el("span", title),
       );
       for (const [step, name, glyph] of [
-        [-1, "Раньше", "prev"],
-        [1, "Позже", "next"],
-        [0, "Убрать", "close"],
+        [-1, tr("Earlier"), "prev"],
+        [1, tr("Later"), "next"],
+        [0, tr("Remove"), "close"],
       ]) {
         const b = btn(
           name + ": " + title,
@@ -163,21 +163,21 @@ const visorDesktop = (() => {
       }
       return item;
     });
-    const plus = btn("Добавить действие", choose, "plus", "go");
+    const plus = btn(tr("Add action"), choose, "plus", "go");
     plus.disabled = rows.length >= 6;
     sheet(
-      "Быстрый запуск",
-      el("p", "От 3 до 6 кнопок. Меняйте порядок стрелками. Панель и избранное остаются на устройстве."),
+      tr("Quick launch"),
+      el("p", tr("Use the arrows to arrange 3 to 6 buttons. Your dock and favorites stay on this device.")),
       ...rows,
       plus,
-      btn("Приложения", () => drawer("launch"), "apps"),
+      btn(tr("Apps"), () => drawer("launch"), "apps"),
       btn(
-        "Восстановить панель",
+        tr("Reset dock"),
         () =>
           confirmDo(
-            "Восстановить панель?",
-            "Вернутся пять исходных кнопок. Избранное сохранится.",
-            "Восстановить",
+            tr("Reset dock?"),
+            tr("Restore the five original buttons and keep favorites."),
+            tr("Reset"),
             () => {
               if (storePrefs({ dock: defaults.slice() })) configure();
             },
@@ -187,16 +187,16 @@ const visorDesktop = (() => {
     );
   }
   function pin(app) {
-    if (cards().length >= 24) return say("На столе уже 24 виджета");
+    if (cards().length >= 24) return say(tr("This desk already has 24 widgets"));
     edit(-1, { type: "pin", app: app.id, title: app.name, color: "dark", wide: false });
   }
   function drawer(mode, query = "", onlyFavorites = false) {
     if (!bridge)
       return sheet(
-        "Приложения",
-        el("p", "Список приложений и ярлыки доступны на Android. В браузере можно настроить кнопки панели."),
-        btn("Быстрый запуск", configure, "settings"),
-        btn("Вернуться на стол", hide, "board"),
+        tr("Apps"),
+        el("p", tr("Apps and shortcuts require Android. You can customize the dock in the browser.")),
+        btn(tr("Quick launch"), configure, "settings"),
+        btn(tr("Return to desk"), hide, "board"),
       );
     let all;
     try {
@@ -216,11 +216,11 @@ const visorDesktop = (() => {
             .replace(/[\uD800-\uDBFF]$/, ""),
         }));
     } catch {
-      return say("Список приложений недоступен");
+      return say(tr("App list unavailable"));
     }
     const list = el("div"),
       buttons = el("div", null, "drawer-rule"),
-      input = field("Поиск", "search", query);
+      input = field(tr("Search"), "search", query);
     const search = input.querySelector("input");
     const favorite = (app) => prefs.favorites.includes(app.id);
     const restore = () => drawer(mode, search.value, onlyFavorites);
@@ -231,16 +231,16 @@ const visorDesktop = (() => {
           ? configure
           : () => {
               hide();
-              say("Ярлык добавлен на панель");
+              say(tr("Shortcut added to dock"));
             },
       );
     function menu(app) {
       const on = favorite(app);
       const items = [
         btn(
-          on ? "Убрать из избранного" : "В избранное",
+          on ? tr("Remove from favorites") : tr("Add to favorites"),
           () => {
-            if (!on && prefs.favorites.length >= 100) return say("В избранном уже 100 приложений");
+            if (!on && prefs.favorites.length >= 100) return say(tr("You already have 100 favorites"));
             const favorites = on
               ? prefs.favorites.filter((id) => id !== app.id)
               : [...prefs.favorites, app.id];
@@ -248,24 +248,24 @@ const visorDesktop = (() => {
           },
           "pin",
         ),
-        btn("На рабочий стол", () => pin(app), "plus"),
+        btn(tr("Pin to desk"), () => pin(app), "plus"),
         hasSlot(app) || prefs.dock.length >= 6
-          ? btn("Настроить панель", configure, "settings")
-          : btn("На панель", () => addToDock(app), "board"),
-        btn("Открыть", () => launch(app), "arrow"),
-        btn("Назад", restore, "prev"),
+          ? btn(tr("Customize dock"), configure, "settings")
+          : btn(tr("Pin to dock"), () => addToDock(app), "board"),
+        btn(tr("Open"), () => launch(app), "arrow"),
+        btn(tr("Back"), restore, "prev"),
       ];
       sheet(app.name, ...items);
     }
     function update() {
-      const term = search.value.toLocaleLowerCase("ru").trim();
+      const term = search.value.toLocaleLowerCase(displayLocale).trim();
       const shown = all.filter(
-        (a) => (!onlyFavorites || favorite(a)) && a.name.toLocaleLowerCase("ru").includes(term),
+        (a) => (!onlyFavorites || favorite(a)) && a.name.toLocaleLowerCase(displayLocale).includes(term),
       );
       shown.sort((a, b) => Number(favorite(b)) - Number(favorite(a)));
       list.className = prefs.grid ? "drawer-list matrix" : "drawer-list";
       const fav = btn(
-        "Избранное",
+        tr("Favorites"),
         () => {
           onlyFavorites = !onlyFavorites;
           update();
@@ -277,14 +277,14 @@ const visorDesktop = (() => {
       buttons.replaceChildren(
         fav,
         btn(
-          prefs.grid ? "Список" : "Сетка",
+          prefs.grid ? tr("List") : tr("Grid"),
           () => {
             if (storePrefs({ grid: !prefs.grid })) update();
           },
           prefs.grid ? "note" : "apps",
           "drawer-tab",
         ),
-        btn("Настроить панель", configure, "settings", "drawer-icon", true),
+        btn(tr("Customize dock"), configure, "settings", "drawer-icon", true),
       );
       list.replaceChildren(
         ...shown.map((app) => {
@@ -297,7 +297,7 @@ const visorDesktop = (() => {
             "drawer-item",
           );
           b.prepend(monogram(app.name));
-          const more = btn("Действия: " + app.name, () => menu(app), null, "drawer-icon", true);
+          const more = btn(tr("Actions for ") + app.name, () => menu(app), null, "drawer-icon", true);
           more.textContent = "•••";
           item.append(b, more);
           return item;
@@ -308,13 +308,13 @@ const visorDesktop = (() => {
           el(
             "p",
             onlyFavorites && !term
-              ? "Добавьте приложение в избранное через меню •••"
-              : "Приложения не найдены",
+              ? tr("Use the ••• menu to add a favorite")
+              : tr("No apps found"),
           ),
         );
     }
     sheet(
-      mode === "pin" ? "Добавить ярлык" : mode === "dock" ? "На панель" : "Приложения",
+      mode === "pin" ? tr("Add shortcut") : mode === "dock" ? tr("Pin to dock") : tr("Apps"),
       input,
       buttons,
       list,

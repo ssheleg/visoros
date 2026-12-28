@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -417,7 +417,7 @@
   </head>
   <body>
     <main id="home">
-      <button id="startup" hidden aria-label="Пропустить заставку"><canvas id="bootLogo"></canvas><span id="bootName"></span><span class="signal-bar"></span><small>VISOR / HOME</small></button>
+      <button id="startup" hidden aria-label="Skip intro"><canvas id="bootLogo"></canvas><span id="bootName"></span><span class="signal-bar"></span><small>VISOR / HOME</small></button>
       <div id="scroll">
         <header><div class="brand">VISOR<span id="profile">MATRIX</span></div><div class="row" id="tools"></div></header>
         <div class="instrument">
@@ -472,6 +472,9 @@
       const ownerPack=/*product-profile*/{};
       const $ = (s) => document.getElementById(s),
         bridge = window.Visor;
+      /*inline:ru.js*/
+      /*inline:locale.js*/
+      $("startup").setAttribute("aria-label", tr("Skip intro"));
       const icons = {
         server:"M3 3h18v7H3zM3 14h18v7H3zM6 6h2M6 17h2",
         gadgets:"M6 4h12v16H6zM9 1v3M15 1v3M9 8h6v5H9zM11 17h2",
@@ -542,34 +545,34 @@
         say.timer = setTimeout(() => ($("status").hidden = true), 3600);
       }
       const types = {
-        server:"Домашний сервер",gadgets:"Гаджеты",hub:(ownerPack.hub||"Проекты")+" CEO",journal:"Консоль",
-        instrument:"Панель из файла",system:"Система",weather:"Погода",agent:"Помощник",inbox:"Telegram",
-        note: "Заметка",
-        count: "Счётчик",
-        board: "Проект",
-        chart: "Показатель",
-        pin: "Приложение",
+        server:tr("Home server"),gadgets:tr("Gadgets"),hub:(ownerPack.hub||tr("Projects"))+" CEO",journal:tr("Console"),
+        instrument:tr("Panel from file"),system:tr("System"),weather:tr("Weather"),agent:tr("Assistant"),inbox:"Telegram",
+        note: tr("Note"),
+        count: tr("Counter"),
+        board: tr("Project"),
+        chart: tr("Metric"),
+        pin: tr("App"),
       };
-      const empty = () => ({
+      const empty = (label = tr) => ({
         version: 1,
         tone: "forest",
         active: 0,
         pages: [
           {
-            name: "Главная",
+            name: label("Home"),
             widgets: [
-              { type:"weather", title:"Погода", color:"dark", wide:true },
-              { type: "board", title: "Мой проект", wide: true, color: "dark", source: "", starter: true },
-              { type:"system", title:"Система", wide:true, color:"dark" },
-              { type:"journal", title:"Консоль", wide:true, color:"dark" },
-              { type: "note", title: "Заметка", value: "Записать задачу", color: "light", wide: false },
-              { type: "count", title: "Фокус", value: 0, color: "mint", wide: false },
+              { type:"weather", title:label("Weather"), color:"dark", wide:true },
+              { type: "board", title: label("My project"), wide: true, color: "dark", source: "", starter: true },
+              { type:"system", title:label("System"), wide:true, color:"dark" },
+              { type:"journal", title:label("Console"), wide:true, color:"dark" },
+              { type: "note", title: label("Note"), value: label("Write a task"), color: "light", wide: false },
+              { type: "count", title: label("Focus"), value: 0, color: "mint", wide: false },
             ],
           },
-          {name:"Агент", widgets:[{type:"agent",title:"Помощник",wide:true,color:"dark"}]},
-          {name:ownerPack.hub||"Центр", widgets:[{type:"hub",title:"Связь с CEO",wide:true,color:"dark"},{type:"board",title:"Доска проекта",wide:true,color:"dark",source:"",starter:true}]},
-          {name:"Сервер",widgets:[{type:"server",title:"Домашний сервер",wide:true,color:"dark"},{type:"system",title:"Система",wide:true,color:"dark"},{type:"journal",title:"Консоль",wide:true,color:"dark"}]},
-          {name:"Гаджеты",widgets:[{type:"gadgets",title:"Подключения",wide:true,color:"dark"},{type:"system",title:"Система",wide:true,color:"dark"}]},
+          {name:label("Agent"), widgets:[{type:"agent",title:label("Assistant"),wide:true,color:"dark"}]},
+          {name:ownerPack.hub||label("Hub"), widgets:[{type:"hub",title:label("Contact CEO"),wide:true,color:"dark"},{type:"board",title:label("Project board"),wide:true,color:"dark",source:"",starter:true}]},
+          {name:label("Server"),widgets:[{type:"server",title:label("Home server"),wide:true,color:"dark"},{type:"system",title:label("System"),wide:true,color:"dark"},{type:"journal",title:label("Console"),wide:true,color:"dark"}]},
+          {name:label("Gadgets"),widgets:[{type:"gadgets",title:label("Connections"),wide:true,color:"dark"},{type:"system",title:label("System"),wide:true,color:"dark"}]},
           ...[1,2,3].map(slot=>({name:"TG "+slot,widgets:[{type:"inbox",slot,title:"Telegram "+slot,wide:true,color:"dark"}]}))
         ],
       });
@@ -691,11 +694,11 @@
         let raw = localStorage.getItem("visor1");
         if (raw) {
           let x = JSON.parse(raw);
-          state = layout(x.state);
+          state = localizeStarter(layout(x.state), state);
           feeds = x.feeds.map(project);
         }
       } catch (e) {
-        say("Не удалось прочитать данные на устройстве");
+        say(tr("Could not read device data"));
       }
       const current = () => state.pages[state.active],
         cards = () => current().widgets;
@@ -705,7 +708,7 @@
           localStorage.setItem("visor1", JSON.stringify({ state, feeds }));
           return true;
         } catch (e) {
-          say("Изменения не сохранены. Проверьте объём памяти");
+          say(tr("Changes not saved. Check free space"));
           return false;
         }
       }
@@ -719,7 +722,7 @@
       }
       function done() {
         hide();
-        if(save())visorIdentity.push("FS","Данные сохранены");
+        if(save())visorIdentity.push("FS",tr("Data saved"));
         draw();
       }
       function sheet(t, ...nodes) {
@@ -751,7 +754,7 @@
         return n;
       }
       function confirmDo(t, info, yes, fn) {
-        sheet(t, el("p", info), btn(yes, fn, null, "danger"), btn("Отмена", hide));
+        sheet(t, el("p", info), btn(yes, fn, null, "danger"), btn(tr("Cancel"), hide));
       }
       function tick() {
         let d = new Date();
@@ -762,11 +765,11 @@
             tile.replaceChildren(tile.querySelector(".heading"));telemetryCard(tile)
           });
         }
-        let s = d.toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" });
+        let s = d.toLocaleDateString(displayLocale, { weekday: "long", day: "numeric", month: "long" });
         $("date").textContent = s[0].toUpperCase() + s.slice(1);
       }
       function stamp(f) {
-        return new Date(f.updated).toLocaleString("ru-RU", {
+        return new Date(f.updated).toLocaleString(displayLocale, {
           day: "numeric",
           month: "short",
           hour: "2-digit",
@@ -777,14 +780,14 @@
         return feeds.find((p) => p.id === w.source);
       }
       function metric(m) {
-        return m.value.toLocaleString("ru-RU", { maximumFractionDigits: 4 }) + (m.unit ? " " + m.unit : "");
+        return m.value.toLocaleString(displayLocale, { maximumFractionDigits: 4 }) + (m.unit ? " " + m.unit : "");
       }
       function draw() {
         $("home").dataset.tone = state.tone;
         $("profile").textContent=({dawn:"VISOR OS",forest:"MATRIX",plum:"UV"})[state.tone];
         $("tools").replaceChildren(
           btn(
-            editing ? "Готово" : "Править стол",
+            editing ? tr("Done") : tr("Edit desk"),
             () => {
               editing = !editing;
               draw();
@@ -793,7 +796,7 @@
             "circle",
             !editing,
           ),
-          btn("Настройки", settings, "settings", "circle", true),
+          btn(tr("Settings"), settings, "settings", "circle", true),
         );
         let tabs = state.pages.map((p, i) =>
           btn(
@@ -811,7 +814,7 @@
         );
         $("pages").replaceChildren(
           ...tabs,
-          btn("Добавить стол", () => pageEdit(-1), "plus", "circle", true),
+          btn(tr("Add desk"), () => pageEdit(-1), "plus", "circle", true),
         );
         let active = tabs[state.active];
         $("pages").scrollLeft = Math.max(0, active.offsetLeft - $("pages").clientWidth / 2);
@@ -823,28 +826,28 @@
             head.append(icon(w.type, 18), el("span", w.title), icon(editing ? "edit" : "arrow", 16));
             b.append(head);
             b.dataset.type=w.type;
-            if(w.type==="instrument")b.append(instrumentChart(w.spec),el("small",w.batch+" · Снимок"));
+            if(w.type==="instrument")b.append(instrumentChart(w.spec),el("small",w.batch+tr(" · Snapshot")));
             if(w.type==="weather")forecastCard(b);
             if(w.type==="system")telemetryCard(b);
             if(w.type==="inbox")inboxCard(b,w.slot);
-            if(w.type==="agent"){agentCard(b);b.append(el("small","Среда · "+runtimeLabel()))}
+            if(w.type==="agent"){agentCard(b);b.append(el("small",tr("Runtime · ")+runtimeLabel()))}
             if(w.type==="server")serverCard(b);
             if(w.type==="gadgets")gadgetCard(b);
             if(w.type==="journal")visorIdentity.card(b);
             if(w.type==="hub")hubCard(b);
             if (w.type === "note") b.append(el("div", w.value, "note"));
-            if (w.type === "count") b.append(el("strong", metric(w)), el("small", "Изменить значение"));
+            if (w.type === "count") b.append(el("strong", metric(w)), el("small", tr("Change value")));
             if (w.type === "pin")
-              b.append(el("div", w.title, "note"), el("small", bridge ? "Открыть" : "Только на телефоне"));
+              b.append(el("div", w.title, "note"), el("small", bridge ? tr("Open") : tr("Phone only")));
             if (["board", "chart"].includes(w.type)) {
               if (!f)
-                b.append(el("div", "Подключить проект", "note"), el("small", "Выберите файл с данными"));
+                b.append(el("div", tr("Connect project"), "note"), el("small", tr("Choose a data file")));
               else if (w.type === "board") {
                 let row = el("div", null, "split");
                 let selected = (
                   w.keys
                     ? w.keys.map(
-                        (key) => f.metrics.find((m) => m.id === key) || { label: "Нет данных", value: null },
+                        (key) => f.metrics.find((m) => m.id === key) || { label: tr("No data"), value: null },
                       )
                     : f.metrics
                 ).slice(0, w.wide ? 3 : 1);
@@ -860,33 +863,33 @@
                 const isStatus=comparable&&selected.every(m=>statusSet.includes(m.id)&&Number.isInteger(m.value)&&m.value>=0&&!m.unit);
                 if(comparable && w.graph!=="values" && (w.graph==="bars"||isStatus)){
                   const ring=isStatus&&w.graph!=="bars"&&selected.reduce((sum,m)=>sum+m.value,0)>0;
-                  let graphic=instrumentChart({kind:ring?"ring":"bars",values:selected.map(m=>m.value),labels:selected.map(m=>m.label),title:"Выбранные показатели",unit:selected[0].unit});
+                  let graphic=instrumentChart({kind:ring?"ring":"bars",values:selected.map(m=>m.value),labels:selected.map(m=>m.label),title:tr("Selected metrics"),unit:selected[0].unit});
                   if(ring){const display=el("div",null,"project-display");display.append(graphic,row);b.append(display)}
                   else b.append(graphic);
                 }else b.append(row);
                 b.append(el("small", f.name + " · " + stamp(f)));
               } else {
                 let m = f.metrics.find((m) => m.id === w.key);
-                b.append(el("strong", m ? metric(m) : "Нет данных"), el("small", f.name + " · " + stamp(f)));
+                b.append(el("strong", m ? metric(m) : tr("No data")), el("small", f.name + " · " + stamp(f)));
               }
             }
             return b;
           }),
         );
-        if (!cards().length || editing) $("grid").append(btn("Новый виджет", add, "plus", "tile wide"));
+        if (!cards().length || editing) $("grid").append(btn(tr("New widget"), add, "plus", "tile wide"));
         desktopDock();
       }
       function pageEdit(i) {
         const isNew = i < 0;
-        if (isNew && state.pages.length >= 12) return say("На устройстве уже 12 столов");
+        if (isNew && state.pages.length >= 12) return say(tr("You already have 12 desks"));
         const items = [
-          field("Название", "name", isNew ? "" : state.pages[i].name, "input", 22),
+          field(tr("Name"), "name", isNew ? "" : state.pages[i].name, "input", 22),
           btn(
-            isNew ? "Создать" : "Сохранить",
+            isNew ? tr("Create") : tr("Save"),
             () => {
               let name = $("name").value.trim();
               if (!name || state.pages.some((p, j) => j !== i && p.name === name))
-                return say("Укажите новое название");
+                return say(tr("Enter a new name"));
               if (isNew) {
                 state.pages.push({ name, widgets: [] });
                 state.active = state.pages.length - 1;
@@ -901,12 +904,12 @@
         if (!isNew && state.pages.length > 1)
           items.push(
             btn(
-              "Удалить стол",
+              tr("Delete desk"),
               () =>
                 confirmDo(
-                  "Удалить стол?",
-                  state.pages[i].name + " и его виджеты будут удалены.",
-                  "Удалить",
+                  tr("Delete desk?"),
+                  state.pages[i].name + tr(" and its widgets will be deleted."),
+                  tr("Delete"),
                   () => {
                     state.pages.splice(i, 1);
                     state.active = Math.max(0, i - 1);
@@ -917,12 +920,12 @@
               "danger",
             ),
           );
-        sheet(isNew ? "Новый стол" : "Название стола", ...items);
+        sheet(isNew ? tr("New desk") : tr("Desk name"), ...items);
       }
       function add() {
-        if (cards().length >= 24) return say("На столе уже 24 виджета");
+        if (cards().length >= 24) return say(tr("This desk already has 24 widgets"));
         sheet(
-          "Новый виджет",
+          tr("New widget"),
           ...Object.entries(types).map(([k, t]) =>
             btn(
               t,
@@ -975,12 +978,12 @@
             w.title,
             c,
             actions,
-            btn("Изменить", () => edit(i, cards()[i]), "edit"),
+            btn(tr("Edit"), () => edit(i, cards()[i]), "edit"),
           );
         }
         if (w.type === "pin") {
           if (bridge) bridge.launch(w.app);
-          else say("Откройте виджет в Android");
+          else say(tr("Open the widget on Android"));
           return;
         }
         if (w.type === "board" || w.type === "chart") {
@@ -988,24 +991,24 @@
           if (!f) return feeds.length ? edit(i, w) : sources();
           return sheet(
             f.name,
-            el("p", "Снимок от " + stamp(f)),
+            el("p", tr("Snapshot from ") + stamp(f)),
             ...f.metrics.map((m) => el("div", m.label + " · " + metric(m), "option")),
-            btn("Изменить виджет", () => edit(i, w), "edit"),
-            btn("Источники", sources, "board"),
+            btn(tr("Edit widget"), () => edit(i, w), "edit"),
+            btn(tr("Sources"), sources, "board"),
           );
         }
         edit(i, w);
       }
       function edit(i, w) {
-        let fields = [field("Название", "titleInput", w.title)],
+        let fields = [field(tr("Name"), "titleInput", w.title)],
           existing = i >= 0;
-        if (w.type === "note") fields.push(field("Текст", "value", w.value, "textarea", 600));
-        if (w.type === "count") fields.push(field("Значение", "value", w.value, "input", 14));
+        if (w.type === "note") fields.push(field(tr("Text"), "value", w.value, "textarea", 600));
+        if (w.type === "count") fields.push(field(tr("Value"), "value", w.value, "input", 14));
         let projectType = ["board", "chart"].includes(w.type);
         if (projectType && feeds.length) {
           fields.push(
             select(
-              "Проект",
+              tr("Project"),
               "source",
               feeds.map((p) => [p.id, p.name]),
               feed(w)?.id || feeds[0].id,
@@ -1013,33 +1016,33 @@
           );
           fields.push(el("div", null, "metricChoice"));
         }
-        if(w.type==="board")fields.push(select("Вид данных","graph",[["auto","Кольцо для статусов"],["bars","Полосы для общих единиц"],["values","Только числа"]],w.graph||"auto"));
-        if(w.type==="inbox")fields.push(select("Блок Telegram","inboxSlot",[1,2,3].map(n=>[String(n),"Telegram "+n]),String(w.slot)));
-        if (projectType && !feeds.length) fields.push(btn("Подключить проект", sources, "import"));
+        if(w.type==="board")fields.push(select(tr("Display"),"graph",[["auto",tr("Status ring")],["bars",tr("Bars for matching units")],["values",tr("Numbers only")]],w.graph||"auto"));
+        if(w.type==="inbox")fields.push(select(tr("Telegram slot"),"inboxSlot",[1,2,3].map(n=>[String(n),"Telegram "+n]),String(w.slot)));
+        if (projectType && !feeds.length) fields.push(btn(tr("Connect project"), sources, "import"));
         fields.push(
           select(
-            "Размер",
+            tr("Size"),
             "wide",
             [
-              ["0", "Половина строки"],
-              ["1", "Во всю ширину"],
+              ["0", tr("Half width")],
+              ["1", tr("Full width")],
             ],
             w.wide ? "1" : "0",
           ),
           select(
-            "Цвет",
+            tr("Color"),
             "color",
             [
-              ["dark", "Основной"],
-              ["mint", "Зелёный"],
-              ["light", "Янтарь"],
+              ["dark", tr("Default")],
+              ["mint", tr("Green")],
+              ["light", tr("Amber")],
             ],
             w.color,
           ),
         );
         fields.push(
           btn(
-            "Сохранить",
+            tr("Save"),
             () => {
               let next = {
                 ...w,
@@ -1050,20 +1053,20 @@
                 wide: $("wide").value === "1",
               };
               if (w.type === "count") {
-                if (!$("value").value.trim()) return say("Введите число");
+                if (!$("value").value.trim()) return say(tr("Enter a number"));
                 next.value = Number($("value").value.replace(",", "."));
               }
               if (w.type === "note") next.value = $("value").value;
               if (projectType && feeds.length) next.source = $("source").value;
               if (w.type === "board" && feeds.length) {
                 next.keys = [1, 2, 3].map((n) => $("slot" + n).value).filter(Boolean);
-                if (new Set(next.keys).size !== next.keys.length) return say("Выберите разные показатели");
+                if (new Set(next.keys).size !== next.keys.length) return say(tr("Choose distinct metrics"));
               }
               if (w.type === "chart" && feeds.length) next.key = $("metric").value;
               try {
                 next = widget(next);
               } catch (e) {
-                return say("Проверьте название и значение виджета");
+                return say(tr("Check the widget name and value"));
               }
               if (existing) cards()[i] = next;
               else cards().push(next);
@@ -1078,7 +1081,7 @@
           let row = el("div", null, "actions");
           for (let d of [-1, 1]) {
             let b = btn(
-              d < 0 ? "Раньше" : "Позже",
+              d < 0 ? tr("Earlier") : tr("Later"),
               () => {
                 cards().splice(i, 1);
                 cards().splice(i + d, 0, w);
@@ -1094,15 +1097,15 @@
           if (state.pages.length > 1)
             fields.push(
               btn(
-                "На другой стол",
+                tr("Move to another desk"),
                 () =>
                   sheet(
-                    "Переместить на стол",
+                    tr("Move to desk"),
                     ...state.pages
                       .filter((p) => p !== current())
                       .map((p) =>
                         btn(p.name, () => {
-                          if (p.widgets.length >= 24) return say("Стол заполнен");
+                          if (p.widgets.length >= 24) return say(tr("Desk full"));
                           cards().splice(i, 1);
                           p.widgets.push(w);
                           state.active = state.pages.indexOf(p);
@@ -1116,9 +1119,9 @@
             );
           fields.push(
             btn(
-              "Удалить виджет",
+              tr("Delete widget"),
               () =>
-                confirmDo("Удалить виджет?", w.title, "Удалить", () => {
+                confirmDo(tr("Delete widget?"), w.title, tr("Delete"), () => {
                   cards().splice(i, 1);
                   done();
                 }),
@@ -1127,7 +1130,7 @@
             ),
           );
         }
-        sheet(existing ? "Виджет" : "Новый виджет", ...fields);
+        sheet(existing ? tr("Widget") : tr("New widget"), ...fields);
         if (projectType && feeds.length) {
           let update = () => {
             let f = feeds.find((p) => p.id === $("source").value);
@@ -1137,12 +1140,12 @@
               document
                 .querySelector(".metricChoice")
                 .replaceChildren(
-                  el("p", "На узкой карточке виден первый показатель."),
+                  el("p", tr("Narrow cards show the first metric.")),
                   ...[0, 1, 2].map((n) =>
                     select(
-                      "Показатель " + (n + 1),
+                      tr("Metric ") + (n + 1),
                       "slot" + (n + 1),
-                      n ? [["", "Не показывать"], ...options] : options,
+                      n ? [["", tr("Hide")], ...options] : options,
                       options.some(([k]) => k === defaults[n]) ? defaults[n] : n ? "" : options[0][0],
                     ),
                   ),
@@ -1151,7 +1154,7 @@
             }
             document.querySelector(".metricChoice").replaceChildren(
               select(
-                "Показатель",
+                tr("Metric"),
                 "metric",
                 f.metrics.map((m) => [m.id, m.label]),
                 f.metrics.some((m) => m.id === w.key) ? w.key : f.metrics[0].id,
@@ -1172,8 +1175,8 @@
           el(
             "p",
             bridge
-              ? "Выберите JSON-файл проекта. Данные читаются с устройства. Обновить их можно в меню проекта."
-              : "Откройте JSON-файл проекта. Чтобы обновить данные, выберите новую версию файла.",
+              ? tr("Choose a project JSON file on your device. Refresh it from the project menu.")
+              : tr("Open a project JSON file. Select a newer file to refresh the data."),
           ),
         ];
         for (let f of feeds)
@@ -1182,12 +1185,12 @@
               f.name + " · " + stamp(f),
               () => {
                 let choices = [
-                  el("p", "Снимок от " + stamp(f)),
+                  el("p", tr("Snapshot from ") + stamp(f)),
                   ...f.metrics.map((m) =>
                     btn(
                       m.label + " · " + metric(m),
                       () => {
-                        if (cards().length >= 24) return say("Стол заполнен");
+                        if (cards().length >= 24) return say(tr("Desk full"));
                         edit(-1, {
                           type: "chart",
                           title: m.label,
@@ -1201,15 +1204,15 @@
                     ),
                   ),
                 ];
-                if (bridge) choices.push(btn("Обновить из файла", () => bridge.refresh(f.id), "refresh"));
+                if (bridge) choices.push(btn(tr("Update from file"), () => bridge.refresh(f.id), "refresh"));
                 choices.push(
                   btn(
-                    "Отключить",
+                    tr("Disconnect"),
                     () =>
                       confirmDo(
-                        "Отключить проект?",
-                        "Данные исчезнут со всех столов. Виджеты сохранятся.",
-                        "Отключить",
+                        tr("Disconnect project?"),
+                        tr("Project data will disappear from all desks. Widgets will stay."),
+                        tr("Disconnect"),
                         () => {
                           if (bridge) bridge.forget(f.id);
                           feeds = feeds.filter((x) => x.id !== f.id);
@@ -1225,44 +1228,44 @@
               "board",
             ),
           );
-        items.push(btn("Выбрать файл проекта", () => pick("project"), "import", "go"));
+        items.push(btn(tr("Choose project file"), () => pick("project"), "import", "go"));
         if (!feeds.some((f) => f.id === "example"))
           items.push(
             btn(
-              "Посмотреть пример",
+              tr("View example"),
               () =>
                 receive(
                   "project",
                   JSON.stringify({
                     schema: "visor.project/1",
                     id: "example",
-                    name: "Мастерская · пример",
+                    name: tr("Workshop · Example"),
                     updated: new Date().toISOString(),
                     metrics: [
-                      { id: "built", label: "Готово", value: 8 },
-                      { id: "active", label: "В работе", value: 3 },
-                      { id: "planned", label: "В плане", value: 12 },
+                      { id: "built", label: tr("Done"), value: 8 },
+                      { id: "active", label: tr("In progress"), value: 3 },
+                      { id: "planned", label: tr("Planned"), value: 12 },
                     ],
                   }),
                 ),
               "chart",
             ),
           );
-        sheet("Проекты", ...items);
+        sheet(tr("Projects"), ...items);
       }
       function receive(kind, raw, linked = false, expected = "") {
         try {
           if (typeof raw !== "string" || new Blob([raw]).size > 524288) throw Error("size");
           let x = JSON.parse(raw);
           if(kind==="panel"){if(new Blob([raw]).size>65536)throw Error("size");return panelImport(x)}
-          if (kind === "server" && x.id !== "hd-snapshot") return say("Выберите снимок HomeDroid");
+          if (kind === "server" && x.id !== "hd-snapshot") return say(tr("Choose a HomeDroid snapshot"));
           if (kind === "project" || kind === "server") {
             let f = project(x),
               old = feeds.find((p) => p.id === f.id);
             if (expected && (!old || expected !== f.id))
-              return say("Проект в файле изменился. Выберите файл заново");
-            if (old && f.updated < old.updated) return say("Этот снимок старше сохранённого");
-            if (!old && feeds.length >= 12) return say("Сначала отключите один из проектов");
+              return say(tr("The project in this file changed. Choose the file again"));
+            if (old && f.updated < old.updated) return say(tr("This snapshot is older than the saved copy"));
+            if (!old && feeds.length >= 12) return say(tr("Disconnect a project first"));
             let apply = () => {
               feeds = feeds.filter((p) => p.id !== f.id).concat(f);
               for (let w of state.pages.flatMap(p=>p.widgets))
@@ -1272,22 +1275,22 @@
                 }
               if (bridge && linked) bridge.keep(f.id);
               done();
-              say("Данные проекта обновлены");
+              say(tr("Project data updated"));
             };
             if (old && !expected)
               confirmDo(
-                "Обновить проект?",
-                old.name + " · " + stamp(old) + "\nНовый снимок: " + f.name + " · " + stamp(f),
-                "Обновить",
+                tr("Update project?"),
+                old.name + " · " + stamp(old) + tr("\nNew snapshot · ") + f.name + " · " + stamp(f),
+                tr("Update"),
                 apply,
               );
             else apply();
           } else if (kind === "layout") {
             let next = layout(x);
             confirmDo(
-              "Заменить столы?",
-              "Сохранённые столы и заметки будут заменены. Данные проектов останутся на этом устройстве.",
-              "Заменить",
+              tr("Replace desks?"),
+              tr("This replaces saved desks and notes. Project data stays on this device."),
+              tr("Replace"),
               () => {
                 for (let p of next.pages)
                   for (let w of p.widgets)
@@ -1302,7 +1305,7 @@
             );
           } else throw Error("kind");
         } catch (e) {
-          say("Файл не подходит. Проверьте формат и размер до 512 КБ");
+          say(tr("Check the file format and size. Maximum 512 KB"));
         }
       }
       function pick(kind) {
@@ -1316,11 +1319,11 @@
         i.onchange = async () => {
           let file = i.files[0];
           if (!file) return;
-          if (file.size > 524288) return say("Выберите файл до 512 КБ");
+          if (file.size > 524288) return say(tr("Choose a file up to 512 KB"));
           try {
             receive(kind, await file.text());
           } catch (e) {
-            say("Файл не открылся");
+            say(tr("Could not open file"));
           }
         };
         i.click();
@@ -1333,7 +1336,7 @@
             delete w.starter;
           }
         let raw = JSON.stringify(portable);
-        if (new Blob([raw]).size > 524288) return say("Объём столов больше 512 КБ. Сократите заметки");
+        if (new Blob([raw]).size > 524288) return say(tr("Desks exceed 512 KB. Shorten your notes"));
         if (bridge) return bridge.exportLayout(raw);
         let a = el("a");
         a.href = URL.createObjectURL(new Blob([raw], { type: "application/json" }));
@@ -1342,30 +1345,30 @@
         setTimeout(() => URL.revokeObjectURL(a.href), 3000);
       }
       function settings() {
-        let items = [el("p", bridge ? "Visor Home · Android" : "Visor Home · Предпросмотр в браузере")];
-        items.push(btn("Панель быстрого запуска",desktopSettings,"apps"),btn("Знак и консоль",visorIdentity.settingsView,"journal"),btn("Среда агента · "+runtimeLabel(),runtimeOpen,"agent"),btn(hubName+" CEO",hubOpen,"hub"),btn("Домашний сервер",()=>serverOpen(),"server"),btn("Подключённые гаджеты",gadgetOpen,"gadgets"),hud.action(),btn("Шаблоны и имя помощника",()=>agentSetup(),"agent"),btn("Блоки Telegram",inboxSettings,"inbox"));
-        if (bridge) items.push(btn("Домашний экран Android", () => bridge.chooseHome(), "apps"));
+        let items = [el("p", bridge ? "Visor Home · Android" : tr("Visor Home · Browser preview"))];
+        items.push(btn(tr("Language"), chooseLanguage), btn(tr("Quick launch bar"),desktopSettings,"apps"),btn(tr("Logo and console"),visorIdentity.settingsView,"journal"),btn(tr("Agent runtime · ")+runtimeLabel(),runtimeOpen,"agent"),btn(hubName+" CEO",hubOpen,"hub"),btn(tr("Home server"),()=>serverOpen(),"server"),btn(tr("Connected gadgets"),gadgetOpen,"gadgets"),hud.action(),btn(tr("Templates and assistant name"),()=>agentSetup(),"agent"),btn(tr("Telegram slots"),inboxSettings,"inbox"));
+        if (bridge) items.push(btn(tr("Android home screen"), () => bridge.chooseHome(), "apps"));
         items.push(
           btn(
-            "Управление столами",
+            tr("Manage desks"),
             () =>
               sheet(
-                "Рабочие столы",
+                tr("Desks"),
                 ...state.pages.map((p, i) => btn(p.name, () => pageEdit(i), "edit")),
-                btn("Добавить стол", () => pageEdit(-1), "plus"),
+                btn(tr("Add desk"), () => pageEdit(-1), "plus"),
               ),
             "board",
           ),
-          btn("Проекты", sources, "chart"),
+          btn(tr("Projects"), sources, "chart"),
           btn(
-            "Цвет терминала",
+            tr("Terminal color"),
             () =>
               sheet(
-                "Цвет терминала",
+                tr("Terminal color"),
                 ...[
-                  ["dawn", "Визор"],
+                  ["dawn", tr("Visor")],
                   ["forest", "Matrix"],
-                  ["plum", "Ультрафиолет"],
+                  ["plum", tr("Ultraviolet")],
                 ].map(([key, title]) =>
                   btn(
                     title,
@@ -1379,14 +1382,14 @@
               ),
             "sun",
           ),
-          btn("Сохранить столы в файл", backup, "export"),
-          btn("Загрузить столы", () => pick("layout"), "import"),
+          btn(tr("Export desks"), backup, "export"),
+          btn(tr("Import desks"), () => pick("layout"), "import"),
           el(
             "p",
-            "В файл попадут заметки, счётчики, ярлыки и значения импортированных панелей. Данные проектов сохраняются отдельно. Для изменения виджетов нажмите карандаш.",
+            tr("Exports include notes, counters, shortcuts and imported panel values. Project data stays separate. Tap the pencil to edit widgets."),
           ),
         );
-        sheet("Настройки", ...items);
+        sheet(tr("Settings"), ...items);
       }
       function apps(pin){desktopApps(pin)}
       function goHome() {
@@ -1399,7 +1402,7 @@
         }
         return false;
       }
-      $("close").append(btn("Закрыть", hide, "close", "circle", true));
+      $("close").append(btn(tr("Close"), hide, "close", "circle", true));
       $("overlay").onclick = (e) => {
         if (e.target === $("overlay")) hide();
       };

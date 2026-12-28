@@ -25,23 +25,23 @@ const visorIdentity=(()=>{
  function card(b){let list=el("div",null,"event-stream");rows(list);b.append(list)}
  function view(){
   const n=el("div",null,"event-stream");rows(n,true);
-  sheet("Консоль",el("p","События этой сессии. Тексты команд и переписка не записываются."),
-    n,btn("Локальная команда",()=>agentOpen(),"agent","go"),
-    btn("Вид консоли",()=>settingsView(),"settings"),
-    btn("Очистить журнал",()=>{log.length=0;hide();draw()},"close"));
+  sheet(tr("Console"),el("p",tr("This session only. The log excludes command text and messages.")),
+    n,btn(tr("Local command"),()=>agentOpen(),"agent","go"),
+    btn(tr("Console style"),()=>settingsView(),"settings"),
+    btn(tr("Clear log"),()=>{log.length=0;hide();draw()},"close"));
  }
  function settingsView(){
-  sheet("Знак и консоль",
-   select("Логотип","badgeStyle",[...(ownerPack.points?[["signal",ownerPack.mark+" · сигнал"],["still",ownerPack.mark+" · статичный"]]:[]),["classic","Visor"],["off","Только часы"]],prefs.mark),
-   select("Заставка при запуске","introStyle",[["1","Включена"],["0","Выключена"]],prefs.boot?"1":"0"),
-   select("Строк в виджете","logLines",[["2","2"],["4","4"],["8","8"]],String(prefs.lines)),
-   select("Формат журнала","logTime",[["1","Со временем"],["0","Компактный"]],prefs.detail?"1":"0"),
-   btn("Сохранить",()=>{
+  sheet(tr("Logo and console"),
+   select(tr("Logo"),"badgeStyle",[...(ownerPack.points?[["signal",ownerPack.mark+tr(" · Signal")],["still",ownerPack.mark+tr(" · Static")]]:[]),["classic","Visor"],["off",tr("Clock only")]],prefs.mark),
+   select(tr("Startup animation"),"introStyle",[["1",tr("On")],["0",tr("Off")]],prefs.boot?"1":"0"),
+   select(tr("Lines in widget"),"logLines",[["2","2"],["4","4"],["8","8"]],String(prefs.lines)),
+   select(tr("Log format"),"logTime",[["1",tr("Show time")],["0",tr("Compact")]],prefs.detail?"1":"0"),
+   btn(tr("Save"),()=>{
     const next={mark:$("badgeStyle").value,boot:$("introStyle").value==="1",lines:Number($("logLines").value),detail:$("logTime").value==="1"};
-    try{localStorage.setItem(store,JSON.stringify(next))}catch{return say("Не удалось сохранить")}
-    prefs=next;hide();apply();push("UI","Настройки сохранены");draw();
+    try{localStorage.setItem(store,JSON.stringify(next))}catch{return say(tr("Could not save"))}
+    prefs=next;hide();apply();push("UI",tr("Settings saved"));draw();
    },"settings","go"),
-   btn("Повторить заставку",()=>{hide();start(true)},"refresh"));
+   btn(tr("Replay startup"),()=>{hide();start(true)},"refresh"));
  }
  const dial=$("dial"),mark=el("canvas"),home=$("home");
  mark.className="signal-mark";dial.append(mark);
@@ -54,13 +54,13 @@ const visorIdentity=(()=>{
     else signalFrame(mark,1500,true);
   }
   dial.setAttribute("role","button");dial.tabIndex=0;
-  dial.setAttribute("aria-label","Знак и консоль");dial.onclick=settingsView;
+  dial.setAttribute("aria-label",tr("Logo and console"));dial.onclick=settingsView;
   dial.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();settingsView()}};
  }
  function start(force=false){
   if(!force&&!prefs.boot)return;
   if(!ownerPack.points||prefs.mark==="off"||prefs.mark==="classic"){
-   if(force)say("Для заставки выберите фирменный знак");return;
+   if(force)say(tr("Choose a brand mark for the startup animation"));return;
   }
   if(stopBoot)stopBoot();
   const panel=$("startup"),surface=$("bootLogo");
@@ -79,9 +79,9 @@ const visorIdentity=(()=>{
   }else stopBoot=signalStart(surface,{done:close});
  }
  apply();
- push("SYS",bridge?"Службы Android":"Предпросмотр");
- push("UI","Столы загружены");
- push("APP","Локальный помощник готов");
+ push("SYS",bridge?tr("Android services"):tr("Preview"));
+ push("UI",tr("Desks loaded"));
+ push("APP",tr("Local assistant ready"));
  return {push,card,view,settingsView,start};
 })();
 function consoleOpen(){visorIdentity.view()}

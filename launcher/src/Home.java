@@ -29,6 +29,13 @@ public final class Home extends Activity {
     private SharedPreferences links;
     private String pickedKind, export;
     private Uri pending;
+    // The launcher stores this preference. Never change the Android system locale.
+    private volatile boolean russian;
+    private boolean restarting;
+
+    String localized(String english, String translation) {
+        return russian ? translation : english;
+    }
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -72,7 +79,7 @@ public final class Home extends Activity {
         try (InputStream stream = getAssets().open("home.html")) {
             view.loadDataWithBaseURL(ORIGIN, read(stream), "text/html", "UTF-8", ORIGIN);
         } catch (IOException e) {
-            inform("Не удалось открыть Visor Home");
+            inform(localized("Could not open Visor Home", "Не удалось открыть Visor Home"));
             choose();
         }
     }
@@ -94,7 +101,7 @@ public final class Home extends Activity {
     }
     private void choose() {
         try { startActivity(new Intent(Settings.ACTION_HOME_SETTINGS)); }
-        catch (RuntimeException e) { inform("Выбор главного экрана недоступен"); }
+        catch (RuntimeException e) { inform(localized("Home app settings are unavailable", "Выбор главного экрана недоступен")); }
     }
 
     private List<ResolveInfo> available() {
@@ -106,11 +113,21 @@ public final class Home extends Activity {
     }
 
     public final class Host {
+        @JavascriptInterface public void setLanguage(String code) {
+            russian = "ru".equals(code);
+        }
+        @JavascriptInterface public void restartForLanguage() {
+            runOnUiThread(() -> {
+                if (restarting || isFinishing() || isDestroyed()) return;
+                restarting = true;
+                recreate();
+            });
+        }
         @JavascriptInterface public String gadgets() { return gadgets.read(); }
         @JavascriptInterface public void bluetoothSettings() {
             runOnUiThread(() -> {
                 try { startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); }
-                catch (RuntimeException e) { inform("Настройки Bluetooth недоступны"); }
+                catch (RuntimeException e) { inform(localized("Bluetooth settings are unavailable", "Настройки Bluetooth недоступны")); }
             });
         }
         @JavascriptInterface public boolean ceoAvailable() {
@@ -129,7 +146,7 @@ public final class Home extends Activity {
                         return;
                     } catch (ActivityNotFoundException | SecurityException ignored) { }
                 }
-                inform("Для чата нужен Telegram. Войдите в клиент и откройте чат ещё раз");
+                inform(localized("Sign in to Telegram and reopen the chat", "Для чата нужен Telegram. Войдите в клиент и откройте чат ещё раз"));
             });
         }
         @JavascriptInterface public String telemetry() { return telemetry.read(); }
@@ -164,7 +181,7 @@ public final class Home extends Activity {
                         } catch (RuntimeException e) { break; }
                     }
                 }
-                inform("Приложение недоступно");
+                inform(localized("App unavailable", "Приложение недоступно"));
             });
         }
         @JavascriptInterface public void pick(String kind) {
@@ -176,19 +193,19 @@ public final class Home extends Activity {
                     .addCategory(Intent.CATEGORY_OPENABLE)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
                 try { startActivityForResult(i, PICK); }
-                catch (RuntimeException e) { inform("Нет приложения для выбора файла"); }
+                catch (RuntimeException e) { inform(localized("No file picker available", "Нет приложения для выбора файла")); }
             });
         }
         @JavascriptInterface public void exportLayout(String raw) {
             if (raw == null || raw.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 524288) {
-                inform("Слишком большой файл"); return;
+                inform(localized("File too large", "Слишком большой файл")); return;
             }
             runOnUiThread(() -> {
                 export = raw;
                 Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json")
                     .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, "visor-home.json");
                 try { startActivityForResult(i, EXPORT); }
-                catch (RuntimeException e) { inform("Сохранение недоступно"); }
+                catch (RuntimeException e) { inform(localized("Saving is unavailable", "Сохранение недоступно")); }
             });
         }
         @JavascriptInterface public void keep(String key) {
@@ -202,7 +219,7 @@ public final class Home extends Activity {
                     links.edit().putString(key, uri.toString()).apply();
                 } catch (RuntimeException e) {
                     links.edit().remove(key).apply();
-                    inform("Сохранён снимок. Для обновления выберите файл заново");
+                    inform(localized("Snapshot saved. Select the file again to refresh it", "Сохранён снимок. Для обновления выберите файл заново"));
                 }
                 release(old);
             });
@@ -216,7 +233,7 @@ public final class Home extends Activity {
         }
         @JavascriptInterface public void refresh(String key) {
             String uri = links.getString(key, null);
-            if (uri == null) { inform("Выберите файл проекта заново"); return; }
+            if (uri == null) { inform(localized("Select the project file again", "Выберите файл проекта заново")); return; }
             load(Uri.parse(uri), "project", key);
         }
     }
@@ -237,7 +254,7 @@ public final class Home extends Activity {
                     if (key.isEmpty() && (kind.equals("project") || kind.equals("server"))) pending = uri;
                     view.evaluateJavascript(call, null);
                 });
-            } catch (IOException | RuntimeException e) { inform("Файл недоступен или больше 512 КБ"); }
+            } catch (IOException | RuntimeException e) { inform(localized("File unavailable or larger than 512 KiB", "Файл недоступен или больше 512 КБ")); }
         });
     }
     @Override protected void onActivityResult(int request, int result, Intent data) {
@@ -254,8 +271,8 @@ public final class Home extends Activity {
                 try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
                     if (out == null) throw new IOException();
                     out.write(payload.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-                } catch (IOException | RuntimeException e) { inform("Не удалось сохранить столы"); return; }
-                inform("Столы сохранены");
+                } catch (IOException | RuntimeException e) { inform(localized("Could not save your layout", "Не удалось сохранить столы")); return; }
+                inform(localized("Layout saved", "Столы сохранены"));
             });
         }
     }

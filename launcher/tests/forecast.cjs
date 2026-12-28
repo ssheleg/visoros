@@ -25,7 +25,10 @@ function draw(){const card=document.getElementById("widget");card.replaceChildre
 const sheet=(t,...nodes)=>document.getElementById('sheet').replaceChildren(...nodes);
 const hide=()=>sheet('');
 const say=(t)=>{window.notice=t};
-${code}
+
+    ${require("node:fs").readFileSync(path.resolve(__dirname, "../ru.js"), "utf8")}
+    const language = "ru", displayLocale = "ru-RU", tr = label => russian[label] || label;
+    ${code}
 draw();
 </script>`;
 (async () => {

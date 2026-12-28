@@ -5,6 +5,7 @@ const {webkit}=require("playwright"),assert=require("node:assert/strict");
   const p=await b.newPage({viewport:{width:320,height:680},reducedMotion:"reduce"});
   p.setDefaultTimeout(5000);
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await p.addInitScript(() => localStorage.setItem("visor.language.1", "ru"));
   await p.goto(require('node:url').pathToFileURL(process.env.VISOR_HTML).href);
   const press=name=>p.getByRole('button',{name,exact:true}).last().click();
   await press('Сервер'); await press('Домашний сервер');

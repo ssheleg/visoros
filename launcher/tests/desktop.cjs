@@ -20,6 +20,7 @@ const path = require("node:path");
         launch: (id) => window.calls.push(id),
       };
     });
+    await page.addInitScript(() => localStorage.setItem("visor.language.1", "ru"));
     await page.goto(require("node:url").pathToFileURL(path.resolve(process.env.VISOR_HTML)).href);
     const dock = () =>
       page.locator("#dock button").evaluateAll((nodes) => nodes.map((b) => b.getAttribute("aria-label")));

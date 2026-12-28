@@ -32,7 +32,7 @@ function panelImport(data){
  const draft=layout(state);
  let page=draft.pages.find(p=>p.widgets.some(w=>w.type==="instrument"&&w.batch===batch));
  if(!page){
-  if(draft.pages.length>=12)return say("На устройстве уже 12 столов");
+  if(draft.pages.length>=12)return say(tr("You already have 12 desks"));
   let name=batch.slice(0,22);
   for(let n=2;draft.pages.some(p=>p.name===name);n++)name=batch.slice(0,18)+" "+n;
   page={name,widgets:[]};draft.pages.push(page);
@@ -43,11 +43,11 @@ function panelImport(data){
   if(prior){if(prior.title===prior.spec.title)prior.title=spec.title;prior.spec=spec;updates.push(index)}
   else page.widgets.push({type:"instrument",batch,index,title:spec.title,spec,color:"dark",wide:!["ring","gauge"].includes(spec.kind)});
  });
- if(page.widgets.length>24)return say("На столе не хватает места");
+ if(page.widgets.length>24)return say(tr("Not enough room on this desk"));
  draft.active=draft.pages.indexOf(page);
  const checked=layout(draft), original=JSON.stringify(state);
- confirmDo("Панель «"+batch+"»", "Обновится виджетов: "+updates.length+". Новых: "+(incoming.length-updates.length)+".\n"+incoming.map(v=>v.title).join("\n")+"\n\nЗначения из файла хранятся на устройстве и попадут в экспорт столов.", "Применить",()=>{
-  if(original!==JSON.stringify(state))return say("Столы изменились. Откройте файл заново");
+ confirmDo(tr("Panel «")+batch+"»", tr("Widgets to update · ")+updates.length+tr(". New · ")+(incoming.length-updates.length)+".\n"+incoming.map(v=>v.title).join("\n")+tr("\n\nPanel values stay on this device and appear in desk exports."), tr("Apply"),()=>{
+  if(original!==JSON.stringify(state))return say(tr("Desks changed. Reopen the file"));
   const previous=state;state=checked;
   if(!save()){state=previous;return}
   editing=false;hide();draw();$("scroll").scrollTop=0;
@@ -55,7 +55,7 @@ function panelImport(data){
 }
 function panelDetails(w,i){
  const v=w.spec;
- sheet(w.title,el("p",w.batch+" · Данные из файла"),instrumentChart(v),
+ sheet(w.title,el("p",w.batch+tr(" · File data")),instrumentChart(v),
  ...v.values.map((n,j)=>el("div",(v.labels?.[j]||String(j+1))+" · "+(v.low?v.low[j]+" … ":"")+n+" "+(v.unit||""),"option")),
- btn("Изменить виджет",()=>edit(i,w),"edit"),btn("Загрузить панель",()=>pick("panel"),"import"));
+ btn(tr("Edit widget"),()=>edit(i,w),"edit"),btn(tr("Import panel"),()=>pick("panel"),"import"));
 }

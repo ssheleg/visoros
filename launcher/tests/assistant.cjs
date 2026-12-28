@@ -11,6 +11,7 @@ const { webkit } = require("playwright");
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.setDefaultTimeout(5000);
+    await page.addInitScript(() => localStorage.setItem("visor.language.1", "ru"));
     await page.goto(require("node:url").pathToFileURL(process.env.VISOR_HTML).href);
     const click = (label) => page.getByRole("button", { name: label, exact: true }).last().click();
     const snapshot = () => page.evaluate(() => JSON.stringify(state));

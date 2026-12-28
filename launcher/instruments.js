@@ -13,7 +13,7 @@ function instrumentChart(config) {
           .replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g, "")
           .trim()
       : "";
-  const title = clean(options.title, 90) || "Показатели";
+  const title = clean(options.title, 90) || tr("Metrics");
   const unit = clean(options.unit, 10);
   const label = (i) => clean(Array.isArray(labels) ? labels[i] : null, 48) || String(i + 1);
   const valid = (n) => Number.isFinite(n) && Math.abs(n) <= 1e12;
@@ -95,8 +95,8 @@ function instrumentChart(config) {
     ((kind === "ring" || kind === "gauge") && values.some((v) => v < 0))
   ) {
     size("100%", 36);
-    name(title + ". Нет данных");
-    text("50%", 22, "Нет данных", 12);
+    name(title + tr(". No data"));
+    text("50%", 22, tr("No data"), 12);
     return svg;
   }
   const total = values.reduce((sum, n) => sum + n, 0);
@@ -105,7 +105,7 @@ function instrumentChart(config) {
     title +
       ". " +
       summary +
-      (kind === "ring" ? ". Всего " + total + unit : kind === "gauge" ? " из " + (max || 100) + unit : ""),
+      (kind === "ring" ? tr(". Total ") + total + unit : kind === "gauge" ? tr(" of ") + (max || 100) + unit : ""),
   );
 
   if (kind === "trend") {

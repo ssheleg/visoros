@@ -21,6 +21,9 @@ const read = (file) => fs.readFileSync(path.resolve(__dirname, "..", file), "utf
     const btn=(title,fn)=>{const b=el('button',title);b.onclick=fn;return b};
     const sheet=(title,...nodes)=>document.getElementById('modal').replaceChildren(...nodes);
     function draw(){let card=document.getElementById('card');card.replaceChildren();telemetryCard(card)}
+
+    ${require("node:fs").readFileSync(path.resolve(__dirname, "../ru.js"), "utf8")}
+    const language = "ru", displayLocale = "ru-RU", tr = label => russian[label] || label;
     ${read("telemetry.js")}
     draw();
     </script>`);
