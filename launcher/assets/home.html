@@ -1,0 +1,1444 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'"
+    />
+    <title>Visor Home</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #101820;
+        font-family: system-ui, sans-serif;
+        color: #f5f6f7;
+        --mint: #b6f7d8;
+        --line: #ffffff22;
+        --muted: #b8c5cc;
+        --dark: #10212c;
+        --paper: #edf2ed;
+        color-scheme: dark;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+        color: inherit;
+        border: 0;
+        border-radius: 16px;
+      }
+      button {
+        cursor: pointer;
+        min-height: 44px;
+        background: transparent;
+        padding: 10px;
+        font-weight: 550;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        touch-action: manipulation;
+      }
+      button:active {
+        opacity: 0.7;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--mint);
+        outline-offset: 1px;
+      }
+      button:disabled {
+        opacity: 0.45;
+      }
+      svg {
+        display: block;
+        flex: none;
+      }
+      #home {
+        height: 100vh;
+        height: 100dvh;
+        max-width: 590px;
+        margin: auto;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(#19344c, #476876 23%, #f4af79 43%, #213e4c 65%, #0d1b25);
+        isolation: isolate;
+      }
+      #sky {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        top: 0;
+        pointer-events: none;
+      }
+      #home[data-tone="plum"] #sky {
+        filter: hue-rotate(66deg) saturate(0.8);
+      }
+      #home[data-tone="forest"] #sky {
+        filter: hue-rotate(-48deg) saturate(0.72);
+      }
+      #scroll {
+        overflow: auto;
+        height: 100%;
+        padding: calc(16px + env(safe-area-inset-top)) 19px calc(124px + env(safe-area-inset-bottom));
+        scrollbar-width: none;
+      }
+      header,
+      .row,
+      .foot,
+      .split {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header,
+      .split {
+        justify-content: space-between;
+      }
+      .brand {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .brand svg {
+        color: var(--mint);
+      }
+      .circle {
+        background: #10212b55;
+        min-width: 44px;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        padding: 10px;
+      }
+      #clock {
+        font-size: clamp(64px, 19vw, 108px);
+        letter-spacing: -0.065em;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+        font-weight: 300;
+        margin: 26px 0 7px;
+        text-shadow: 0 2px 30px #13283344;
+      }
+      #date {
+        font-size: 16px;
+        font-weight: 500;
+        letter-spacing: -0.15px;
+        text-shadow: 0 1px 5px #152e41aa;
+      }
+      #pages {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow: auto;
+        scrollbar-width: none;
+        margin: clamp(65px, 14vh, 165px) 0 13px;
+      }
+      #pages button {
+        white-space: nowrap;
+        min-height: 40px;
+        padding: 8px 15px;
+        border-radius: 24px;
+        background: #10212ba8;
+        font-size: 14px;
+        max-width: 225px;
+        flex-shrink: 0;
+        overflow: hidden;
+      }
+      #pages button.sel {
+        background: var(--paper);
+        color: #182a36;
+      }
+      #pages button:last-child {
+        padding: 10px;
+        width: 40px;
+      }
+      #grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+      }
+      .tile {
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        text-align: left;
+        align-items: stretch;
+        flex-direction: column;
+        padding: 17px;
+        min-height: 141px;
+        justify-content: space-between;
+        overflow-wrap: anywhere;
+        gap: 11px;
+        min-width: 0;
+        background: #112734e8;
+        color: #f5f7f9;
+        font-weight: 400;
+      }
+      .tile.wide {
+        grid-column: span 2;
+        min-height: 134px;
+      }
+      .tile.light {
+        background: var(--paper);
+        color: var(--dark);
+      }
+      .tile.mint {
+        background: var(--mint);
+        color: var(--dark);
+      }
+      .tile .heading {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        opacity: 0.88;
+      }
+      .heading span {
+        flex: 1;
+      }
+      .tile .split > div {
+        min-width: 0;
+      }
+      .tile .stack {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .tile .stack > div {
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 3px;
+      }
+      .tile .stack strong {
+        font-size: 21px;
+      }
+      .tile strong {
+        font-size: 28px;
+        line-height: 1.13;
+        font-weight: 560;
+        letter-spacing: -1px;
+      }
+      .tile .note {
+        font-size: 18px;
+        white-space: pre-wrap;
+        display: -webkit-box;
+        -webkit-line-clamp: 4;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        line-height: 1.3;
+      }
+      small {
+        font-size: 12px;
+        opacity: 0.8;
+        line-height: 1.45;
+      }
+      progress {
+        width: 100%;
+        height: 6px;
+        accent-color: #287c67;
+      }
+      .dock {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 16px 18px calc(17px + env(safe-area-inset-bottom));
+        background: linear-gradient(transparent, #0b1924 80%);
+      }
+      .foot {
+        border: 1px solid var(--line);
+        border-radius: 30px;
+        background: #192e3afa;
+        padding: 7px;
+        gap: 4px;
+        box-shadow: 0 12px 30px #00162345;
+      }
+      .foot button {
+        height: 53px;
+        flex: 1;
+        padding: 8px;
+        border-radius: 23px;
+      }
+      .foot .main {
+        flex: 2.5;
+        background: var(--mint);
+        color: var(--dark);
+        font-size: 14px;
+      }
+      #overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        background: #06131db0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #sheet {
+        padding: 18px 20px calc(28px + env(safe-area-inset-bottom));
+        border-radius: 28px 28px 0 0;
+        background: #142632;
+        color: #f4f6f8;
+        overflow: auto;
+        max-height: 92%;
+        border-top: 1px solid var(--line);
+        box-shadow: 0 -16px 50px #10212a44;
+        overscroll-behavior: contain;
+      }
+      h2 {
+        font-size: 23px;
+        line-height: 1.2;
+        font-weight: 600;
+        letter-spacing: -0.7px;
+        margin: 6px 0 12px;
+        overflow-wrap: anywhere;
+      }
+      p {
+        font-size: 15px;
+        color: var(--muted);
+        line-height: 1.46;
+        margin: 10px 0 16px;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+      }
+      #body {
+        display: grid;
+        gap: 8px;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .option,
+      .go,
+      .danger {
+        background: #ffffff0d;
+        justify-content: flex-start;
+        text-align: left;
+        width: 100%;
+        min-height: 52px;
+        padding: 14px 15px;
+        overflow-wrap: anywhere;
+      }
+      .option svg {
+        color: var(--mint);
+      }
+      .option span {
+        flex: 1;
+      }
+      .go {
+        background: var(--mint);
+        color: #142731;
+        justify-content: center;
+        font-weight: 650;
+        margin-top: 8px;
+      }
+      .danger {
+        color: #ffb8a9;
+        justify-content: center;
+      }
+      label {
+        color: #d8e2e8;
+        font-size: 13px;
+        display: block;
+        margin: 6px 0;
+      }
+      input,
+      textarea,
+      select {
+        display: block;
+        background: #0d1c26;
+        border: 1px solid #ffffff24;
+        padding: 13px;
+        color: white;
+        width: 100%;
+        font-size: 16px;
+        margin-top: 6px;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 110px;
+      }
+      #status {
+        pointer-events: none;
+        position: absolute;
+        z-index: 5;
+        left: 20px;
+        right: 20px;
+        bottom: calc(100px + env(safe-area-inset-bottom));
+        background: var(--paper);
+        color: var(--dark);
+        padding: 14px 16px;
+        border-radius: 18px;
+        box-shadow: 0 6px 22px #0005;
+        font-size: 14px;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .actions button {
+        flex: 1;
+        background: #ffffff0d;
+        font-size: 14px;
+      }
+      .list {
+        display: grid;
+        gap: 6px;
+      }
+      @media (min-width: 650px) {
+        body {
+          display: grid;
+          place-items: center;
+          min-height: 100vh;
+          background: radial-gradient(ellipse at 42% 34%, #304657, #0a1119 78%);
+        }
+        #home {
+          width: 414px;
+          height: min(890px, 96vh);
+          border-radius: 36px;
+          border: 1px solid var(--line);
+          box-shadow: 0 24px 80px #0006;
+        }
+      }
+      @media (max-height: 680px) {
+        #clock {
+          font-size: 60px;
+          margin-top: 10px;
+        }
+        #pages {
+          margin-top: 42px;
+        }
+        .tile {
+          min-height: 112px;
+          padding: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="home">
+      <svg
+        id="sky"
+        viewBox="0 0 420 900"
+        preserveAspectRatio="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="dawn" x2="0" y2="1">
+            <stop stop-color="#132c46" />
+            <stop offset=".19" stop-color="#59788b" />
+            <stop offset=".32" stop-color="#edac85" />
+            <stop offset=".42" stop-color="#ffcf86" />
+            <stop offset=".65" stop-color="#20404e" />
+            <stop offset="1" stop-color="#0b1823" />
+          </linearGradient>
+          <radialGradient id="light">
+            <stop stop-color="#ffdc8c" stop-opacity=".85" />
+            <stop offset="1" stop-color="#ffb483" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="lake" x2="0" y2="1">
+            <stop stop-color="#efa879" />
+            <stop offset=".25" stop-color="#547d86" />
+            <stop offset="1" stop-color="#102637" />
+          </linearGradient>
+        </defs>
+        <path fill="url(#dawn)" d="M0 0h420v900H0z" />
+        <ellipse cx="315" cy="275" rx="206" ry="180" fill="url(#light)" />
+        <circle fill="#fff3c5" cx="315" cy="277" r="44" />
+        <g fill="#ffefdb" opacity=".8">
+          <circle cx="69" cy="88" r="1" />
+          <circle cx="290" cy="90" r="1" />
+          <circle cx="375" cy="145" r="1.3" />
+          <circle cx="243" cy="114" r=".8" />
+          <circle cx="246" cy="46" r=".8" />
+        </g>
+        <path
+          d="M0 309L58 278 81 282 130 267 156 283 186 276 221 301 247 293 282 317 293 311 308 315 352 285 368 289 420 265V407H0"
+          fill="#b1827d"
+        />
+        <path
+          d="M0 287L27 268 81 292 102 287 148 311 176 305 201 317 238 304 280 336 341 316 368 321 420 300V410H0"
+          fill="#79697a"
+        />
+        <path
+          d="M0 275L42 299 69 304 109 327 138 335 210 361 255 358 312 345 332 333 359 331 405 303 420 307V412H0"
+          fill="#41556a"
+        />
+        <path d="M0 367H420V592H0" fill="url(#lake)" />
+        <path
+          d="M0 303L51 322 79 340 177 367 231 372 121 374 39 402 0 396M420 303L382 329 348 339 291 358 247 366 278 371 294 374 347 390 420 400"
+          fill="#263e50"
+        />
+        <path d="M0 350L108 388 138 393 23 417 100 447 288 473 343 451 420 431V900H0" fill="#102532" />
+        <path d="M420 371L387 372 339 389 305 401 230 414 349 425 420 452" fill="#162e3e" />
+        <g stroke="#ffdcad" opacity=".75">
+          <path d="M210 379h85m-57 8h64m-111 7h65m7 6h32m-133 4h62m-11 10h39m-70 11h29" />
+        </g>
+        <path d="M0 455L70 490 108 489 168 518 310 513 420 471V900H0" fill="#0c1e2b" />
+      </svg>
+      <div id="scroll">
+        <header>
+          <div class="brand">
+            <svg width="25" height="22" viewBox="0 0 26 22">
+              <path d="M1 2h6l6 12 6-12h6L14 21h-2Z" fill="currentColor" /></svg
+            >VISOR
+          </div>
+          <div class="row" id="tools"></div>
+        </header>
+        <div id="clock"></div>
+        <div id="date"></div>
+        <nav id="pages"></nav>
+        <section id="grid"></section>
+      </div>
+      <div class="dock"><div class="foot" id="dock"></div></div>
+      <div id="overlay" hidden>
+        <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="title">
+          <div class="split">
+            <h2 id="title"></h2>
+            <div id="close"></div>
+          </div>
+          <div id="body"></div>
+        </section>
+      </div>
+      <div id="status" role="status" hidden></div>
+    </main>
+    <script>
+      "use strict";
+      const $ = (s) => document.getElementById(s),
+        bridge = window.Visor;
+      const icons = {
+        plus: "M12 5v14M5 12h14",
+        close: "M6 6l12 12M18 6L6 18",
+        edit: "M4 20l5-1 12-12-4-4L5 15zM14 6l4 4",
+        apps: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
+        note: "M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6M9 12h3",
+        count: "M5 9h14M5 15h14M10 4L8 20M16 4l-2 16",
+        board: "M3 5h18v14H3zM3 10h18M10 10v9",
+        sun: "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1",
+        chart: "M4 20V4m0 16h16M8 16v-3m5 3V7m5 9v-6",
+        arrow: "M5 19L19 5M6 5h13v13",
+        pin: "M4 4h16v16H4zM9 9h6v6H9z",
+        import: "M12 3v12M7 10l5 5 5-5M4 16v5h16v-5",
+        export: "M12 16V4M7 9l5-5 5 5M4 16v5h16v-5",
+        prev: "M5 13l7-7 7 7M12 6v14",
+        next: "M5 11l7 7 7-7M12 18V4",
+        settings:
+          "M4 7h3m6 0h7M4 17h7m6 0h3M13 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M17 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+        refresh: "M20 5v6h-6M4 19v-6h6M5 8a8 8 0 0 1 15 3M4 13a8 8 0 0 0 15 3",
+      };
+      function el(tag, txt, cls) {
+        let n = document.createElement(tag);
+        if (txt != null) n.textContent = txt;
+        if (cls) n.className = cls;
+        return n;
+      }
+      function icon(k, size = 21) {
+        let n = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        for (let [a, v] of Object.entries({
+          width: size,
+          height: size,
+          viewBox: "0 0 24 24",
+          fill: "none",
+          stroke: "currentColor",
+          "stroke-width": 1.8,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "aria-hidden": "true",
+        }))
+          n.setAttribute(a, v);
+        let p = document.createElementNS(n.namespaceURI, "path");
+        p.setAttribute("d", icons[k]);
+        n.append(p);
+        return n;
+      }
+      function btn(t, fn, k, cls = "option", only = false) {
+        let b = el("button", null, cls);
+        b.type = "button";
+        b.setAttribute("aria-label", t);
+        if (k) b.append(icon(k));
+        if (!only) b.append(el("span", t));
+        b.onclick = fn;
+        return b;
+      }
+      function say(t) {
+        $("status").textContent = t;
+        $("status").hidden = false;
+        clearTimeout(say.timer);
+        say.timer = setTimeout(() => ($("status").hidden = true), 3600);
+      }
+      const types = {
+        note: "Заметка",
+        count: "Счётчик",
+        board: "Проект",
+        chart: "Показатель",
+        pin: "Приложение",
+      };
+      const empty = () => ({
+        version: 1,
+        tone: "dawn",
+        active: 0,
+        pages: [
+          {
+            name: "Главная",
+            widgets: [
+              { type: "board", title: "Мой проект", wide: true, color: "dark", source: "", starter: true },
+              { type: "note", title: "Заметка", value: "Что важно сегодня?", color: "light", wide: false },
+              { type: "count", title: "Фокус", value: 0, color: "mint", wide: false },
+            ],
+          },
+        ],
+      });
+      const clean = (s, n = 48) => {
+        if (typeof s !== "string" || !s.trim() || s.length > n) throw Error("text");
+        return s.trim();
+      };
+      const number = (n) => {
+        if (!Number.isFinite(n) || Math.abs(n) > 1e12) throw Error("number");
+        return n;
+      };
+      const oneOf = (x, list) => {
+        if (!list.includes(x)) throw Error("enum");
+        return x;
+      };
+      function observationTime(value) {
+        const input = clean(value, 48);
+        const zoneIndex = input.endsWith("Z") ? input.length - 1 : input.length - 6;
+        if (input[10] !== "T" || zoneIndex < 19) throw Error("missing time");
+        if (input[zoneIndex] !== "Z") {
+          const zone = input.slice(zoneIndex);
+          if (
+            !["+", "-"].includes(zone[0]) ||
+            zone[3] !== ":" ||
+            Number(zone.slice(1, 3)) > 23 ||
+            Number(zone.slice(4)) > 59
+          )
+            throw Error("invalid zone");
+        }
+        // Validate the wall clock before applying its offset. Reject calendar rollover.
+        const wall = input.slice(0, zoneIndex);
+        const normalized = new Date(wall + "Z").toISOString();
+        if (normalized.slice(0, 19) !== wall.slice(0, 19)) throw Error("calendar date");
+        if (wall.length > 19 && (wall[19] !== "." || !/^[0-9]+$/.test(wall.slice(20))))
+          throw Error("fraction");
+        const ms = Date.parse(input);
+        if (!Number.isFinite(ms) || ms - Date.now() > 5 * 60 * 1000) throw Error("observation time");
+        return ms;
+      }
+      function project(p) {
+        if (
+          p.schema !== "visor.project/1" ||
+          !Array.isArray(p.metrics) ||
+          !p.metrics.length ||
+          p.metrics.length > 32
+        )
+          throw Error("schema");
+        const seen = new Set();
+        const stamp = observationTime(p.updated);
+        const metrics = p.metrics.map((m) => {
+          let key = clean(m.id, 40);
+          if (seen.has(key)) throw Error("duplicate");
+          seen.add(key);
+          return {
+            id: key,
+            label: clean(m.label),
+            value: number(m.value),
+            unit: m.unit ? clean(m.unit, 12) : "",
+          };
+        });
+        return {
+          schema: p.schema,
+          id: clean(p.id, 64),
+          name: clean(p.name),
+          updated: new Date(stamp).toISOString(),
+          metrics,
+        };
+      }
+      function widget(w) {
+        let type = oneOf(w.type, Object.keys(types)),
+          o = {
+            type,
+            title: clean(w.title),
+            wide: w.wide === true,
+            color: oneOf(w.color, ["mint", "dark", "light"]),
+          };
+        if (type === "note") o.value = clean(w.value, 600);
+        if (type === "count") o.value = number(w.value);
+        if (type === "pin") o.app = clean(w.app, 300);
+        if (type === "board" || type === "chart") o.source = w.source ? clean(w.source, 64) : "";
+        if (type === "board" && w.starter === true && !o.source) o.starter = true;
+        if (type === "board" && w.keys !== undefined) {
+          if (!Array.isArray(w.keys) || w.keys.length < 1 || w.keys.length > 3) throw Error("keys");
+          o.keys = w.keys.map((x) => clean(x, 40));
+          if (new Set(o.keys).size !== o.keys.length) throw Error("keys");
+        }
+        if (type === "chart") o.key = clean(w.key, 40);
+        return o;
+      }
+      function layout(x) {
+        if (x.version !== 1 || !Array.isArray(x.pages) || !x.pages.length || x.pages.length > 12)
+          throw Error("layout");
+        let names = new Set();
+        const pages = x.pages.map((p) => {
+          let name = clean(p.name, 22);
+          if (names.has(name) || !Array.isArray(p.widgets) || p.widgets.length > 24) throw Error("page");
+          names.add(name);
+          return { name, widgets: p.widgets.map(widget) };
+        });
+        return {
+          version: 1,
+          active: Number.isInteger(x.active) && pages[x.active] ? x.active : 0,
+          tone: oneOf(x.tone, ["dawn", "forest", "plum"]),
+          pages,
+        };
+      }
+      let state = empty(),
+        feeds = [],
+        editing = false,
+        focusBefore = null;
+      try {
+        let raw = localStorage.getItem("visor1");
+        if (raw) {
+          let x = JSON.parse(raw);
+          state = layout(x.state);
+          feeds = x.feeds.map(project);
+        }
+      } catch (e) {
+        say("Не удалось прочитать данные на устройстве");
+      }
+      const current = () => state.pages[state.active],
+        cards = () => current().widgets;
+      function save() {
+        try {
+          state = layout(state);
+          localStorage.setItem("visor1", JSON.stringify({ state, feeds }));
+          return true;
+        } catch (e) {
+          say("Изменения не сохранены. Проверьте объём памяти");
+          return false;
+        }
+      }
+      function hide() {
+        if ($("overlay").hidden) return false;
+        $("overlay").hidden = true;
+        $("scroll").removeAttribute("inert");
+        $("dock").removeAttribute("inert");
+        if (focusBefore && focusBefore.isConnected) focusBefore.focus();
+        return true;
+      }
+      function done() {
+        hide();
+        save();
+        draw();
+      }
+      function sheet(t, ...nodes) {
+        if ($("overlay").hidden) focusBefore = document.activeElement;
+        $("title").textContent = t;
+        $("body").replaceChildren(...nodes);
+        $("overlay").hidden = false;
+        $("sheet").scrollTop = 0;
+        $("scroll").setAttribute("inert", "");
+        $("dock").setAttribute("inert", "");
+        $("close").firstChild.focus();
+      }
+      function field(t, id, v = "", kind = "input", len = 48) {
+        let n = el("label", t),
+          i = el(kind);
+        i.id = id;
+        i.value = v;
+        i.maxLength = len;
+        n.append(i);
+        return n;
+      }
+      function select(t, id, list, v) {
+        let n = el("label", t),
+          s = el("select");
+        s.id = id;
+        list.forEach(([k, name]) => s.add(new Option(name, k)));
+        if (v !== undefined) s.value = v;
+        n.append(s);
+        return n;
+      }
+      function confirmDo(t, info, yes, fn) {
+        sheet(t, el("p", info), btn(yes, fn, null, "danger"), btn("Отмена", hide));
+      }
+      function tick() {
+        let d = new Date();
+        $("clock").textContent = d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+        let s = d.toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" });
+        $("date").textContent = s[0].toUpperCase() + s.slice(1);
+      }
+      function stamp(f) {
+        return new Date(f.updated).toLocaleString("ru-RU", {
+          day: "numeric",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
+      function feed(w) {
+        return feeds.find((p) => p.id === w.source);
+      }
+      function metric(m) {
+        return m.value.toLocaleString("ru-RU", { maximumFractionDigits: 4 }) + (m.unit ? " " + m.unit : "");
+      }
+      function draw() {
+        $("home").dataset.tone = state.tone;
+        $("tools").replaceChildren(
+          btn(
+            editing ? "Готово" : "Править стол",
+            () => {
+              editing = !editing;
+              draw();
+            },
+            editing ? "close" : "edit",
+            "circle",
+            !editing,
+          ),
+          btn("Настройки", settings, "settings", "circle", true),
+        );
+        let tabs = state.pages.map((p, i) =>
+          btn(
+            p.name,
+            () => {
+              if (state.active === i) {
+                pageEdit(i);
+                return;
+              }
+              state.active = i;
+              editing = false;
+              save();
+              draw();
+              $("scroll").scrollTop = 0;
+            },
+            null,
+            state.active === i ? "sel" : "",
+          ),
+        );
+        $("pages").replaceChildren(
+          ...tabs,
+          btn("Добавить стол", () => pageEdit(-1), "plus", "circle", true),
+        );
+        let active = tabs[state.active];
+        $("pages").scrollLeft = Math.max(0, active.offsetLeft - $("pages").clientWidth / 2);
+        $("grid").replaceChildren(
+          ...cards().map((w, i) => {
+            let f = feed(w),
+              b = btn(w.title, () => openWidget(i), null, "tile " + w.color + (w.wide ? " wide" : ""), true),
+              head = el("div", null, "heading");
+            head.append(icon(w.type, 18), el("span", w.title), icon(editing ? "edit" : "arrow", 16));
+            b.append(head);
+            if (w.type === "note") b.append(el("div", w.value, "note"));
+            if (w.type === "count") b.append(el("strong", metric(w)), el("small", "Изменить значение"));
+            if (w.type === "pin")
+              b.append(el("div", w.title, "note"), el("small", bridge ? "Открыть" : "Только на телефоне"));
+            if (["board", "chart"].includes(w.type)) {
+              if (!f)
+                b.append(el("div", "Подключить проект", "note"), el("small", "Выберите файл с данными"));
+              else if (w.type === "board") {
+                let row = el("div", null, "split");
+                let selected = (
+                  w.keys
+                    ? w.keys.map(
+                        (key) => f.metrics.find((m) => m.id === key) || { label: "Нет данных", value: null },
+                      )
+                    : f.metrics
+                ).slice(0, w.wide ? 3 : 1);
+                if (selected.some((m) => m.value === null || metric(m).length > 5 || m.label.length > 9))
+                  row.classList.add("stack");
+                for (let m of selected) {
+                  let a = el("div");
+                  a.append(el("strong", m.value === null ? "…" : metric(m)), el("div", m.label));
+                  row.append(a);
+                }
+                b.append(row, el("small", f.name + " · " + stamp(f)));
+              } else {
+                let m = f.metrics.find((m) => m.id === w.key);
+                b.append(el("strong", m ? metric(m) : "Нет данных"), el("small", f.name + " · " + stamp(f)));
+              }
+            }
+            return b;
+          }),
+        );
+        if (!cards().length || editing) $("grid").append(btn("Новый виджет", add, "plus", "tile wide"));
+        $("dock").replaceChildren(
+          btn("Проекты", sources, "board", "", true),
+          btn("Добавить виджет", add, "plus", "main"),
+          btn("Приложения", () => apps(false), "apps", "", true),
+        );
+      }
+      function pageEdit(i) {
+        const isNew = i < 0;
+        if (isNew && state.pages.length >= 12) return say("На устройстве уже 12 столов");
+        const items = [
+          field("Название", "name", isNew ? "" : state.pages[i].name, "input", 22),
+          btn(
+            isNew ? "Создать" : "Сохранить",
+            () => {
+              let name = $("name").value.trim();
+              if (!name || state.pages.some((p, j) => j !== i && p.name === name))
+                return say("Укажите новое название");
+              if (isNew) {
+                state.pages.push({ name, widgets: [] });
+                state.active = state.pages.length - 1;
+              } else state.pages[i].name = name;
+              editing = false;
+              done();
+            },
+            null,
+            "go",
+          ),
+        ];
+        if (!isNew && state.pages.length > 1)
+          items.push(
+            btn(
+              "Удалить стол",
+              () =>
+                confirmDo(
+                  "Удалить стол?",
+                  state.pages[i].name + " и его виджеты будут удалены.",
+                  "Удалить",
+                  () => {
+                    state.pages.splice(i, 1);
+                    state.active = Math.max(0, i - 1);
+                    done();
+                  },
+                ),
+              null,
+              "danger",
+            ),
+          );
+        sheet(isNew ? "Новый стол" : "Название стола", ...items);
+      }
+      function add() {
+        if (cards().length >= 24) return say("На столе уже 24 виджета");
+        sheet(
+          "Новый виджет",
+          ...Object.entries(types).map(([k, t]) =>
+            btn(
+              t,
+              () => {
+                if (k === "pin") return apps(true);
+                if ((k === "board" || k === "chart") && !feeds.length) return sources();
+                edit(-1, {
+                  type: k,
+                  title: t,
+                  value: k === "count" ? 0 : "",
+                  wide: k === "board" || k === "note",
+                  color: k === "note" ? "light" : "dark",
+                  source: feeds[0]?.id || "",
+                });
+              },
+              k,
+            ),
+          ),
+        );
+      }
+      function openWidget(i) {
+        const w = cards()[i];
+        if (editing) return edit(i, w);
+        if (w.type === "count") {
+          let actions = el("div", null, "actions");
+          for (let d of [-1, 1])
+            actions.append(
+              btn(d > 0 ? "+1" : "−1", () => {
+                let x = cards()[i];
+                if (Math.abs(x.value + d) > 1e12) return;
+                x.value += d;
+                save();
+                draw();
+                $("counter").textContent = metric(x);
+              }),
+            );
+          let c = el("h2", metric(w));
+          c.id = "counter";
+          return sheet(
+            w.title,
+            c,
+            actions,
+            btn("Изменить", () => edit(i, cards()[i]), "edit"),
+          );
+        }
+        if (w.type === "pin") {
+          if (bridge) bridge.launch(w.app);
+          else say("Откройте виджет в Android");
+          return;
+        }
+        if (w.type === "board" || w.type === "chart") {
+          let f = feed(w);
+          if (!f) return feeds.length ? edit(i, w) : sources();
+          return sheet(
+            f.name,
+            el("p", "Снимок от " + stamp(f)),
+            ...f.metrics.map((m) => el("div", m.label + " · " + metric(m), "option")),
+            btn("Изменить виджет", () => edit(i, w), "edit"),
+            btn("Источники", sources, "board"),
+          );
+        }
+        edit(i, w);
+      }
+      function edit(i, w) {
+        let fields = [field("Название", "titleInput", w.title)],
+          existing = i >= 0;
+        if (w.type === "note") fields.push(field("Текст", "value", w.value, "textarea", 600));
+        if (w.type === "count") fields.push(field("Значение", "value", w.value, "input", 14));
+        let projectType = ["board", "chart"].includes(w.type);
+        if (projectType && feeds.length) {
+          fields.push(
+            select(
+              "Проект",
+              "source",
+              feeds.map((p) => [p.id, p.name]),
+              feed(w)?.id || feeds[0].id,
+            ),
+          );
+          fields.push(el("div", null, "metricChoice"));
+        }
+        if (projectType && !feeds.length) fields.push(btn("Подключить проект", sources, "import"));
+        fields.push(
+          select(
+            "Размер",
+            "wide",
+            [
+              ["0", "Половина строки"],
+              ["1", "Во всю ширину"],
+            ],
+            w.wide ? "1" : "0",
+          ),
+          select(
+            "Цвет",
+            "color",
+            [
+              ["dark", "Ночь"],
+              ["mint", "Мята"],
+              ["light", "Мел"],
+            ],
+            w.color,
+          ),
+        );
+        fields.push(
+          btn(
+            "Сохранить",
+            () => {
+              let next = {
+                ...w,
+                title: $("titleInput").value,
+                color: $("color").value,
+                wide: $("wide").value === "1",
+              };
+              if (w.type === "count") {
+                if (!$("value").value.trim()) return say("Введите число");
+                next.value = Number($("value").value.replace(",", "."));
+              }
+              if (w.type === "note") next.value = $("value").value;
+              if (projectType && feeds.length) next.source = $("source").value;
+              if (w.type === "board" && feeds.length) {
+                next.keys = [1, 2, 3].map((n) => $("slot" + n).value).filter(Boolean);
+                if (new Set(next.keys).size !== next.keys.length) return say("Выберите разные показатели");
+              }
+              if (w.type === "chart" && feeds.length) next.key = $("metric").value;
+              try {
+                next = widget(next);
+              } catch (e) {
+                return say("Проверьте название и значение виджета");
+              }
+              if (existing) cards()[i] = next;
+              else cards().push(next);
+              editing = false;
+              done();
+            },
+            null,
+            "go",
+          ),
+        );
+        if (existing) {
+          let row = el("div", null, "actions");
+          for (let d of [-1, 1]) {
+            let b = btn(
+              d < 0 ? "Раньше" : "Позже",
+              () => {
+                cards().splice(i, 1);
+                cards().splice(i + d, 0, w);
+                done();
+              },
+              d < 0 ? "prev" : "next",
+              "",
+            );
+            b.disabled = !cards()[i + d];
+            row.append(b);
+          }
+          fields.push(row);
+          if (state.pages.length > 1)
+            fields.push(
+              btn(
+                "На другой стол",
+                () =>
+                  sheet(
+                    "Переместить на стол",
+                    ...state.pages
+                      .filter((p) => p !== current())
+                      .map((p) =>
+                        btn(p.name, () => {
+                          if (p.widgets.length >= 24) return say("Стол заполнен");
+                          cards().splice(i, 1);
+                          p.widgets.push(w);
+                          state.active = state.pages.indexOf(p);
+                          editing = false;
+                          done();
+                        }),
+                      ),
+                  ),
+                "board",
+              ),
+            );
+          fields.push(
+            btn(
+              "Удалить виджет",
+              () =>
+                confirmDo("Удалить виджет?", w.title, "Удалить", () => {
+                  cards().splice(i, 1);
+                  done();
+                }),
+              null,
+              "danger",
+            ),
+          );
+        }
+        sheet(existing ? "Виджет" : "Новый виджет", ...fields);
+        if (projectType && feeds.length) {
+          let update = () => {
+            let f = feeds.find((p) => p.id === $("source").value);
+            if (w.type === "board") {
+              let defaults = w.keys && (!w.source || w.source === f.id) ? w.keys : f.metrics.map((m) => m.id);
+              const options = f.metrics.map((m) => [m.id, m.label]);
+              document
+                .querySelector(".metricChoice")
+                .replaceChildren(
+                  el("p", "На узкой карточке виден первый показатель."),
+                  ...[0, 1, 2].map((n) =>
+                    select(
+                      "Показатель " + (n + 1),
+                      "slot" + (n + 1),
+                      n ? [["", "Не показывать"], ...options] : options,
+                      options.some(([k]) => k === defaults[n]) ? defaults[n] : n ? "" : options[0][0],
+                    ),
+                  ),
+                );
+              return;
+            }
+            document.querySelector(".metricChoice").replaceChildren(
+              select(
+                "Показатель",
+                "metric",
+                f.metrics.map((m) => [m.id, m.label]),
+                f.metrics.some((m) => m.id === w.key) ? w.key : f.metrics[0].id,
+              ),
+            );
+            let rename = () => {
+              $("titleInput").value = f.metrics[$("metric").selectedIndex].label;
+            };
+            $("metric").onchange = rename;
+            if (!existing || w.key !== $("metric").value) rename();
+          };
+          $("source").onchange = update;
+          update();
+        }
+      }
+      function sources() {
+        let items = [
+          el(
+            "p",
+            bridge
+              ? "Выберите JSON-файл проекта. Данные читаются с устройства. Обновить их можно в меню проекта."
+              : "Откройте JSON-файл проекта. Чтобы обновить данные, выберите новую версию файла.",
+          ),
+        ];
+        for (let f of feeds)
+          items.push(
+            btn(
+              f.name + " · " + stamp(f),
+              () => {
+                let choices = [
+                  el("p", "Снимок от " + stamp(f)),
+                  ...f.metrics.map((m) =>
+                    btn(
+                      m.label + " · " + metric(m),
+                      () => {
+                        if (cards().length >= 24) return say("Стол заполнен");
+                        edit(-1, {
+                          type: "chart",
+                          title: m.label,
+                          source: f.id,
+                          key: m.id,
+                          color: "dark",
+                          wide: false,
+                        });
+                      },
+                      "chart",
+                    ),
+                  ),
+                ];
+                if (bridge) choices.push(btn("Обновить из файла", () => bridge.refresh(f.id), "refresh"));
+                choices.push(
+                  btn(
+                    "Отключить",
+                    () =>
+                      confirmDo(
+                        "Отключить проект?",
+                        "Данные исчезнут со всех столов. Виджеты сохранятся.",
+                        "Отключить",
+                        () => {
+                          if (bridge) bridge.forget(f.id);
+                          feeds = feeds.filter((x) => x.id !== f.id);
+                          done();
+                        },
+                      ),
+                    null,
+                    "danger",
+                  ),
+                );
+                sheet(f.name, ...choices);
+              },
+              "board",
+            ),
+          );
+        items.push(btn("Выбрать файл проекта", () => pick("project"), "import", "go"));
+        if (!feeds.some((f) => f.id === "example"))
+          items.push(
+            btn(
+              "Посмотреть пример",
+              () =>
+                receive(
+                  "project",
+                  JSON.stringify({
+                    schema: "visor.project/1",
+                    id: "example",
+                    name: "Мастерская · пример",
+                    updated: new Date().toISOString(),
+                    metrics: [
+                      { id: "built", label: "Готово", value: 8 },
+                      { id: "active", label: "В работе", value: 3 },
+                      { id: "planned", label: "В плане", value: 12 },
+                    ],
+                  }),
+                ),
+              "chart",
+            ),
+          );
+        sheet("Проекты", ...items);
+      }
+      function receive(kind, raw, linked = false, expected = "") {
+        try {
+          if (typeof raw !== "string" || new Blob([raw]).size > 524288) throw Error("size");
+          let x = JSON.parse(raw);
+          if (kind === "project") {
+            let f = project(x),
+              old = feeds.find((p) => p.id === f.id);
+            if (expected && (!old || expected !== f.id))
+              return say("Проект в файле изменился. Выберите файл заново");
+            if (old && f.updated < old.updated) return say("Этот снимок старше сохранённого");
+            if (!old && feeds.length >= 12) return say("Сначала отключите один из проектов");
+            let apply = () => {
+              feeds = feeds.filter((p) => p.id !== f.id).concat(f);
+              for (let w of cards())
+                if (w.type === "board" && w.starter && !w.source) {
+                  w.source = f.id;
+                  w.keys = f.metrics.slice(0, 3).map((m) => m.id);
+                  break;
+                }
+              if (bridge && linked) bridge.keep(f.id);
+              done();
+              say("Данные проекта обновлены");
+            };
+            if (old && !expected)
+              confirmDo(
+                "Обновить проект?",
+                old.name + " · " + stamp(old) + "\nНовый снимок: " + f.name + " · " + stamp(f),
+                "Обновить",
+                apply,
+              );
+            else apply();
+          } else if (kind === "layout") {
+            let next = layout(x);
+            confirmDo(
+              "Заменить столы?",
+              "Сохранённые столы и заметки будут заменены. Данные проектов останутся на этом устройстве.",
+              "Заменить",
+              () => {
+                for (let p of next.pages)
+                  for (let w of p.widgets)
+                    if (w.type === "chart" || w.type === "board") {
+                      w.source = "";
+                      delete w.starter;
+                    }
+                state = next;
+                editing = false;
+                done();
+              },
+            );
+          } else throw Error("kind");
+        } catch (e) {
+          say("Файл не подходит. Проверьте формат и размер до 512 КБ");
+        }
+      }
+      function pick(kind) {
+        if (bridge) {
+          bridge.pick(kind);
+          return;
+        }
+        let i = el("input");
+        i.type = "file";
+        i.accept = ".json,application/json";
+        i.onchange = async () => {
+          let file = i.files[0];
+          if (!file) return;
+          if (file.size > 524288) return say("Выберите файл до 512 КБ");
+          try {
+            receive(kind, await file.text());
+          } catch (e) {
+            say("Файл не открылся");
+          }
+        };
+        i.click();
+      }
+      function backup() {
+        let portable = layout(state);
+        for (let page of portable.pages)
+          for (let w of page.widgets) {
+            delete w.source;
+            delete w.starter;
+          }
+        let raw = JSON.stringify(portable);
+        if (new Blob([raw]).size > 524288) return say("Объём столов больше 512 КБ. Сократите заметки");
+        if (bridge) return bridge.exportLayout(raw);
+        let a = el("a");
+        a.href = URL.createObjectURL(new Blob([raw], { type: "application/json" }));
+        a.download = "visor-home.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      }
+      function settings() {
+        let items = [el("p", bridge ? "Visor Home · Android" : "Visor Home · Предпросмотр в браузере")];
+        if (bridge) items.push(btn("Домашний экран Android", () => bridge.chooseHome(), "apps"));
+        items.push(
+          btn(
+            "Управление столами",
+            () =>
+              sheet(
+                "Рабочие столы",
+                ...state.pages.map((p, i) => btn(p.name, () => pageEdit(i), "edit")),
+                btn("Добавить стол", () => pageEdit(-1), "plus"),
+              ),
+            "board",
+          ),
+          btn("Проекты", sources, "chart"),
+          btn(
+            "Обои",
+            () =>
+              sheet(
+                "Обои",
+                ...[
+                  ["dawn", "Рассвет"],
+                  ["forest", "Хвойный лес"],
+                  ["plum", "Сумерки"],
+                ].map(([key, title]) =>
+                  btn(
+                    title,
+                    () => {
+                      state.tone = key;
+                      done();
+                    },
+                    "sun",
+                  ),
+                ),
+              ),
+            "sun",
+          ),
+          btn("Сохранить столы в файл", backup, "export"),
+          btn("Загрузить столы", () => pick("layout"), "import"),
+          el(
+            "p",
+            "В файл попадут названия, заметки, счётчики и ярлыки. Данные проектов сохраняются отдельно. Для изменения виджетов нажмите карандаш.",
+          ),
+        );
+        sheet("Настройки", ...items);
+      }
+      function apps(pin) {
+        if (!bridge)
+          return sheet(
+            "Приложения",
+            el(
+              "p",
+              "Установленные приложения доступны в Android. Здесь можно настроить столы и загрузить данные проекта.",
+            ),
+            btn("Вернуться на стол", hide, "board"),
+          );
+        let all = [];
+        try {
+          all = JSON.parse(bridge.apps());
+        } catch (e) {
+          return say("Список приложений недоступен");
+        }
+        let list = el("div", null, "list");
+        sheet(pin ? "Добавить ярлык" : "Приложения", field("Поиск", "search"), list);
+        const update = () => {
+          let term = $("search").value.toLocaleLowerCase();
+          let rows = all
+            .filter((a) => a.name.toLocaleLowerCase().includes(term))
+            .map((a) =>
+              btn(
+                a.name,
+                () => {
+                  if (pin)
+                    edit(-1, {
+                      type: "pin",
+                      app: a.id,
+                      title: a.name.slice(0, 48),
+                      color: "dark",
+                      wide: false,
+                    });
+                  else {
+                    hide();
+                    bridge.launch(a.id);
+                  }
+                },
+                pin ? "plus" : "arrow",
+              ),
+            );
+          list.replaceChildren(...(rows.length ? rows : [el("p", "Приложения не найдены")]));
+        };
+        $("search").oninput = update;
+        update();
+      }
+      function goHome() {
+        if (hide()) return true;
+        if (editing) {
+          editing = false;
+          draw();
+          return true;
+        }
+        return false;
+      }
+      $("close").append(btn("Закрыть", hide, "close", "circle", true));
+      $("overlay").onclick = (e) => {
+        if (e.target === $("overlay")) hide();
+      };
+      document.onkeydown = (e) => {
+        if (e.key === "Escape") goHome();
+      };
+      tick();
+      setInterval(tick, 10000);
+      draw();
+    </script>
+  </body>
+</html>

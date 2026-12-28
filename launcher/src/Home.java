@@ -1,0 +1,225 @@
+package org.visoros.home.lab;
+
+import android.app.Activity;
+import android.content.*;
+import android.content.pm.*;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.view.WindowInsets;
+import android.webkit.*;
+import android.widget.Toast;
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import org.json.*;
+
+public final class Home extends Activity {
+    private static final int PICK = 42, EXPORT = 43;
+    private static final String ORIGIN = "https://home.visor.invalid/";
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private WebView view;
+    private SharedPreferences links;
+    private String pickedKind, export;
+    private Uri pending;
+
+    @Override public void onCreate(Bundle saved) {
+        super.onCreate(saved);
+        links = getSharedPreferences("project-links", MODE_PRIVATE);
+        view = new WebView(this);
+        view.setBackgroundColor(Color.rgb(19,44,70));
+        setContentView(view);
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            view.setOnApplyWindowInsetsListener((v, insets) -> {
+                android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars()
+                    | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                return insets;
+            });
+            view.requestApplyInsets();
+        }
+        WebSettings settings = view.getSettings();
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setBlockNetworkLoads(true);
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        view.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest request) {
+                return true;
+            }
+        });
+        view.addJavascriptInterface(new Host(), "Visor");
+        try (InputStream stream = getAssets().open("home.html")) {
+            view.loadDataWithBaseURL(ORIGIN, read(stream), "text/html", "UTF-8", ORIGIN);
+        } catch (IOException e) {
+            inform("Не удалось открыть Visor Home");
+            choose();
+        }
+    }
+
+    private static String read(InputStream stream) throws IOException {
+        if (stream == null) throw new IOException();
+        ByteArrayOutputStream data = new ByteArrayOutputStream();
+        byte[] chunk = new byte[8192];
+        int n;
+        while ((n = stream.read(chunk)) != -1) {
+            if (data.size() + n > 524288) throw new IOException();
+            data.write(chunk, 0, n);
+        }
+        return data.toString("UTF-8");
+    }
+
+    private void inform(String message) {
+        runOnUiThread(() -> Toast.makeText(this, message, Toast.LENGTH_SHORT).show());
+    }
+    private void choose() {
+        try { startActivity(new Intent(Settings.ACTION_HOME_SETTINGS)); }
+        catch (RuntimeException e) { inform("Выбор главного экрана недоступен"); }
+    }
+
+    private List<ResolveInfo> available() {
+        Intent apps = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        return getPackageManager().queryIntentActivities(apps, 0);
+    }
+    private String activityId(ResolveInfo info) {
+        return new ComponentName(info.activityInfo.packageName, info.activityInfo.name).flattenToString();
+    }
+
+    public final class Host {
+        @JavascriptInterface public void chooseHome() { runOnUiThread(Home.this::choose); }
+        @JavascriptInterface public String apps() throws JSONException {
+            JSONArray data = new JSONArray();
+            List<ResolveInfo> all = new ArrayList<>(available());
+            all.sort(new ResolveInfo.DisplayNameComparator(getPackageManager()));
+            Set<String> seen = new HashSet<>();
+            for (ResolveInfo item : all) {
+                if (!item.activityInfo.exported || getPackageName().equals(item.activityInfo.packageName)
+                        || !seen.add(activityId(item))) continue;
+                data.put(new JSONObject().put("name", item.loadLabel(getPackageManager()).toString())
+                        .put("id", activityId(item)));
+            }
+            return data.toString();
+        }
+        @JavascriptInterface public void launch(String id) {
+            runOnUiThread(() -> {
+                for (ResolveInfo info : available()) {
+                    if (info.activityInfo.exported && activityId(info).equals(id)
+                            && !getPackageName().equals(info.activityInfo.packageName)) {
+                        try {
+                            startActivity(Intent.makeMainActivity(ComponentName.unflattenFromString(id)));
+                            return;
+                        } catch (RuntimeException e) { break; }
+                    }
+                }
+                inform("Приложение недоступно");
+            });
+        }
+        @JavascriptInterface public void pick(String kind) {
+            if (!"layout".equals(kind) && !"project".equals(kind)) return;
+            runOnUiThread(() -> {
+                pickedKind = kind;
+                pending = null;
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*")
+                    .addCategory(Intent.CATEGORY_OPENABLE)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                try { startActivityForResult(i, PICK); }
+                catch (RuntimeException e) { inform("Нет приложения для выбора файла"); }
+            });
+        }
+        @JavascriptInterface public void exportLayout(String raw) {
+            if (raw == null || raw.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 524288) {
+                inform("Слишком большой файл"); return;
+            }
+            runOnUiThread(() -> {
+                export = raw;
+                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json")
+                    .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, "visor-home.json");
+                try { startActivityForResult(i, EXPORT); }
+                catch (RuntimeException e) { inform("Сохранение недоступно"); }
+            });
+        }
+        @JavascriptInterface public void keep(String key) {
+            runOnUiThread(() -> {
+                Uri uri = pending;
+                pending = null;
+                if (uri == null) return;
+                String old = links.getString(key, null);
+                try {
+                    getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    links.edit().putString(key, uri.toString()).apply();
+                } catch (RuntimeException e) {
+                    links.edit().remove(key).apply();
+                    inform("Сохранён снимок. Для обновления выберите файл заново");
+                }
+                release(old);
+            });
+        }
+        @JavascriptInterface public void forget(String key) {
+            runOnUiThread(() -> {
+                String old = links.getString(key, null);
+                links.edit().remove(key).apply();
+                release(old);
+            });
+        }
+        @JavascriptInterface public void refresh(String key) {
+            String uri = links.getString(key, null);
+            if (uri == null) { inform("Выберите файл проекта заново"); return; }
+            load(Uri.parse(uri), "project", key);
+        }
+    }
+
+    private void release(String old) {
+        if (old == null || links.getAll().containsValue(old)) return;
+        try { getContentResolver().releasePersistableUriPermission(Uri.parse(old), Intent.FLAG_GRANT_READ_URI_PERMISSION); }
+        catch (RuntimeException ignored) { }
+    }
+    private void load(Uri uri, String kind, String key) {
+        io.execute(() -> {
+            try (InputStream stream = getContentResolver().openInputStream(uri)) {
+                String raw = read(stream);
+                String call = "receive(" + JSONObject.quote(kind) + "," + JSONObject.quote(raw)
+                        + "," + key.isEmpty() + "," + JSONObject.quote(key) + ")";
+                runOnUiThread(() -> {
+                    if (isDestroyed()) return;
+                    if (key.isEmpty() && kind.equals("project")) pending = uri;
+                    view.evaluateJavascript(call, null);
+                });
+            } catch (IOException | RuntimeException e) { inform("Файл недоступен или больше 512 КБ"); }
+        });
+    }
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (result != RESULT_OK || data == null || data.getData() == null) return;
+        Uri uri = data.getData();
+        if (!"content".equals(uri.getScheme())) return;
+        if (request == PICK && pickedKind != null) load(uri, pickedKind, "");
+        if (request == EXPORT && export != null) {
+            final String payload = export;
+            export = null;
+            io.execute(() -> {
+                try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
+                    if (out == null) throw new IOException();
+                    out.write(payload.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                } catch (IOException | RuntimeException e) { inform("Не удалось сохранить столы"); return; }
+                inform("Столы сохранены");
+            });
+        }
+    }
+    @Override public void onBackPressed() {
+        view.evaluateJavascript("goHome()", value -> {
+            if (!"true".equals(value)) moveTaskToBack(true);
+        });
+    }
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        view.evaluateJavascript("hide();editing=false;draw();document.getElementById('scroll').scrollTop=0", null);
+    }
+    @Override protected void onDestroy() {
+        io.shutdownNow();
+        view.removeJavascriptInterface("Visor");
+        view.destroy();
+        super.onDestroy();
+    }
+}
