@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-22D3EE)](LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/ssheleg/visoros/ci.yml?branch=main&label=CI)](https://github.com/ssheleg/visoros/actions/workflows/ci.yml)
 [![Python and Bash tests](https://img.shields.io/badge/tests-Python%20%2B%20Bash-334766)](tests/test_kit.py)
-[![Visor Home 0.4.0](https://img.shields.io/badge/Visor_Home-0.4.0-40be72)](https://github.com/ssheleg/visoros/tree/6ef3ac971128d970367557d10a8b43b6011b5c3d/launcher)
+[![Visor Home 0.4.0](https://img.shields.io/badge/Visor_Home-0.4.0-40be72)](https://github.com/ssheleg/visoros/tree/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher)
 
 [English](README.md) · [Русский](README-RU.md)
 
@@ -11,7 +11,7 @@
 
 **Build a phone dashboard, then give an old Android a job.** Visor Home 0.4.0 is a launcher you can try without root. Put project charts, an ASCII weather map and device readings on separate desks. Add [HomeDroid](https://github.com/sudiptacmd/homedroid/releases/tag/v2.1.1) to use the phone as a file server, a small web host or an MQTT broker.
 
-[Launcher source](https://github.com/ssheleg/visoros/tree/6ef3ac971128d970367557d10a8b43b6011b5c3d/launcher) · [Android build guide](https://github.com/ssheleg/visoros/blob/6ef3ac971128d970367557d10a8b43b6011b5c3d/launcher/README.md) · [Widget kit](https://github.com/ssheleg/visoros/tree/6ef3ac971128d970367557d10a8b43b6011b5c3d/launcher/kit) · [Home server guide](https://github.com/ssheleg/visoros/blob/6ef3ac971128d970367557d10a8b43b6011b5c3d/launcher/HOMEDROID.md)
+[Launcher source](https://github.com/ssheleg/visoros/tree/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher) · [Android build guide](https://github.com/ssheleg/visoros/blob/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher/README.md) · [Widget kit](https://github.com/ssheleg/visoros/tree/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher/kit) · [Home server guide](https://github.com/ssheleg/visoros/blob/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher/HOMEDROID.md)
 
 <p align="center">
   <img src="assets/home-040.svg" width="32%" alt="Visor Home with the clock, ASCII map and system readings"/>
@@ -27,11 +27,11 @@ The Android toolkit lives on `main`. The commands below open the **0.4.0 develop
 
 ```bash
 git clone --no-checkout https://github.com/ssheleg/visoros.git visor-home-040
-git -C visor-home-040 checkout --detach 6ef3ac971128d970367557d10a8b43b6011b5c3d
+git -C visor-home-040 checkout --detach dc125e5b6b7cf974f5225445b95e99c645be491d
 python3 -B visor-home-040/launcher/pack.py visor-home-040/Visor-Home.html
 ```
 
-Open `visor-home-040/Visor-Home.html` in your browser. Select **+ → Панель из файла** and choose [example.json](https://github.com/ssheleg/visoros/blob/6ef3ac971128d970367557d10a8b43b6011b5c3d/launcher/kit/example.json) from `launcher/kit`. Change a value in your local file and import it again to refresh the chart. App launching and Android widgets require the Android build.
+Open `visor-home-040/Visor-Home.html` in your browser. Select **+ → Панель из файла** and choose [example.json](https://github.com/ssheleg/visoros/blob/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher/kit/example.json) from `launcher/kit`. Change a value in your local file and import it again to refresh the chart. App launching and Android widgets require the Android build.
 
 ## Turn a spare phone into a server
 
@@ -39,7 +39,7 @@ Open `visor-home-040/Visor-Home.html` in your browser. Select **+ → Панел
 2. **Plan the workload.** Open **Сервер → Домашний сервер → Подобрать модули**. Choose files and web hosting, sensors or media. Visor estimates storage and RAM. Saving a plan leaves the phone unchanged apart from your selection.
 3. **Set up HomeDroid separately.** Create the administrator account on a trusted network. Enable one service at a time and test a restore before relying on the phone for backups. Return to Visor to connect the status and dock clock widgets through Android.
 
-The [snapshot adapter](https://github.com/ssheleg/visoros/blob/6ef3ac971128d970367557d10a8b43b6011b5c3d/launcher/homedroid_snapshot.py) converts a previously authorized status export into a small, dated file for a second phone. It keeps numeric readings and omits network addresses, names and credentials.
+The [snapshot adapter](https://github.com/ssheleg/visoros/blob/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher/homedroid_snapshot.py) converts a previously authorized status export into a small, dated file for a second phone. It keeps numeric readings and omits network addresses, names and credentials.
 
 **Test status.** The launcher and the handoff to HomeDroid were tested on an Android 16 emulator through the widget permission prompts. Long-running services, power use and recovery still need testing on physical phones. The launcher uses a temporary signing identity for each lab build. Export your layout before removing a trial build.
 
@@ -47,7 +47,7 @@ The [snapshot adapter](https://github.com/ssheleg/visoros/blob/6ef3ac971128d9703
 
 | Goal | Start here |
 | --- | --- |
-| Customize your Android home screen | [Visor Home 0.4.0](https://github.com/ssheleg/visoros/tree/6ef3ac971128d970367557d10a8b43b6011b5c3d/launcher) runs on Android 10 or later. Try it from the app drawer before changing your default Home. |
+| Customize your Android home screen | [Visor Home 0.4.0](https://github.com/ssheleg/visoros/tree/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher) runs on Android 10 or later. Try it from the app drawer before changing your default Home. |
 | Explore hardware without a phone | The [Mobile toolkit quickstart](#quickstart) finds an ESP32 in an example inventory and previews Linux setup. |
 | Develop a native OS or a board port | The [roadmap](ROADMAP.md) covers native Linux, single-board computers and agent integrations. A flashable phone image is outside this preview. |
 

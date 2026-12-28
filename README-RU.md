@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-22D3EE)](LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/ssheleg/visoros/ci.yml?branch=main&label=CI)](https://github.com/ssheleg/visoros/actions/workflows/ci.yml)
 [![Python and Bash tests](https://img.shields.io/badge/tests-Python%20%2B%20Bash-334766)](tests/test_kit.py)
-[![Visor Home 0.4.0](https://img.shields.io/badge/Visor_Home-0.4.0-40be72)](https://github.com/ssheleg/visoros/tree/6ef3ac971128d970367557d10a8b43b6011b5c3d/launcher)
+[![Visor Home 0.4.0](https://img.shields.io/badge/Visor_Home-0.4.0-40be72)](https://github.com/ssheleg/visoros/tree/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher)
 
 [English](README.md) · [Русский](README-RU.md)
 
@@ -11,7 +11,7 @@
 
 **Соберите рабочий стол для телефона или превратите старый Android в домашний сервер.** Лаунчер Visor Home 0.4.0 работает без root. На отдельных столах можно разместить графики проектов, карту погоды в ASCII и показатели устройства. С [HomeDroid](https://github.com/sudiptacmd/homedroid/releases/tag/v2.1.1) телефон может раздавать файлы, обслуживать сайт или принимать данные датчиков по MQTT.
 
-[Исходники лаунчера](https://github.com/ssheleg/visoros/tree/6ef3ac971128d970367557d10a8b43b6011b5c3d/launcher) · [Сборка для Android](https://github.com/ssheleg/visoros/blob/6ef3ac971128d970367557d10a8b43b6011b5c3d/launcher/README.md) · [Конструктор виджетов](https://github.com/ssheleg/visoros/tree/6ef3ac971128d970367557d10a8b43b6011b5c3d/launcher/kit) · [Домашний сервер](https://github.com/ssheleg/visoros/blob/6ef3ac971128d970367557d10a8b43b6011b5c3d/launcher/HOMEDROID.md)
+[Исходники лаунчера](https://github.com/ssheleg/visoros/tree/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher) · [Сборка для Android](https://github.com/ssheleg/visoros/blob/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher/README.md) · [Конструктор виджетов](https://github.com/ssheleg/visoros/tree/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher/kit) · [Домашний сервер](https://github.com/ssheleg/visoros/blob/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher/HOMEDROID.md)
 
 <p align="center">
   <img src="assets/home-040.svg" width="32%" alt="Главный экран с часами, ASCII-картой и показателями устройства"/>
@@ -27,11 +27,11 @@
 
 ```bash
 git clone --no-checkout https://github.com/ssheleg/visoros.git visor-home-040
-git -C visor-home-040 checkout --detach 6ef3ac971128d970367557d10a8b43b6011b5c3d
+git -C visor-home-040 checkout --detach dc125e5b6b7cf974f5225445b95e99c645be491d
 python3 -B visor-home-040/launcher/pack.py visor-home-040/Visor-Home.html
 ```
 
-Откройте `visor-home-040/Visor-Home.html` в браузере. Нажмите **+ → Панель из файла** и выберите [example.json](https://github.com/ssheleg/visoros/blob/6ef3ac971128d970367557d10a8b43b6011b5c3d/launcher/kit/example.json) из папки `launcher/kit`. Измените значение в локальном файле и импортируйте его ещё раз, чтобы обновить график. Для запуска приложений и системных виджетов потребуется сборка под Android.
+Откройте `visor-home-040/Visor-Home.html` в браузере. Нажмите **+ → Панель из файла** и выберите [example.json](https://github.com/ssheleg/visoros/blob/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher/kit/example.json) из папки `launcher/kit`. Измените значение в локальном файле и импортируйте его ещё раз, чтобы обновить график. Для запуска приложений и системных виджетов потребуется сборка под Android.
 
 ## Как сделать домашний сервер
 
@@ -39,7 +39,7 @@ python3 -B visor-home-040/launcher/pack.py visor-home-040/Visor-Home.html
 2. **Оцените нагрузку.** Откройте **Сервер → Домашний сервер → Подобрать модули**. Выберите файлы и сайт, датчики или медиатеку. Visor оценит, сколько понадобится места и оперативной памяти. При сохранении плана модули не устанавливаются.
 3. **Настройте HomeDroid отдельно.** Создайте учётную запись администратора в доверенной сети. Включайте по одной службе. Перед переносом важных данных проверьте восстановление пробного файла. Затем вернитесь в Visor и подключите через Android виджеты статуса и часов.
 
-[Адаптер снимков](https://github.com/ssheleg/visoros/blob/6ef3ac971128d970367557d10a8b43b6011b5c3d/launcher/homedroid_snapshot.py) преобразует ранее полученную выгрузку состояния сервера в файл с датой для второго телефона. В нём остаются числовые показатели. Сетевые адреса, имена и данные для входа в файл не попадают.
+[Адаптер снимков](https://github.com/ssheleg/visoros/blob/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher/homedroid_snapshot.py) преобразует ранее полученную выгрузку состояния сервера в файл с датой для второго телефона. В нём остаются числовые показатели. Сетевые адреса, имена и данные для входа в файл не попадают.
 
 **Что проверено.** В эмуляторе Android 16 проверены запуск лаунчера, переход в HomeDroid и вызов системных диалогов подключения виджетов. Длительную работу служб, расход энергии и восстановление ещё нужно проверить на физических устройствах. Каждая тестовая сборка получает временную подпись. Перед удалением пробной версии экспортируйте рабочие столы.
 
@@ -47,7 +47,7 @@ python3 -B visor-home-040/launcher/pack.py visor-home-040/Visor-Home.html
 
 | Задача | Что выбрать |
 | --- | --- |
-| Настроить главный экран | [Visor Home 0.4.0](https://github.com/ssheleg/visoros/tree/6ef3ac971128d970367557d10a8b43b6011b5c3d/launcher) для Android 10 и новее. Попробуйте его из списка приложений, прежде чем менять домашний экран по умолчанию. |
+| Настроить главный экран | [Visor Home 0.4.0](https://github.com/ssheleg/visoros/tree/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher) для Android 10 и новее. Попробуйте его из списка приложений, прежде чем менять домашний экран по умолчанию. |
 | Изучить оборудование без телефона | [Быстрый старт Mobile](#quickstart) покажет, как найти ESP32 в учебном каталоге и посмотреть план настройки Linux. |
 | Разрабатывать собственную ОС или порт для платы | В [планах проекта](ROADMAP.md) есть нативный Linux, одноплатные компьютеры и интеграции с агентами. В этой версии нет образа для прошивки телефона. |
 
