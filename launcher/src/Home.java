@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.view.WindowInsets;
 import android.webkit.*;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 import java.io.*;
 import java.util.*;
@@ -39,16 +40,20 @@ public final class Home extends Activity {
         view.setBackgroundColor(Color.rgb(6,11,18));
         getWindow().setStatusBarColor(Color.rgb(6,11,18));
         getWindow().setNavigationBarColor(Color.rgb(6,11,18));
-        setContentView(view);
+        // WebView padding does not constrain its document viewport. Resize the child instead.
+        FrameLayout viewport = new FrameLayout(this);
+        viewport.setBackgroundColor(Color.BLACK);
+        viewport.addView(view, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
         if (android.os.Build.VERSION.SDK_INT >= 35) {
-            view.setOnApplyWindowInsetsListener((v, insets) -> {
+            viewport.setOnApplyWindowInsetsListener((v, insets) -> {
                 android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars()
                     | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
                 v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                return insets;
+                return WindowInsets.CONSUMED;
             });
-            view.requestApplyInsets();
         }
+        setContentView(viewport);
+        viewport.requestApplyInsets();
         WebSettings settings = view.getSettings();
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);

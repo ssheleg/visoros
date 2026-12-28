@@ -17,3 +17,6 @@ Status: proposed. Channel: human.
 - S15 (F7). The boot animation is skippable. A static logo and hidden logo are persistent. The console stores short session events without input text and clears on request.
 - S16 (F7). Show only enumerated USB host peripherals and audio outputs. Missing APIs do not imply zero devices. Bluetooth settings open only on tap.
 - S17 (F7). An owner-provisioned contact can receive a user-reviewed draft in a supported client. Show the difference between opening a client, sending a message and receiving a verified task receipt.
+
+### System bars and keyboard
+On an edge-to-edge Android display, launch Home, open the drawer from the dock and focus search. Keep the header below the status icons and all touch targets outside the navigation bar. The visible page resizes when the keyboard opens. Close it and check that the dock is reachable again. Cover the idle and typing states with [the viewport check](../../launcher/tests/check_viewport.py).

@@ -1,4 +1,4 @@
-# Visor Home 0.3.0 | Two editions, one workspace
+# Visor Home 0.3.1 | Two editions, one workspace
 
 This directory contains a lab Android app and a self-contained browser preview with optional weather requests. The system edition below is a target contract. This package contains no handset image or device installer. See [scenarios](../docs/ux/scenarios.md) for user flows.
 
@@ -90,3 +90,7 @@ See [the device profile and integration notes](HARDWARE.md). Settings expose the
 2. Introduce live read access through a separate scoped adapter. Pair one project with explicit consent. Keep credentials outside widget data. Require a revocable read grant, revision, observation time, bounded retry, visible stale state and per-project cache purge on revocation. Test two isolated projects and revoked sessions. No silent network fallback or write actions.
 3. Extend the declarative chart importer with threshold rules and interactive editing of historical samples. Keep imported content inert. Require schema migration, size limits, offline placeholders and tests on both hosts for every new type.
 4. Implement a native shell on a virtual board. Round-trip identical fixture layouts across both hosts. Accept the handset edition only after the hardware and recovery matrix above passes independently.
+
+## Android viewport check
+
+On an isolated Android 16 emulator with the launcher visible, save the output of `adb exec-out uiautomator dump /dev/tty` to layout.xml and `adb shell dumpsys window displays` to windows.txt. Target only the test emulator with the adb serial option. Run `python3 -B launcher/tests/check_viewport.py layout.xml windows.txt` before and after focusing the drawer search field. Keep the captures private. The check requires visible status and navigation bars. [Home.java](src/Home.java) applies the combined insets to the parent so that the document viewport stays inside both bars and above the keyboard.
