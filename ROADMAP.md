@@ -128,7 +128,7 @@ The bridge decides where an approved job runs. The pluggable **Model-Matrix / Mo
 
 | Priority | Item | Status | Acceptance criteria |
 | --- | --- | --- | --- |
-| P0 | Public repository checks | Done | `test_community_files`, `test_docs`, `test_readme_parity` and `test_hygiene` check required files, links, matched examples and public content. [CI](.github/workflows/ci.yml) defines push and PR checks. |
+| P0 | Public repository checks | Done | `test_community_files`, `test_docs`, `test_english_readme_and_previews` and `test_hygiene` check required files, links, English guides and previews and public content. [CI](.github/workflows/ci.yml) defines push and PR checks. |
 | P1 | Helmet artwork and boot assets | Done | `test_brand_assets` parses both SVGs within budget. `test_artwork` reads generated PNGs and uncompressed ZIP frames at two resolutions. |
 | P1 | Device profile registry | Planned | Validate a versioned schema for exact variants, supported builds, recovery instructions, verification date and evidence level. Reject duplicate codenames without variant rules. |
 | P2 | Guided CLI and terminal UI | Planned | Render the same dry run in both interfaces. Show optional packs, data loss and AVB changes before a choice. Cancel without side effects. |

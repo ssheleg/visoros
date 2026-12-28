@@ -18,7 +18,9 @@ CONFIG = ROOT / 'android-configs'
 SCRIPTS = ROOT / 'scripts'
 SAMPLE = CONFIG / 'sample-registry.json'
 MODELS = ['deepseek/deepseek-v4-pro-0813', 'deepseek/deepseek-v4.1-flash-1214']
-NOTICE = 'проверено на тестах/моках; нужен подключённый Android или его точная модель для скачивания и прошивки базового образа'
+NOTICE = ('Verified with tests and mocks. Downloading and flashing the base image requires '
+          'a connected Android device or its exact model.')
+CYRILLIC = re.compile(r'[\u0400-\u052f]')
 
 # Every invocation is recorded before dispatch, including rejected commands.
 MOCK = r"""#!/usr/bin/env python3
@@ -102,9 +104,9 @@ class Kit(unittest.TestCase):
         d = self.detect()
         self.assertEqual((d['serial'], d['state']), ('ABC', 'unauthorized'))
         self.assertIsNone(d['codename'])
-        self.assertIn('Всегда разрешать с этого компьютера', d['recommendation'])
+        self.assertIn('Always allow from this computer', d['recommendation'])
         p = self.invoke('detect-device.sh', ok=False)
-        self.assertIn('Разрешить отладку по USB', p.stdout)
+        self.assertIn('Allow USB debugging', p.stdout)
         self.assertTrue(all(c[1:] == ['devices'] for c in self.calls))
 
     def test_angelican(self):
@@ -271,7 +273,7 @@ class Kit(unittest.TestCase):
     def test_device_changed(self):
         self.fastboot(swap=True)
         p = self.flash('--apply')
-        self.assertIn('изменилось', p.stderr)
+        self.assertIn('The device or bootloader state changed', p.stderr)
         self.assertFalse(self.writes)
 
     def test_multiple(self):
@@ -410,15 +412,15 @@ class Kit(unittest.TestCase):
 
     def test_yaml_redaction(self):
         source = self.tmp / 'devices.yaml'
-        source.write_text('devices:\n  - id: board\n    name: Часы\n    tags: [watch, oled]\n'
+        source.write_text('devices:\n  - id: board\n    name: Café watch\n    tags: [watch, oled]\n'
                           '    network:\n      password: HIDDEN\n    pin: HIDDEN\n'
                           '    notes: HIDDEN\n    description: wifi=HIDDEN\n')
         out = self.tmp / 'result.json'
         self.registry('--index', source, 'export-sanitized', out)
         public = json.loads(out.read_text())
         self.assertNotIn('HIDDEN', str(public))
-        self.assertIn('Часы', self.registry('--index', out, 'search', 'OLED'))
-        self.assertNotIn('HIDDEN', self.registry('--index', source, 'show', 'часы'))
+        self.assertIn('Café watch', self.registry('--index', out, 'search', 'OLED'))
+        self.assertNotIn('HIDDEN', self.registry('--index', source, 'show', 'CAFÉ WATCH'))
 
     def test_public_only(self):
         source = self.tmp / 'index.json'
@@ -569,11 +571,17 @@ class Kit(unittest.TestCase):
             self.assertFalse(self.writes)
             return data
         self.assertEqual(report('none')['estop'],'CLEAR')
+        text = self.invoke('visor-doctor.sh', ESTOP_PATHS=str(flag)).stdout
+        self.assertIn('ESTOP CLEAR', text)
+        self.assertNotIn('read-only', text)
+        self.assertIn('Reload required no', text)
         self.device = {'adb':'ABC unauthorized'}
         self.assertFalse(report('unauthorized')['adb_ready'])
         flag.touch()
         self.fastboot()
         self.assertEqual(report('fastboot')['estop'],'ACTIVE')
+        text = self.invoke('visor-doctor.sh', ESTOP_PATHS=str(flag)).stdout
+        self.assertIn('ESTOP ACTIVE read-only', text)
         self.device = {'adb':'ABC device'}
         self.assertTrue(report('online')['read_only'])
         self.assertFalse((self.tmp/'.config').exists())
@@ -628,7 +636,7 @@ class Kit(unittest.TestCase):
 class PublicKit(unittest.TestCase):
     def test_community_files(self):
         required = [
-            'LICENSE', 'README.md', 'README-RU.md', 'CONTRIBUTING.md',
+            'LICENSE', 'README.md', 'ARCHITECTURE.md', 'TUTORIAL.md', 'CONTRIBUTING.md',
             'CODE_OF_CONDUCT.md', 'SECURITY.md', 'ROADMAP.md', 'docs/RESEARCH.md',
             '.github/workflows/ci.yml', '.github/PULL_REQUEST_TEMPLATE.md',
             '.github/ISSUE_TEMPLATE/device-profile.md',
@@ -653,26 +661,53 @@ class PublicKit(unittest.TestCase):
                 self.assertIn('viewBox', svg.attrib)
 
     def test_docs(self):
-        for name in ('README-RU.md', 'ARCHITECTURE-RU.md', 'TUTORIAL-RU.md'):
+        for name in ('README.md', 'ARCHITECTURE.md', 'TUTORIAL.md'):
             self.assertIn(NOTICE, (ROOT / name).read_text())
         for path in ROOT.rglob('*.md'):
             if '.git' in path.relative_to(ROOT).parts:
                 continue
             self.assertFalse(path.is_symlink())
             doc = path.read_text(encoding='utf-8')
+            self.assertNotRegex(doc, CYRILLIC, path.name)
+            self.assertNotRegex(doc, r'\]\([^)]*-RU\.md', path.name)
+            self.assertFalse(path.name.endswith('-RU.md'), path.name)
             for link in re.findall(r'\]\((?!https?://)([^)#]+)', doc):
                 self.assertTrue((path.parent / link).is_file(), (path.name, link))
 
-    def test_readme_parity(self):
-        en, ru = [(ROOT / name).read_text() for name in ('README.md', 'README-RU.md')]
-        for doc in (en, ru):
-            self.assertIn('assets/visoros-banner.svg', doc.splitlines()[0])
-            self.assertIn('```mermaid', doc)
-            for name in ('detect-device', 'visor-doctor', 'wipe-and-flash',
-                         'provision-visor-android', 'build-bootanimation', 'visor-mode'):
-                self.assertIn('./scripts/' + name, doc)
-        for pattern in (r'```bash\n(.*?)```', r'\]\(([^)]+)\)'):
-            self.assertEqual(re.findall(pattern, en, re.S), re.findall(pattern, ru, re.S))
+    def test_english_readme_and_previews(self):
+        doc = (ROOT / 'README.md').read_text(encoding='utf-8')
+        self.assertIn('assets/visoros-banner.svg', doc.splitlines()[0])
+        self.assertIn('```mermaid', doc)
+        self.assertIn('```bash', doc)
+        provision, = (ROOT / 'scripts').glob('provision-*.sh')
+        for name in ('detect-device', 'visor-doctor', 'wipe-and-flash',
+                     provision.name, 'build-bootanimation', 'visor-mode'):
+            self.assertIn('./scripts/' + name, doc)
+        for guide in ('ARCHITECTURE.md', 'TUTORIAL.md'):
+            self.assertIn('](' + guide + ')', doc)
+        previews = set()
+        for tag in re.findall(r'<img\b[^>]*>', doc):
+            source = re.search(r'src="(assets/[^"]+\.svg)"', tag)
+            if source:
+                self.assertRegex(tag, r'alt="[^"]*[a-zA-Z][^"]*"')
+                previews.add(source.group(1))
+        self.assertGreaterEqual(len(previews), 3)
+        for name in sorted(previews | {'assets/visoros-banner.svg'}):
+            with self.subTest(name=name):
+                path = ROOT / name
+                self.assertTrue(path.is_file() and not path.is_symlink())
+                svg = ET.parse(path).getroot()
+                self.assertEqual(svg.tag, '{http://www.w3.org/2000/svg}svg')
+                self.assertIn('viewBox', svg.attrib)
+                text = ' '.join(svg.itertext())
+                self.assertRegex(text, '[A-Za-z]{3}')
+                self.assertNotRegex(text, CYRILLIC)
+
+    def test_english_cli_and_examples(self):
+        paths = [SAMPLE, *SCRIPTS.glob('*.py'), *SCRIPTS.glob('*.sh')]
+        for path in paths:
+            with self.subTest(name=path.name):
+                self.assertNotRegex(path.read_text(encoding='utf-8'), CYRILLIC)
 
     def test_hygiene(self):
         # Join at runtime so constant folding cannot put these strings in bytecode.

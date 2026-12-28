@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="360" height="720" viewBox="0 0 360 720">
-<rect width="360" height="720" fill="#030906"/>
+<rect width="360" height="820" fill="#030906"/>
 <g font-family="DejaVu Sans Mono,monospace">
 <clipPath id="clip1">
 <rect x="0" y="0" width="360" height="720" fill="white" stroke="none" rx="0"/>
@@ -85,7 +85,7 @@
 <rect x="83" y="34" width="6" height="7" fill="#e1ffea" rx="1">
 </rect>
 </svg>
-<text x="15" y="160.3" font-size="11" font-weight="400" fill="#91b49b" textLength="167.9" lengthAdjust="spacingAndGlyphs">ПОНЕДЕЛЬНИК, 28 ДЕКАБРЯ</text>
+<text x="15" y="160.3" font-size="11" font-weight="400" fill="#91b49b" textLength="138.7" lengthAdjust="spacingAndGlyphs">MONDAY, DECEMBER 28</text>
 <svg viewBox="0 0 160 160" fill="#000000" stroke="none" stroke-width="1px" stroke-linecap="butt" stroke-linejoin="miter" opacity="1" x="203.4" y="49" width="143.6" height="123.8">
 <line x1="80" y1="14" x2="80" y2="5" stroke="#78ff98" stroke-width="1.5px" opacity="0.85">
 </line>
@@ -392,42 +392,48 @@
 <g clip-path="url(#clip3)">
 <rect x="12" y="176.8" width="336" height="44" fill="#030906" stroke="#21432e" rx="0"/>
 <clipPath id="clip4">
-<rect x="12" y="177.8" width="65.9" height="42" fill="white" stroke="none" rx="0"/>
+<rect x="12" y="177.8" width="43.7" height="42" fill="white" stroke="none" rx="0"/>
 </clipPath>
 <g clip-path="url(#clip4)">
-<rect x="12" y="177.8" width="65.9" height="42" fill="#08150f" stroke="none" rx="0"/>
-<rect x="12" y="217.8" width="65.9" height="2" fill="#78ff98" stroke="none" rx="0"/>
-<text x="19" y="202.9" font-size="12" font-weight="600" fill="#78ff98" textLength="51.9" lengthAdjust="spacingAndGlyphs">Главная</text>
+<rect x="12" y="177.8" width="43.7" height="42" fill="#08150f" stroke="none" rx="0"/>
+<rect x="12" y="217.8" width="43.7" height="2" fill="#78ff98" stroke="none" rx="0"/>
+<text x="19" y="202.9" font-size="12" font-weight="600" fill="#78ff98" textLength="29.7" lengthAdjust="spacingAndGlyphs">Home</text>
 </g>
 <clipPath id="clip5">
-<rect x="80.9" y="177.8" width="51.1" height="42" fill="white" stroke="none" rx="0"/>
+<rect x="58.7" y="177.8" width="51.1" height="42" fill="white" stroke="none" rx="0"/>
 </clipPath>
 <g clip-path="url(#clip5)">
-<text x="87.9" y="202.9" font-size="12" font-weight="600" fill="#91b49b" textLength="37.1" lengthAdjust="spacingAndGlyphs">Агент</text>
+<text x="65.7" y="202.9" font-size="12" font-weight="600" fill="#91b49b" textLength="37.1" lengthAdjust="spacingAndGlyphs">Agent</text>
 </g>
 <clipPath id="clip6">
-<rect x="135" y="177.8" width="51.1" height="42" fill="white" stroke="none" rx="0"/>
+<rect x="112.8" y="177.8" width="36.3" height="42" fill="white" stroke="none" rx="0"/>
 </clipPath>
 <g clip-path="url(#clip6)">
-<text x="142" y="202.9" font-size="12" font-weight="600" fill="#91b49b" textLength="37.1" lengthAdjust="spacingAndGlyphs">Центр</text>
+<text x="119.8" y="202.9" font-size="12" font-weight="600" fill="#91b49b" textLength="22.3" lengthAdjust="spacingAndGlyphs">Hub</text>
 </g>
 <clipPath id="clip7">
-<rect x="189.1" y="177.8" width="58.5" height="42" fill="white" stroke="none" rx="0"/>
+<rect x="152" y="177.8" width="58.5" height="42" fill="white" stroke="none" rx="0"/>
 </clipPath>
 <g clip-path="url(#clip7)">
-<text x="196.1" y="202.9" font-size="12" font-weight="600" fill="#91b49b" textLength="44.5" lengthAdjust="spacingAndGlyphs">Сервер</text>
+<text x="159" y="202.9" font-size="12" font-weight="600" fill="#91b49b" textLength="44.5" lengthAdjust="spacingAndGlyphs">Server</text>
 </g>
 <clipPath id="clip8">
-<rect x="250.6" y="177.8" width="65.9" height="42" fill="white" stroke="none" rx="0"/>
+<rect x="213.5" y="177.8" width="65.9" height="42" fill="white" stroke="none" rx="0"/>
 </clipPath>
 <g clip-path="url(#clip8)">
-<text x="257.6" y="202.9" font-size="12" font-weight="600" fill="#91b49b" textLength="51.9" lengthAdjust="spacingAndGlyphs">Гаджеты</text>
+<text x="220.5" y="202.9" font-size="12" font-weight="600" fill="#91b49b" textLength="51.9" lengthAdjust="spacingAndGlyphs">Gadgets</text>
 </g>
 <clipPath id="clip9">
-<rect x="319.6" y="177.8" width="43.7" height="42" fill="white" stroke="none" rx="0"/>
+<rect x="282.5" y="177.8" width="43.7" height="42" fill="white" stroke="none" rx="0"/>
 </clipPath>
 <g clip-path="url(#clip9)">
-<text x="326.6" y="202.9" font-size="12" font-weight="600" fill="#91b49b" textLength="29.7" lengthAdjust="spacingAndGlyphs">TG 1</text>
+<text x="289.5" y="202.9" font-size="12" font-weight="600" fill="#91b49b" textLength="29.7" lengthAdjust="spacingAndGlyphs">TG 1</text>
+</g>
+<clipPath id="clip10">
+<rect x="329.2" y="177.8" width="43.7" height="42" fill="white" stroke="none" rx="0"/>
+</clipPath>
+<g clip-path="url(#clip10)">
+<text x="336.2" y="202.9" font-size="12" font-weight="600" fill="#91b49b" textLength="29.7" lengthAdjust="spacingAndGlyphs">TG 2</text>
 </g>
 </g>
 <rect x="13" y="229.8" width="334" height="147.3" fill="#06110c" stroke="#21432e" rx="2"/>
@@ -435,17 +441,17 @@
 <path d="M5 18a4 4 0 0 1 0-8A6 6 0 0 1 17 9a4.5 4.5 0 0 1 1 9Z">
 </path>
 </svg>
-<text x="49" y="254.9" font-size="12" font-weight="600" fill="#78ff98" textLength="50.2" lengthAdjust="spacingAndGlyphs">ПОГОДА</text>
+<text x="49" y="254.9" font-size="12" font-weight="600" fill="#78ff98" textLength="58.6" lengthAdjust="spacingAndGlyphs">WEATHER</text>
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#78ff98" stroke-width="1.8px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" opacity="0.68" x="318" y="242.8">
 <path d="M5 19L19 5M6 5h13v13">
 </path>
 </svg>
-<text x="26" y="315.5" font-size="14" font-weight="600" fill="#e1ffea" textLength="112.5" lengthAdjust="spacingAndGlyphs">Выбрать город</text>
-<text x="26" y="335.2" font-size="10" font-weight="400" fill="#91b49b" textLength="98.9" lengthAdjust="spacingAndGlyphs">Прогноз на 4 дня</text>
-<clipPath id="clip10">
+<text x="26" y="315.5" font-size="14" font-weight="600" fill="#e1ffea" textLength="95.2" lengthAdjust="spacingAndGlyphs">Choose city</text>
+<text x="26" y="335.2" font-size="10" font-weight="400" fill="#91b49b" textLength="86.5" lengthAdjust="spacingAndGlyphs">4-day forecast</text>
+<clipPath id="clip11">
 <rect x="167.8" y="268.8" width="166.3" height="96.3" fill="white" stroke="none" rx="0"/>
 </clipPath>
-<g clip-path="url(#clip10)">
+<g clip-path="url(#clip11)">
 <text x="169.8" y="277.7" font-size="8" font-weight="400" fill="#78ff98" textLength="39.3" lengthAdjust="spacingAndGlyphs">........</text>
 <text x="208.8" y="277.7" font-size="8" font-weight="700" fill="#78ff98" textLength="10.2" lengthAdjust="spacingAndGlyphs">+#</text>
 <text x="218.9" y="277.7" font-size="8" font-weight="400" fill="#78ff98" textLength="4.9" lengthAdjust="spacingAndGlyphs">.</text>
@@ -516,53 +522,53 @@
 <path d="M3 5h18v14H3zM3 10h18M10 10v9">
 </path>
 </svg>
-<text x="49" y="411.2" font-size="12" font-weight="600" fill="#78ff98" textLength="83.7" lengthAdjust="spacingAndGlyphs">МОЙ ПРОЕКТ</text>
+<text x="49" y="411.2" font-size="12" font-weight="600" fill="#78ff98" textLength="83.7" lengthAdjust="spacingAndGlyphs">MY PROJECT</text>
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#78ff98" stroke-width="1.8px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" opacity="0.68" x="318" y="399">
 <path d="M5 19L19 5M6 5h13v13">
 </path>
 </svg>
-<clipPath id="clip11">
+<clipPath id="clip12">
 <rect x="26" y="426.8" width="308" height="19.6" fill="white" stroke="none" rx="0"/>
 </clipPath>
-<g clip-path="url(#clip11)">
-<text x="26" y="441.5" font-size="14" font-weight="400" fill="#e1ffea" textLength="147.1" lengthAdjust="spacingAndGlyphs">Подключить проект</text>
+<g clip-path="url(#clip12)">
+<text x="26" y="441.5" font-size="14" font-weight="400" fill="#e1ffea" textLength="129.8" lengthAdjust="spacingAndGlyphs">Connect project</text>
 </g>
-<text x="26" y="468.9" font-size="11" font-weight="400" fill="#91b49b" textLength="156.4" lengthAdjust="spacingAndGlyphs">Выберите файл с данными</text>
+<text x="26" y="468.9" font-size="11" font-weight="400" fill="#91b49b" textLength="122.4" lengthAdjust="spacingAndGlyphs">Choose a data file</text>
 <rect x="13" y="494" width="334" height="115" fill="#06110c" stroke="#21432e" rx="2"/>
 <svg width="16" height="18" viewBox="0 0 24 24" fill="none" stroke="#78ff98" stroke-width="1.8px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" opacity="1" x="26" y="506">
 <path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3">
 </path>
 </svg>
-<text x="49" y="519.2" font-size="12" font-weight="600" fill="#78ff98" textLength="58.6" lengthAdjust="spacingAndGlyphs">СИСТЕМА</text>
+<text x="49" y="519.2" font-size="12" font-weight="600" fill="#78ff98" textLength="50.2" lengthAdjust="spacingAndGlyphs">SYSTEM</text>
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#78ff98" stroke-width="1.8px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" opacity="0.68" x="318" y="507">
 <path d="M5 19L19 5M6 5h13v13">
 </path>
 </svg>
-<text x="26" y="545.2" font-size="12" font-weight="400" fill="#91b49b" textLength="28.9" lengthAdjust="spacingAndGlyphs">Окно</text>
+<text x="26" y="545.2" font-size="12" font-weight="400" fill="#91b49b" textLength="57.8" lengthAdjust="spacingAndGlyphs">Viewport</text>
 <text x="247.3" y="545.2" font-size="12" font-weight="500" fill="#e1ffea" textLength="86.7" lengthAdjust="spacingAndGlyphs">360 × 720 px</text>
-<text x="26" y="569.2" font-size="12" font-weight="400" fill="#91b49b" textLength="65" lengthAdjust="spacingAndGlyphs">Плотность</text>
+<text x="26" y="569.2" font-size="12" font-weight="400" fill="#91b49b" textLength="50.6" lengthAdjust="spacingAndGlyphs">Density</text>
 <text x="319.5" y="569.2" font-size="12" font-weight="500" fill="#e1ffea" textLength="14.4" lengthAdjust="spacingAndGlyphs">1×</text>
-<text x="26" y="593.2" font-size="12" font-weight="400" fill="#91b49b" textLength="36.1" lengthAdjust="spacingAndGlyphs">Сеанс</text>
-<text x="312.3" y="593.2" font-size="12" font-weight="500" fill="#e1ffea" textLength="21.7" lengthAdjust="spacingAndGlyphs">0 с</text>
+<text x="26" y="593.2" font-size="12" font-weight="400" fill="#91b49b" textLength="50.6" lengthAdjust="spacingAndGlyphs">Session</text>
+<text x="312.3" y="593.2" font-size="12" font-weight="500" fill="#e1ffea" textLength="21.7" lengthAdjust="spacingAndGlyphs">0 s</text>
 <rect x="13" y="618" width="334" height="115.4" fill="#06110c" stroke="#21432e" rx="2"/>
 <svg width="16" height="18" viewBox="0 0 24 24" fill="none" stroke="#78ff98" stroke-width="1.8px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" opacity="1" x="26" y="630">
 <path d="M3 4h18v16H3zM6 9l3 3-3 3M12 15h5">
 </path>
 </svg>
-<text x="49" y="643.2" font-size="12" font-weight="600" fill="#78ff98" textLength="58.6" lengthAdjust="spacingAndGlyphs">КОНСОЛЬ</text>
+<text x="49" y="643.2" font-size="12" font-weight="600" fill="#78ff98" textLength="58.6" lengthAdjust="spacingAndGlyphs">CONSOLE</text>
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#78ff98" stroke-width="1.8px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" opacity="0.68" x="318" y="631">
 <path d="M5 19L19 5M6 5h13v13">
 </path>
 </svg>
 <text x="26" y="669.7" font-size="11" font-weight="400" fill="#91b49b" textLength="54.4" lengthAdjust="spacingAndGlyphs">17:42:15</text>
 <text x="88.4" y="669.6" font-size="12" font-weight="400" fill="#78ff98" textLength="22.3" lengthAdjust="spacingAndGlyphs">APP</text>
-<text x="118.7" y="669.6" font-size="12" font-weight="400" fill="#e1ffea" textLength="178" lengthAdjust="spacingAndGlyphs">Локальный помощник готов</text>
+<text x="118.7" y="669.6" font-size="12" font-weight="400" fill="#e1ffea" textLength="155.8" lengthAdjust="spacingAndGlyphs">Local assistant ready</text>
 <text x="26" y="693.5" font-size="11" font-weight="400" fill="#91b49b" textLength="54.4" lengthAdjust="spacingAndGlyphs">17:42:15</text>
 <text x="88.4" y="693.4" font-size="12" font-weight="400" fill="#78ff98" textLength="14.8" lengthAdjust="spacingAndGlyphs">UI</text>
-<text x="111.3" y="693.4" font-size="12" font-weight="400" fill="#e1ffea" textLength="111.3" lengthAdjust="spacingAndGlyphs">Столы загружены</text>
+<text x="111.3" y="693.4" font-size="12" font-weight="400" fill="#e1ffea" textLength="89" lengthAdjust="spacingAndGlyphs">Desks loaded</text>
 <text x="26" y="717.2" font-size="11" font-weight="400" fill="#91b49b" textLength="54.4" lengthAdjust="spacingAndGlyphs">17:42:15</text>
 <text x="88.4" y="717.2" font-size="12" font-weight="400" fill="#78ff98" textLength="22.3" lengthAdjust="spacingAndGlyphs">SYS</text>
-<text x="118.7" y="717.2" font-size="12" font-weight="400" fill="#e1ffea" textLength="89" lengthAdjust="spacingAndGlyphs">Предпросмотр</text>
+<text x="118.7" y="717.2" font-size="12" font-weight="400" fill="#e1ffea" textLength="51.9" lengthAdjust="spacingAndGlyphs">Preview</text>
 </g>
 <rect x="0" y="656" width="360" height="64" fill="#030906" stroke="none" rx="0"/>
 <rect x="11" y="660" width="338" height="53" fill="#08150f" stroke="#21432e" rx="3"/>
