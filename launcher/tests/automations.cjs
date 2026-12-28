@@ -1,0 +1,116 @@
+const assert = require("node:assert/strict");
+const { pathToFileURL } = require("node:url");
+const { webkit } = require("playwright");
+
+(async () => {
+  const b = await webkit.launch(process.env.WEBKIT_BIN ? { executablePath: process.env.WEBKIT_BIN } : {});
+  try {
+    const p = await b.newPage({ viewport: { width: 320, height: 640 }, reducedMotion: "reduce", timezoneId: "UTC" });
+    const errors = [];
+    p.on("pageerror", e => errors.push(e.message));
+    p.setDefaultTimeout(5000);
+    const start = Date.UTC(2026, 11, 28, 8, 58);
+    await p.clock.setFixedTime(new Date(start));
+    await p.goto(pathToFileURL(process.env.VISOR_HTML).href);
+    const ready = () => p.waitForSelector("#startup[hidden]", { state: "attached" });
+    await ready();
+    const read = () => p.evaluate(() => JSON.parse(localStorage.getItem("visor.agenda.1")));
+    const ask = q => p.evaluate(value => agentOpen(value), q);
+    const press = name => p.locator("#body").getByRole("button", {name, exact: true}).last().click();
+    const advance = async minutes => {
+      await p.clock.setFixedTime(new Date(start + minutes * 60000));
+      await p.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    };
+    await ask("Goal Ship locally");
+    assert.equal(await read(), null);
+    await press("Save");
+    await ask("Add task <img src=x>");
+    await press("Save");
+    assert.equal(await p.locator("#body img").count(), 0);
+    await press("○ <img src=x>");
+    await press("Edit");
+    await p.fill("#agendaText", "Check the build");
+    await press("Save");
+    await press("○ Check the build");
+    await press("Mark complete");
+    assert.deepEqual((await read()).tasks, [{text:"Check the build",done:true}]);
+    await ask("Build dashboard focus");
+    assert.ok(await p.locator("#kitName").count());
+    await ask("Remind Time to review");
+    await p.fill("#ruleCron", "*/0 9 * * *");
+    await press("Save");
+    assert.equal((await read()).rules.length, 0);
+    await press("Weekdays at 09:00");
+    await press("Save");
+    await press("Add rule");
+    await p.selectOption("#ruleKind", "task");
+    await p.fill("#ruleText", "Review notes");
+    await press("Every 15 minutes");
+    await press("Save");
+    await advance(1);
+    assert.equal((await read()).log.length, 0);
+    await advance(2);
+    const first = await read();
+    assert.equal(first.log.length, 2);
+    assert.equal(first.tasks.length, 2);
+    await advance(2);
+    await p.reload();
+    await ready();
+    assert.deepEqual(await read(), first);
+    await advance(120);
+    const late = await read();
+    assert.equal(late.tasks.length, 3);
+    assert.equal(late.log[0].when - late.log[0].due, 13);
+    await ask("schedules");
+    await press("● */15 * * * * · Create task · Review notes");
+    await press("Pause");
+    await advance(180);
+    assert.equal((await read()).tasks.length, 3);
+    await ask("tasks");
+    await press("Export context");
+    const context = JSON.parse(await p.locator("#body pre").textContent());
+    assert.deepEqual(Object.keys(context).sort(), ["desk","goal","schema","tasks","updated","widgets"]);
+    assert.equal(context.goal, "Ship locally");
+    assert.deepEqual(context.tasks, late.tasks);
+    await ask("task Stale");
+    await p.evaluate(() => localStorage.setItem("visor.agenda.1", "broken"));
+    await press("Save");
+    assert.equal(await p.evaluate(() => localStorage.getItem("visor.agenda.1")), "broken");
+    await p.addInitScript(() => {
+      const now = Math.floor(Date.now() / 60000);
+      localStorage.setItem("visor.agenda.1", JSON.stringify({ goal: "private", tasks: [], log: [], rules:
+        ["message", "task", "summary"].map(kind => ({kind, after: now, text: kind, on: true, cron: "*/15 * * * *"})) }));
+      window.events = [];
+      window.Visor = {
+        reminderSync(raw) { events.push(JSON.parse(raw)); return "ready"; },
+        reminderPermission() { events.push("ask"); }
+      };
+    });
+    await p.reload();
+    await ready();
+    await ask("Schedules");
+    const events = () => p.evaluate(() => window.events);
+    assert.ok((await events()).every(x => Array.isArray(x) && !x.length));
+    await press("Enable Android alerts");
+    await press("Allow messages");
+    assert.equal((await events()).at(-1), "ask");
+    await p.evaluate(() => window.visorAgendaPermission(false));
+    assert.match(await p.locator("#body").innerText(), /blocked/);
+    await press("Enable Android alerts");
+    await press("Allow messages");
+    await p.evaluate(() => window.visorAgendaPermission(true));
+    assert.deepEqual((await events()).at(-1), [{ text: "message", cron: "*/15 * * * *" }]);
+    await press("● */15 * * * * · Show message · message");
+    await press("Pause");
+    assert.deepEqual((await events()).at(-1), []);
+    await press("Ⅱ */15 * * * * · Show message · message");
+    await press("Resume");
+    assert.equal((await events()).at(-1).length, 1);
+    await press("Disable Android alerts");
+    assert.deepEqual((await events()).at(-1), []);
+    await p.evaluate(() => window.visorAgendaPermission(true));
+    assert.equal(await p.evaluate(() => localStorage.getItem("visor.messageAlerts.1")), "off");
+    assert.deepEqual(errors, []);
+    console.log("PASS agenda controls, goal, tasks, template, cron validation, catch-up, persistence, stale state and opt-in Android message bridge");
+  } finally { await b.close(); }
+})().catch(err => { console.error(err); process.exitCode = 1; });

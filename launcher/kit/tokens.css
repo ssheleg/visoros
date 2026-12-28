@@ -8,3 +8,13 @@
   --alert: #ffc566;
   --mono: ui-monospace, monospace;
 }
+
+.kit-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;font:13px/1.45 var(--mono)}
+.kit-stack .kit-scope{border:1px solid var(--line);border-left:2px solid var(--mint);background:var(--panel);padding:11px;display:grid;gap:8px;grid-template-columns:minmax(0,1fr);text-align:left;overflow-wrap:anywhere;border-radius:3px}
+.kit-scope strong,.kit-caption{color:var(--mint);font:600 13px/1.4 var(--mono);letter-spacing:.04em}
+.kit-scope small{font:12px/1.4 var(--mono);color:var(--muted)}
+.kit-stack .kit-scope:active{border-color:var(--mint)}
+.kit-scope .visor-chart{justify-self:center}
+.kit-stack .kit-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kit-pair button{min-width:0;overflow-wrap:anywhere}
+.kit-stack .kit-problem{color:var(--alert);min-height:1em}

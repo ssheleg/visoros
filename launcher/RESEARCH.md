@@ -4,7 +4,7 @@ Reviewed 28 December 2026. This is a set of design decisions and proposed accept
 
 ## Start with the existing instrument
 
-The [visor artwork](../assets/visoros-logo.svg#L4-L26) uses a dark navy base, cyan glass and pale steel. The [boot drawing](../scripts/build-bootanimation.py#L57-L99) adds range marks and angular lettering. Reuse that vocabulary around a single `visor>` prompt. Give bright cyan to focus and live measurements, reserve amber for stale data and put errors in text. Use fixed-width digits for changing values. Always show the source and observation time. A decorative boot log could easily be mistaken for real telemetry.
+The [helmet](../assets/visoros-logo.svg) uses a white point field with lime eyes and a vertical blade. The [boot drawing](../scripts/build-bootanimation.py) has a matching default and a classic cyan option. Reuse that vocabulary around a single `visor>` prompt. Give bright cyan to focus and live measurements, reserve amber for stale data and put errors in text. Use fixed-width digits for changing values. Always show the source and observation time. A decorative boot log could easily be mistaken for real telemetry.
 
 ## Comparisons and decisions
 

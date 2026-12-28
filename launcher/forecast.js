@@ -406,6 +406,7 @@ const weatherWidget = (() => {
         safe = validate(data);
       point = validPoint(data.lat, data.lon);
       result = safe;
+      window.visorBeacon?.emit("ok", "Weather");
       try {
         localStorage.setItem(storage, JSON.stringify(safe));
       } catch (e) {
@@ -413,6 +414,7 @@ const weatherWidget = (() => {
       }
     } catch (e) {
       fault = errors[error] || errors.offline;
+      window.visorBeacon?.emit("warn", "Weather");
     }
     draw();
     if (fault) say(fault);
@@ -440,6 +442,7 @@ const weatherWidget = (() => {
     if (busy) return;
     query = city;
     busy = true;
+    window.visorBeacon?.emit("busy", "Weather");
     fault = "";
     hide();
     draw();

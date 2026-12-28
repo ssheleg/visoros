@@ -21,6 +21,14 @@ A panel stores values locally and includes them in desk exports. A connected pro
 
 Open the assistant. Try `Create desk Release`, `Add note Check the build`, `Add counter Tests` or `Summary`. Review the proposed change before applying it. The local commands work offline. To use an external agent, choose **Settings → Agent runtime** and configure the client separately.
 
+## Choose the helmet and build a panel
+
+Tap the helmet and use **Logo and console** to replay the animation, change the mark or adjust console timestamps. The desk number and status text remain available with reduced motion.
+
+Choose **Build dashboard** from the assistant. Start from Release, Home node, Focus or Sensor array. Tap any instrument to change its values. Review the panel before applying it. Sample data stays labeled Demo. To refresh task counts, run `Build dashboard progress` after saving a task.
+
+Use **Schedules** for local reminders, tasks or progress summaries. Review the activity history after reopening the launcher. Android may delay background messages. A reminder never sends a chat message to another person.
+
 ## Plan a server
 
 Open **Server → Home server → Choose modules**. Start with **Files and web** or **Sensors and home**. Read the storage and memory estimate, then choose **Save plan**. The plan stays on this device. Install services separately in HomeDroid. Check a small file transfer and a restore before trusting the phone with important data.

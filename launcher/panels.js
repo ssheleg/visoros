@@ -25,7 +25,7 @@ function panelData(input){
  }
  return item;
 }
-function panelImport(data){
+function panelImport(data, onCancel){
  if(Object.keys(data).some(k=>!["title","widgets"].includes(k))||!Array.isArray(data.widgets)||!data.widgets.length||data.widgets.length>12)throw Error("kit");
  const batch=clean(data.title);
  const incoming=data.widgets.map(panelData);
@@ -51,7 +51,9 @@ function panelImport(data){
   const previous=state;state=checked;
   if(!save()){state=previous;return}
   editing=false;hide();draw();$("scroll").scrollTop=0;
+  window.visorBeacon?.emit("ok", "Built");
  });
+ if(onCancel)$("body").lastElementChild.onclick=onCancel;
 }
 function panelDetails(w,i){
  const v=w.spec;

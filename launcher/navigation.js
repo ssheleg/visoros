@@ -4,6 +4,7 @@ function switchPage(index){
  const scroller=$("scroll");
  positions.set(current().name,scroller.scrollTop);
  state.active=index; editing=false;save();visorIdentity.push("UI",tr("Desk ")+(index+1));draw();
+ document.dispatchEvent(new Event("visor:desk"));
  scroller.scrollTop=positions.get(current().name)||0;
 }
 function inboxStatus(slot){

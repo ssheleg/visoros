@@ -219,6 +219,8 @@ const visorLocal = (() => {
       .replace(/^(?:please,?\s+|пожалуйста,\s*|пожалуйста\s+)/i, "");
     if (!q) return say(tr("Enter a command"));
     if (q.length > 600) return say(tr("Limit the command to 600 characters"));
+    if (/^(?:next|next action|дальше)$/i.test(q)) return deskTools.next();
+    if (visorAgenda.command(q)) return;
     const m = q.match(
       /^(?:(?:add|create|new|make|добавь|запиши|запомни|создай|сделай|новый|новую)\s+)?(note|counter|desk|workspace|page|заметк[ау]|сч[её]тчик|(?:рабочий\s+)?стол|экран)(?:\s+|\s*:\s*)(.+)$/i,
     );
@@ -281,6 +283,8 @@ const visorLocal = (() => {
       line(tr("Local commands · No language model")),
       input,
       primary(tr("Run"), () => run(box.value)),
+      btn(tr("Next action"), deskTools.next, "agent"),
+      ...visorAgenda.controls(),
       shortcuts,
       ...[tr("Add note "), tr("Create desk "), tr("Add counter "), tr("Metric ")].map((prefix) =>
         btn(prefix.trim(), () => {
@@ -295,7 +299,8 @@ const visorLocal = (() => {
   function card(element) {
     const command = el("div", "> " + name() + " _");
     command.style.cssText = "font:600 19px monospace;letter-spacing:-.4px;overflow-wrap:anywhere";
-    element.append(command, el("small", tr("Local commands · Templates")));
+    element.append(command);
+    visorAgenda.card(element);
   }
   return { open, setup, card };
 })();

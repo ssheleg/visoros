@@ -1,5 +1,12 @@
 // Optional Russian translations keyed by the English source label.
 const russian = {
+  "Next action": "Следующий шаг",
+  "Set a goal to guide this desk": "Укажите цель для этого стола",
+  "No open tasks": "Открытых задач нет",
+  "Preview progress panel": "Показать панель прогресса",
+  "Dashboard library": "Библиотека панелей",
+  "Goals and tasks": "Цели и задачи",
+  "Schedules": "Расписание",
   "Home server": "Домашний сервер",
   "Gadgets": "Гаджеты",
   "Projects": "Проекты",

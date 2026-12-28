@@ -1,8 +1,12 @@
-# Visor Home 0.4.0 | Two editions, one workspace
+# Visor Home 0.5.0 | Two editions, one workspace
 
 English is the default. Change it in **Settings → Language**. The choice stays on this device and does not travel with desk exports. [Launcher guide](../LAUNCHER.md) covers setup, project panels, local commands and transfers.
 
 This directory contains a lab Android app and a self-contained browser preview with optional weather requests. The system edition below is a target contract. This package contains no handset image or device installer. See [scenarios](../docs/ux/scenarios.md) for user flows.
+
+## Build with the assistant
+
+The [agenda](AUTOMATIONS.md) connects goals, tasks and reminders to the active desk. [Dashboard components and MCP](kit/README.md) share a catalog with the phone. Follow the [motion contract](MOTION.md) to add status cues. The [hardware profile](HARDWARE.md) describes the startup sequence and optional artwork.
 
 ## What to run
 

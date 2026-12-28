@@ -1,0 +1,131 @@
+/* One compact state light. The rail directly indexes the visible desks. */
+#home {
+  --signal-ok:#b6ff2e;
+  --signal-warn:var(--alert);
+  --signal-busy:#80dcff;
+  --signal-ink:var(--mint);
+  --settle:180ms cubic-bezier(.2,.8,.2,1);
+  --touch:100ms ease-out;
+}
+#home[data-beacon=ok]{--signal-ink:var(--signal-ok)}
+#home[data-beacon=busy]{--signal-ink:var(--signal-busy)}
+#home[data-beacon=warn]{--signal-ink:var(--signal-warn)}
+#beacon {
+  display:grid;
+  min-width:0;
+  width:68px;
+  grid-template-columns:9px minmax(0,1fr);
+  column-gap:6px;
+  row-gap:4px;
+  align-items:center;
+  color:var(--signal-ink);
+  font:600 10px/1.1 var(--mono);
+  font-variant-numeric:tabular-nums;
+  letter-spacing:1px;
+  pointer-events:none;
+  transition:color var(--touch);
+}
+#beacon>span {overflow:hidden;white-space:nowrap;letter-spacing:.3px;text-overflow:ellipsis}
+#beacon>i {
+  width:9px;height:9px;
+  border:1px solid currentColor;
+  background:currentColor;
+  box-shadow:inset 0 0 0 2px var(--bg);
+}
+#beacon>div {display:flex;gap:2px;grid-column:1/-1}
+#beacon>div i {flex:1;background:var(--line);height:3px;transition:background-color var(--settle)}
+#beacon>div .here {background:currentColor;box-shadow:0 0 5px currentColor}
+[data-beacon=ok] #beacon>i {
+  box-shadow:none;
+  clip-path:polygon(0 46%,18% 33%,38% 57%,85% 0,100% 14%,38% 95%);
+  animation:confirm-light var(--settle);
+}
+[data-beacon=busy] #beacon>i {
+  background:transparent;border-width:2px;
+  border-right-color:transparent;
+  animation:poll-light .85s steps(8) infinite;
+}
+[data-beacon=warn] #beacon>i {
+  box-shadow:none;
+  clip-path:polygon(35% 0,65% 0,60% 62%,40% 62%,40% 78%,65% 78%,65% 100%,35% 100%,35% 78%,40% 78%,40% 62%);
+  animation:confirm-light 240ms ease-out;
+}
+#home.has-notice header{border-bottom-color:var(--signal-ink)}
+#home.has-notice #status{border-inline-start:4px solid var(--signal-ink)}
+#home #status:not([hidden]){animation:light-in var(--settle)}
+#home #tools {flex:none}
+@media(max-width:355px){
+  #home header{gap:6px}
+  #home .brand{gap:4px;letter-spacing:1px}
+  #home .brand span{letter-spacing:.35px}
+}
+@media(max-width:300px){#home .brand #profile{display:none}}
+
+/* Touch feedback only affects paint. Tap targets and chart geometry stay fixed. */
+#home button,#home input,#home select,#home textarea {
+  transition:border-color var(--touch),background-color var(--touch),color var(--touch),box-shadow var(--touch);
+}
+#home button:focus-visible,#home input:focus-visible,#home select:focus-visible,#home textarea:focus-visible{
+  outline:2px solid var(--mint);outline-offset:-3px
+}
+#home #grid .tile .heading svg:last-child,
+#home .foot button svg,#home #tools button svg {
+  transition:transform var(--touch),color var(--touch),opacity var(--touch);
+}
+#home #grid .tile:active .heading svg:last-child{transform:translate(1px,-1px);opacity:1}
+#home #grid .tile:active {box-shadow:inset 0 0 0 1px var(--key)}
+#home #grid .tile:active:before,#home #grid .tile:active:after{transform:scale(1.3)}
+#home #grid .tile:before,#home #grid .tile:after{transition:transform var(--touch)}
+#home #grid .tile:before{transform-origin:top left}
+#home #grid .tile:after{transform-origin:bottom right}
+#home #pages .sel{position:relative}
+#home #pages .sel:after {
+  content:"";position:absolute;inset:auto 0 0;height:2px;
+  background:var(--ice);pointer-events:none;
+  animation:tab-sweep 280ms ease-out both;
+}
+#home .foot button:active svg,#home #tools button:active svg{transform:scale(.86);color:var(--mint)}
+#home .foot button:active,#home #tools button:active,#home #pages button:active{background-color:var(--line)}
+#home #sheet .go:active{box-shadow:inset 0 0 0 2px var(--ice)}
+#home #sheet .option:active{border-color:var(--mint)}
+#home #sheet .hd-list input:checked{animation:confirm-light var(--settle)}
+#home #overlay:not([hidden]) #sheet{animation:sheet-in var(--settle)}
+#home #sheet .go:disabled,#home #sheet .option:disabled{opacity:.55}
+@media(hover:hover) and (pointer:fine){
+  #home #grid .tile:hover,#home #body .option:hover{border-color:var(--mint)}
+  #home #grid .tile:hover .heading svg:last-child{opacity:1}
+  #home .foot button:hover,#home #tools button:hover{background-color:var(--line)}
+}
+
+/* Brief acquisition highlights never interpolate, obscure or invent measurements. */
+#home .log-row:first-child>span{animation:tag-in 400ms ease-out}
+#home #grid .tile .heading:after {transform-origin:left;animation:rail-in var(--settle)}
+#home #grid .tile:nth-child(2) .heading:after{animation-delay:40ms}
+#home #grid .tile:nth-child(3) .heading:after{animation-delay:80ms}
+#home #grid .tile:nth-child(4) .heading:after{animation-delay:120ms}
+#home .visor-chart path,#home .wx-grid,#home .vt-bar i,#home .vt-full,#home .hd-meter progress {
+  animation:light-in 320ms ease-out;
+}
+#home .vt-low .vt-full{outline:1px solid var(--alert);outline-offset:-1px}
+#home .vt-value,#home #hdEstimate {font-variant-numeric:tabular-nums}
+@keyframes poll-light {to{transform:rotate(1turn)}}
+@keyframes confirm-light {from{transform:scale(.7)}60%{transform:scale(1.14)}}
+@keyframes tab-sweep {from{transform:translateX(-96%)}to{transform:translateX(96%);opacity:0}}
+@keyframes sheet-in {from{opacity:.84;transform:translateY(6px)}}
+@keyframes light-in {from{opacity:.76}}
+@keyframes tag-in {from{color:var(--ice);background:var(--line)}}
+@keyframes rail-in {from{transform:scaleX(.25);opacity:.2}}
+/* The shared calm and reduced-motion selectors in matrix.css cancel CSS effects. */
+/* Keep the expanded Done action and status text legible in a narrow header. */
+#home .brand{white-space:nowrap;flex:none}
+@media(max-width:410px){#home header[data-editing] .brand #profile{display:none}}
+#home #sheet .drawer-item:active,#home #sheet .drawer-icon:active,#home #sheet .kit-scope:active{box-shadow:inset 0 0 0 1px var(--mint)}
+#home #sheet .option[aria-pressed=true]{border-inline-start:3px solid var(--mint);color:var(--mint)}
+#home[data-beacon=warn] #sheet,#home[data-beacon=busy] #sheet{border-top-color:var(--signal-ink)}
+#home #sheet>.split{position:relative}
+#home[data-beacon=busy] #sheet>.split:after {
+  content:"";position:absolute;bottom:-1px;left:0;width:25%;height:1px;
+  pointer-events:none;background:var(--signal-ink);
+  animation:work-line 1.3s ease-in-out infinite alternate;
+}
+@keyframes work-line {to{transform:translateX(300%)}}

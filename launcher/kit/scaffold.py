@@ -13,7 +13,7 @@ def require(condition, message):
 
 
 def text(value, limit=48):
-    require(isinstance(value, str) and 0 < len(value) <= limit and value.strip(),
+    require(isinstance(value, str) and value.strip() and len(value.encode("utf-16-le")) <= 2 * limit,
             "Invalid title, unit or label")
     value.encode("utf-8")
 

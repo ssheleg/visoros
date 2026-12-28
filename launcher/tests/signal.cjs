@@ -150,6 +150,21 @@ advance(7200);
 assert(queue.size > 0);
 stopRest();
 assert.equal(queue.size, 0);
+const home = {dataset:{}};
+env.document = {getElementById: () => home};
+pack.points = Buffer.from([[20, 58, 12, 14, 16, 3], [24, 50, 11, 12, 13, 4],
+  [26, 106, 19, 20, 21, 5]].flat()).toString("base64");
+const rgb = (x,y) => Array.from(pixels.slice(xy(x,y),xy(x,y)+3));
+for (const [mode,x,y,color] of [["busy",20,58,[182,255,46]],["ok",24,50,[182,255,46]],
+  ["warn",26,106,[255,32,149]],["idle",26,106,[19,20,21]]]) {
+  home.dataset.beacon = mode;
+  frame(0, false);
+  assert.deepEqual(rgb(x,y), color);
+}
+vm.runInContext("visorSignal.render",env)(canvas, 0, false, false, 90);
+assert.equal(positions(55).length,128);
+vm.runInContext("visorSignal.render",env)(canvas, 0, false, false, 180);
+assert.equal(positions(55).length,0);
 pack.points = "invalid?";
 frame(325);
 assert(!pixels.some(Boolean));

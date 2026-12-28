@@ -6,7 +6,11 @@ from pathlib import Path
 import re
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from helmet import sprite, vector
+
 MODULES = [
+    "motion.css", "kit/catalog.js", "library.js", "automations.js", "beacon.js", "agent-tools.js",
     "ru.js", "locale.js",
     "kit/tokens.css", "console.css", "matrix.css", "identity.css", "assistant.js",
     "forecast.js", "navigation.js", "instruments.js", "telemetry.js", "panels.js",
@@ -17,7 +21,16 @@ MODULES = [
 def product(res=None):
     value = os.getenv("VISOR_PRODUCT_DIR")
     if not value:
-        return {}
+        if res:
+            layers = {}
+            for color, path in vector():
+                layers.setdefault(color, []).append(path)
+            icon = '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:height="108dp" android:width="108dp" android:viewportHeight="128" android:viewportWidth="128">\n'
+            icon += '<path android:fillColor="#000000" android:pathData="M0 0h128v128H0z"/>\n'
+            for color, paths in layers.items():
+                icon += f'<path android:fillColor="{color}" android:pathData="{"".join(paths)}"/>\n'
+            (res / "drawable/visor.xml").write_text(icon + '</vector>\n')
+        return {"mark": "Humanless", "seed": 128, "points": base64.b64encode(sprite()).decode("ascii")}
     root = Path(value)
     data = json.loads((root / "product.json").read_text(encoding="utf-8"))
     if set(data) != {"mark", "hub", "handle", "version", "seed"}:

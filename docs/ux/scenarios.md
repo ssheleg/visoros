@@ -29,3 +29,10 @@ A user imports a reduced server observation. Show its date and numeric gauges on
 
 ### Language
 - S18 (F2). Open Home with no language preference on any system locale. The interface and dates start in English. Choose Settings → Language, switch to Russian, reopen and switch back. Preserve desk order, custom names, notes, data and device settings. Invalid preferences fall back to English. Verify with `launcher/tests/language.cjs`.
+
+### Identity, local assistant and dashboard library
+
+- S19. Start either build. Skip or replay the helmet reveal, switch desks, save and observe the status text. Select reduced motion and verify a stationary mark. See [identity](../../launcher/tests/identity.cjs), [timing](../../launcher/tests/signal.cjs) and [beacon](../../launcher/tests/beacon.cjs).
+- S20. Save a goal and two tasks. Complete one. Next action identifies the open task. Apply the progress draft and see half complete. Keep task text out of the panel. See [local tools](../../launcher/tests/desk_tools.cjs).
+- S21. Try each example, cancel, edit and apply. Reapply the same panel without duplicating cards. Reject malformed values. See [library](../../launcher/tests/library.cjs) and [desktop tools](../../launcher/tests/test_mcp.py).
+- S22. Schedule a reminder, reject an invalid expression, pause and resume. Catch up only once per rule. Keep Android message delivery optional and retain local activity after permission denial. See [agenda](../../launcher/tests/automations.cjs).

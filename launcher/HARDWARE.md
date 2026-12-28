@@ -1,8 +1,8 @@
-# Hardware profile and collaboration | 0.3
+# Hardware profile and collaboration | 0.5
 
 ## Build boundary
 
-The public checkout defaults to the unbranded offline profile. A private deployment supplies the original hardware artwork and approved chat destination. Set VISOR_PRODUCT_DIR to the local product directory before running [the build](build.sh), [the preview packer](pack.py) or [tests](tests/run.sh). The directory is external to this repository. Do not copy private profiles, third-party accounts or live snapshots into a public checkout.
+The public checkout defaults to a front view of the helmet from the [public grid](../assets/helmet.grid), with no chat destination. A private deployment supplies the original hardware artwork and approved chat destination. Set VISOR_PRODUCT_DIR to the local product directory before running [the build](build.sh), [the preview packer](pack.py) or [tests](tests/run.sh). The directory is external to this repository. Do not copy private profiles, third-party accounts or live snapshots into a public checkout.
 
 The profile contains product.json with mark, hub, handle, version and integer seed, a PNG icon and a field.bin of six-byte records (x, y, red, green, blue, material class). The origin is top left on a 128 square. Class 4 is the complete eye mask. [pack.py](pack.py) validates data, embeds only the small requested subset and replaces the drawable inside the disposable build output. The original source pack stays separate. The package does not contain model credentials, project snapshots or the full artwork directory.
 
@@ -10,7 +10,7 @@ The profile contains product.json with mark, hub, handle, version and integer se
 
 [signal.js](signal.js) draws the point field on a black ground. At cold activity creation display the intro once. A tap skips it. The 1.5 second sequence reveals the still through an 18-row interference band from 50 to 600 ms. Three 40 ms frames shift horizontal slabs. Eye shapes light at 720 ms, disappear at 780 ms and return at 840 ms. The resting screen breathes with occasional whole-row events. The deterministic shift generator is independent of the embedded firmware, so individual offsets can differ. The app does not replace the manufacturer bootloader, kernel splash or system animation.
 
-Settings and a tap on the dial let the owner select motion, still, fallback art or a clock without a logo. Reduced motion suppresses the disturbance. [Signal timing tests](tests/signal.cjs) use synthetic point data. [Identity checks](tests/identity.cjs) exercise real drawing when a profile is supplied.
+Settings and a tap on the dial let the owner select motion, still, fallback art or a clock without a logo. Reduced motion suppresses the disturbance. [Signal timing tests](tests/signal.cjs) use synthetic point data. [Identity checks](tests/identity.cjs) exercise real drawing in both builds.
 
 ## Device-local controls
 

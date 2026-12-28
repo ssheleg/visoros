@@ -413,6 +413,7 @@
 /*inline:console.css*/
 /*inline:matrix.css*/
 /*inline:identity.css*/
+/*inline:motion.css*/
     </style>
   </head>
   <body>
@@ -706,8 +707,10 @@
         try {
           state = layout(state);
           localStorage.setItem("visor1", JSON.stringify({ state, feeds }));
+          window.visorBeacon?.emit("ok", "Saved");
           return true;
         } catch (e) {
+          window.visorBeacon?.emit("warn", "Save");
           say(tr("Changes not saved. Check free space"));
           return false;
         }
@@ -1346,7 +1349,11 @@
       }
       function settings() {
         let items = [el("p", bridge ? "Visor Home · Android" : tr("Visor Home · Browser preview"))];
-        items.push(btn(tr("Language"), chooseLanguage), btn(tr("Quick launch bar"),desktopSettings,"apps"),btn(tr("Logo and console"),visorIdentity.settingsView,"journal"),btn(tr("Agent runtime · ")+runtimeLabel(),runtimeOpen,"agent"),btn(hubName+" CEO",hubOpen,"hub"),btn(tr("Home server"),()=>serverOpen(),"server"),btn(tr("Connected gadgets"),gadgetOpen,"gadgets"),hud.action(),btn(tr("Templates and assistant name"),()=>agentSetup(),"agent"),btn(tr("Telegram slots"),inboxSettings,"inbox"));
+        items.push(btn(tr("Language"), chooseLanguage),
+          btn(tr("Dashboard library"), () => visorKit.open(), "instrument"),
+          btn(tr("Goals and tasks"), () => visorAgenda.open(), "agent"),
+          btn(tr("Schedules"), () => visorAgenda.schedules(), "count"),
+          btn(tr("Quick launch bar"),desktopSettings,"apps"),btn(tr("Logo and console"),visorIdentity.settingsView,"journal"),btn(tr("Agent runtime · ")+runtimeLabel(),runtimeOpen,"agent"),btn(hubName+" CEO",hubOpen,"hub"),btn(tr("Home server"),()=>serverOpen(),"server"),btn(tr("Connected gadgets"),gadgetOpen,"gadgets"),hud.action(),btn(tr("Templates and assistant name"),()=>agentSetup(),"agent"),btn(tr("Telegram slots"),inboxSettings,"inbox"));
         if (bridge) items.push(btn(tr("Android home screen"), () => bridge.chooseHome(), "apps"));
         items.push(
           btn(
@@ -1410,9 +1417,13 @@
         if (e.key === "Escape") goHome();
       };
       /*inline:panels.js*/
+      /*inline:kit/catalog.js*/
+      /*inline:library.js*/
+      /*inline:agent-tools.js*/
       /*inline:instruments.js*/
       /*inline:telemetry.js*/
       /*inline:assistant.js*/
+      /*inline:automations.js*/
       /*inline:forecast.js*/
       /*inline:navigation.js*/
       /*inline:server.js*/
@@ -1422,6 +1433,7 @@
       /*inline:hub.js*/
       /*inline:signal.js*/
       /*inline:hud.js*/
+      /*inline:beacon.js*/
       /*inline:identity.js*/
       tick();
       setInterval(tick, 10000);

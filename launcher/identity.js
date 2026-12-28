@@ -5,7 +5,7 @@ const visorIdentity=(()=>{
  try{
   const c=JSON.parse(localStorage.getItem(store));
   if(c&&["signal","still","classic","off"].includes(c.mark)&&[2,4,8].includes(c.lines))
-    prefs={mark:c.mark,boot:!!c.boot,lines:c.lines,detail:!!c.detail};
+    prefs={mark:c.mark==="classic"&&!c.chosen&&ownerPack.points?"signal":c.mark,boot:!!c.boot,lines:c.lines,detail:!!c.detail};
  }catch{}
  let stopMark,stopBoot;
  function push(tag,label){
@@ -37,7 +37,7 @@ const visorIdentity=(()=>{
    select(tr("Lines in widget"),"logLines",[["2","2"],["4","4"],["8","8"]],String(prefs.lines)),
    select(tr("Log format"),"logTime",[["1",tr("Show time")],["0",tr("Compact")]],prefs.detail?"1":"0"),
    btn(tr("Save"),()=>{
-    const next={mark:$("badgeStyle").value,boot:$("introStyle").value==="1",lines:Number($("logLines").value),detail:$("logTime").value==="1"};
+    const next={chosen:true,mark:$("badgeStyle").value,boot:$("introStyle").value==="1",lines:Number($("logLines").value),detail:$("logTime").value==="1"};
     try{localStorage.setItem(store,JSON.stringify(next))}catch{return say(tr("Could not save"))}
     prefs=next;hide();apply();push("UI",tr("Settings saved"));draw();
    },"settings","go"),

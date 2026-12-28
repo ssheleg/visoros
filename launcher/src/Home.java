@@ -113,6 +113,8 @@ public final class Home extends Activity {
     }
 
     public final class Host {
+        @JavascriptInterface public String reminderSync(String raw) { return Reminders.sync(Home.this, raw); }
+        @JavascriptInterface public void reminderPermission() { runOnUiThread(() -> Reminders.ask(Home.this, view)); }
         @JavascriptInterface public void setLanguage(String code) {
             russian = "ru".equals(code);
         }
@@ -196,16 +198,20 @@ public final class Home extends Activity {
                 catch (RuntimeException e) { inform(localized("No file picker available", "Нет приложения для выбора файла")); }
             });
         }
-        @JavascriptInterface public void exportLayout(String raw) {
+        @JavascriptInterface public void exportLayout(String raw) { saveDocument(raw, "visor-home.json"); }
+        @JavascriptInterface public void exportPanel(String raw) { saveDocument(raw, "visor-panel.json"); }
+        @JavascriptInterface public void exportContext(String raw) { saveDocument(raw, "visor-context.json"); }
+        private void saveDocument(String raw, String filename) {
             if (raw == null || raw.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 524288) {
                 inform(localized("File too large", "Слишком большой файл")); return;
             }
             runOnUiThread(() -> {
+                if (export != null) return;
                 export = raw;
                 Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json")
-                    .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, "visor-home.json");
+                    .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, filename);
                 try { startActivityForResult(i, EXPORT); }
-                catch (RuntimeException e) { inform(localized("Saving is unavailable", "Сохранение недоступно")); }
+                catch (RuntimeException e) { export = null; inform(localized("Saving is unavailable", "Сохранение недоступно")); }
             });
         }
         @JavascriptInterface public void keep(String key) {
@@ -260,19 +266,19 @@ public final class Home extends Activity {
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         if (inbox.result(request, result, data) || serverPanels.result(request, result, data)) return;
+        final String payload = request == EXPORT ? export : null;
+        if (request == EXPORT) export = null;
         if (result != RESULT_OK || data == null || data.getData() == null) return;
         Uri uri = data.getData();
         if (!"content".equals(uri.getScheme())) return;
         if (request == PICK && pickedKind != null) load(uri, pickedKind, "");
-        if (request == EXPORT && export != null) {
-            final String payload = export;
-            export = null;
+        if (request == EXPORT && payload != null) {
             io.execute(() -> {
                 try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
                     if (out == null) throw new IOException();
                     out.write(payload.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-                } catch (IOException | RuntimeException e) { inform(localized("Could not save your layout", "Не удалось сохранить столы")); return; }
-                inform(localized("Layout saved", "Столы сохранены"));
+                } catch (IOException | RuntimeException e) { inform(localized("Could not save file", "Не удалось сохранить файл")); return; }
+                inform(localized("File saved", "Файл сохранён"));
             });
         }
     }
@@ -287,17 +293,20 @@ public final class Home extends Activity {
     }
     @Override protected void onStart() {
         super.onStart();
+        Reminders.visible(this, true);
         serverPanels.start();
         inbox.start();
     }
     @Override public void onRequestPermissionsResult(int code, String[] names, int[] grants) {
         super.onRequestPermissionsResult(code, names, grants);
+        Reminders.permission(this, view, code);
         forecast.permission(code, grants);
     }
     @Override protected void onStop() {
         forecast.stop();
         serverPanels.stop();
         inbox.stop();
+        Reminders.visible(this, false);
         super.onStop();
     }
     @Override protected void onDestroy() {

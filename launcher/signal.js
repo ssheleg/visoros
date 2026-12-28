@@ -71,7 +71,7 @@ const visorSignal = (() => {
     }
     return { effect: state.effect, age: time - state.at, wait: state.until - time };
   }
-  function render(canvas, elapsed, boot, still = false) {
+  function render(canvas, elapsed, boot, still = false, change = Infinity) {
     const pack = typeof ownerPack === "undefined" ? null : ownerPack;
     const state = prepare(canvas, pack?.points, pack?.seed >>> 0);
     if (!state) return Infinity;
@@ -106,6 +106,16 @@ const visorSignal = (() => {
       if (e.effect === 1) band = e.age;
       if (e.effect === 2) loss = e.age;
     }
+    // A desk change uses the short full-width sweep from the device firmware.
+    if (!boot && !still && change >= 0 && change < 180) {
+      band = change * 550 / 180;
+      loss = null;
+      wait = Math.min(wait, 24, 180 - change);
+    }
+    const mode = !boot && typeof document !== "undefined" ? document.getElementById("home")?.dataset.beacon : null;
+    const pulse = mode === "busy" && !still;
+    const scan = 58 + (t % 850) * 50 / 850;
+    if (pulse) wait = Math.min(wait, 55);
     const top = band === null ? 128 : Math.floor((146 * band) / 550) - 18;
     if (band !== null) wait = Math.min(wait, 40 - (band % 40), 550 - band);
     if (loss !== null) wait = Math.min(wait, 40 - (loss % 40));
@@ -122,6 +132,19 @@ const visorSignal = (() => {
       pixels[offset + 1] = light * points[i + 3];
       pixels[offset + 2] = light * points[i + 4];
       pixels[offset + 3] = 255;
+      const role = points[i + 5];
+      if (mode === "warn" && role === 5) {
+        pixels[offset] = 255;
+        pixels[offset + 1] = 32;
+        pixels[offset + 2] = 149;
+      } else if ((role === 4 && mode === "ok") ||
+                 (role === 3 && pulse && Math.abs(y - scan) < 4)) {
+        pixels[offset] = 182;
+        pixels[offset + 1] = 255;
+        pixels[offset + 2] = 46;
+      } else if (role === 3 && pulse) {
+        for (let c = 0; c < 3; c++) pixels[offset + c] *= .55;
+      }
     }
     if (points.length && top >= 0 && top < 128) {
       for (let y = top; y < Math.min(top + 18, 128); y += 6) {
@@ -139,6 +162,12 @@ const visorSignal = (() => {
       stopped = false;
     const media = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
     const begin = performance.now();
+    const events = typeof document === "undefined" ? null : document;
+    let lastChange = -Infinity;
+    function sweep() {
+      lastChange = performance.now();
+      step();
+    }
     const observer = typeof MutationObserver === "function" ? new MutationObserver(step) : null;
     function cancel() {
       if (stopped) return;
@@ -146,14 +175,18 @@ const visorSignal = (() => {
       clearTimeout(timer);
       observer?.disconnect();
       media?.removeEventListener?.("change", step);
+      events?.removeEventListener("visor:beacon", step);
+      events?.removeEventListener("visor:desk", sweep);
+      events?.removeEventListener("visibilitychange", step);
       running.delete(canvas);
     }
     function step() {
       if (stopped) return;
       clearTimeout(timer);
+      if (events?.hidden && !boot) return;
       const elapsed = Math.max(0, performance.now() - begin);
       const calm = media?.matches || !!canvas.closest?.(".calm");
-      const next = render(canvas, elapsed, boot, calm);
+      const next = render(canvas, elapsed, boot, calm, performance.now() - lastChange);
       if (boot && elapsed >= duration) {
         cancel();
         done();
@@ -161,6 +194,11 @@ const visorSignal = (() => {
       }
       const delay = boot ? Math.min(next, duration - elapsed) : next;
       if (Number.isFinite(delay)) timer = setTimeout(step, Math.max(1, Math.ceil(delay)));
+    }
+    if (!boot) {
+      events?.addEventListener("visor:beacon", step);
+      events?.addEventListener("visor:desk", sweep);
+      events?.addEventListener("visibilitychange", step);
     }
     running.set(canvas, cancel);
     media?.addEventListener?.("change", step);

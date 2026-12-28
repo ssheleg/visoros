@@ -13,7 +13,7 @@ cp -R res "$tmp/res"
 python3 -B pack.py "$tmp/assets/home.html" "$tmp/res"
 "$tools/aapt2" compile --dir "$tmp/res" -o "$tmp/res.zip"
 "$tools/aapt2" link -I "$lib" --manifest AndroidManifest.xml -A "$tmp/assets" "$tmp/res.zip" -o "$tmp/app.apk"
-javac --release 8 -encoding UTF-8 -cp "$lib" -d "$tmp/classes" src/Home.java src/Forecast.java src/Inbox.java src/Telemetry.java src/Server.java src/Gadgets.java
+javac --release 8 -encoding UTF-8 -cp "$lib" -d "$tmp/classes" src/Home.java src/Reminders.java src/Forecast.java src/Inbox.java src/Telemetry.java src/Server.java src/Gadgets.java
 jar cf "$tmp/classes.jar" -C "$tmp/classes" .
 "$tools/d8" --min-api 29 --lib "$lib" --output "$tmp/dex" "$tmp/classes.jar"
 (cd "$tmp/dex" && zip -q "$tmp/app.apk" classes.dex)

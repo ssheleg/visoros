@@ -8,10 +8,12 @@ const {webkit}=require("playwright"), assert=require("node:assert/strict");
  await p.addInitScript(() => localStorage.setItem("visor.language.1", "ru"));
  await p.goto(require("node:url").pathToFileURL(process.env.VISOR_HTML).href);
  const press=name=>p.getByRole("button",{name,exact:true}).last().click();
- const branded=await p.evaluate(()=>!!ownerPack.points);
- if(branded){
+ assert(await p.evaluate(()=>!!ownerPack.points));
+ {
   await p.waitForSelector("#startup[hidden]",{state:"attached"});
   assert(await p.evaluate(()=>document.querySelector("#dial .signal-mark").getContext("2d").getImageData(0,0,128,128).data.some(x=>x>0)));
+ }
+ if(await p.evaluate(()=>!!ownerPack.handle)){
   await p.evaluate(()=>hubOpen());await press("Запросить статус");
   assert.equal(await p.evaluate(()=>calls.length),0);await press("Открыть черновик");
   assert.equal(await p.evaluate(()=>calls.length),1);await press("Закрыть");

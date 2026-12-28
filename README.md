@@ -3,13 +3,13 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-22D3EE)](LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/ssheleg/visoros/ci.yml?branch=main&label=CI)](https://github.com/ssheleg/visoros/actions/workflows/ci.yml)
 [![Python and Bash tests](https://img.shields.io/badge/tests-Python%20%2B%20Bash-334766)](tests/test_kit.py)
-[![Visor Home 0.4.0](https://img.shields.io/badge/Visor_Home-0.4.0-40be72)](launcher/README.md)
+[![Visor Home 0.5.0](https://img.shields.io/badge/Visor_Home-0.5.0-40be72)](launcher/README.md)
 
 [Launcher guide](LAUNCHER.md) · [Architecture](ARCHITECTURE.md) · [Device guide](TUTORIAL.md)
 
 # VisorOS
 
-**Build a phone dashboard, then give an old Android a job.** Visor Home 0.4.0 is a launcher you can try without root. Put project charts, an ASCII weather map and device readings on separate desks. Add [HomeDroid](https://github.com/sudiptacmd/homedroid/releases/tag/v2.1.1) to use the phone as a file server, a small web host or an MQTT broker.
+**Build a phone dashboard, then give an old Android a job.** Visor Home 0.5.0 is a launcher you can try without root. Put project charts, an ASCII weather map and device readings on separate desks. Add [HomeDroid](https://github.com/sudiptacmd/homedroid/releases/tag/v2.1.1) to use the phone as a file server, a small web host or an MQTT broker.
 
 [Android build guide](launcher/README.md) · [Widget kit](launcher/kit/README.md) · [Home server guide](launcher/HOMEDROID.md)
 
@@ -23,15 +23,23 @@
 
 ## Try the launcher on your computer
 
-The commands below open the **0.4.0 development snapshot** in a new directory. You need Git and Python 3.9 or later.
+The commands below open the **0.5.0 development snapshot** in a new directory. You need Git and Python 3.9 or later.
 
 ```bash
-git clone --no-checkout https://github.com/ssheleg/visoros.git visor-home-040
-git -C visor-home-040 checkout --detach origin/mobile/english-040
-python3 -B visor-home-040/launcher/pack.py visor-home-040/Visor-Home.html
+git clone --no-checkout https://github.com/ssheleg/visoros.git visor-home-050
+git -C visor-home-050 checkout --detach origin/mobile/reference-helmet
+python3 -B visor-home-050/launcher/pack.py visor-home-050/Visor-Home.html
 ```
 
-Open `visor-home-040/Visor-Home.html` in your browser. Select **+ → Panel from file** and choose [example.json](launcher/kit/example.json) from `launcher/kit`. Change a value in your local file and import it again to refresh the chart. App launching and Android widgets require the Android build.
+Open `visor-home-050/Visor-Home.html` in your browser. Select **+ → Panel from file** and choose [example.json](launcher/kit/example.json) from `launcher/kit`. Change a value in your local file and import it again to refresh the chart. App launching and Android widgets require the Android build.
+
+## From a task to a dashboard
+
+Tap the animated helmet to replay startup or choose a still mark. The desk indicator follows page changes. A moving light on the helmet tracks activity, brighter eyes acknowledge a save and the lower light flags a warning. The text tells you what happened.
+
+Open the prompt. Save `Goal Prepare the release`, then `Add task Check the charts`. Choose **Next action → Preview progress panel → Review dashboard → Apply**. Repeat after edits to refresh the snapshot. **Build dashboard** also offers four editable templates with sample data.
+
+[Local commands and schedules](launcher/AUTOMATIONS.md) run without a model account. Android can show message reminders with permission. The [desktop MCP server](launcher/kit/README.md) builds validated panels from JSON. It sees desk context only when you share an export.
 
 ## Turn a spare phone into a server
 
@@ -47,7 +55,7 @@ The [snapshot adapter](launcher/homedroid_snapshot.py) converts a previously aut
 
 | Goal | Start here |
 | --- | --- |
-| Customize your Android home screen | [Visor Home 0.4.0](launcher/README.md) runs on Android 10 or later. Try it from the app drawer before changing your default Home. |
+| Customize your Android home screen | [Visor Home 0.5.0](launcher/README.md) runs on Android 10 or later. Try it from the app drawer before changing your default Home. |
 | Explore hardware without a phone | The [Mobile toolkit quickstart](#quickstart) finds an ESP32 in an example inventory and previews Linux setup. |
 | Develop a native OS or a board port | The [roadmap](ROADMAP.md) covers native Linux, single-board computers and agent integrations. A flashable phone image is outside this preview. |
 
