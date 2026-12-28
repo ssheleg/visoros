@@ -3,6 +3,7 @@
 import argparse
 import math
 from pathlib import Path
+import runpy
 import struct
 import zipfile
 import zlib
@@ -19,7 +20,7 @@ def chunk(tag, data):
 
 class Plate:
     """A fixed-resolution design space centered on the display."""
-    def __init__(self, width, height, wallpaper):
+    def __init__(self, width, height, wallpaper, classic=False):
         self.w, self.h = width, height
         self.scale = min(width / 720, height / 840)
         self.image = Image.new('P', (width, height)) if Image else bytearray(width * height)
@@ -33,7 +34,19 @@ class Plate:
             for y in range(-780, 781, 40):
                 for x in range(-320, 321, 40):
                     self.box(2, x, y, 2, 2)
-        self.emblem()
+        if classic:
+            self.emblem()
+        else:
+            self.helmet()
+        self.lettering()
+
+    def helmet(self):
+        points = runpy.run_path(str(Path(__file__).with_name("helmet.py")))["points"]
+        for x, y, _, green, _, role in points():
+            level = round(green * 15 / (242 if role == 1 else 255))
+            offset = 0 if role == 1 else 15 if role == 4 else 30
+            self.box(135 + offset + level, (x-64)*4.5, (y-64)*4.5-40, 4, 4)
+
 
     def poly(self, ink, points):
         points = [(round(self.w/2 + x*self.scale), round(self.h/2 + y*self.scale))
@@ -92,6 +105,8 @@ class Plate:
                 facet(64+i, (inner,y),(outer,y),(outer,y+1),(inner,y+1))
             facet(8, (0,-69),(166,-96),(157,-86),(0,-61))
             facet(7, (0,-36),(67,-23),(134,-42),(70,-16))
+
+    def lettering(self):
         # Custom angular VISOR OS lettering.
         glyphs = ['10001100011000110001010100101000100','11111001000010000100001000010011111',
                   '11111100001000011111000010000111111','11111100011000110001100011000111111',
@@ -120,6 +135,11 @@ def palette(level, phase):
         glow = math.exp(-distance/9)
         colors.append((218,255,255) if distance < 1.8 else
                       (int(45*glow),int(85+160*glow),int(132+123*glow)))
+    # Eyes and blade have independent luminance without changing the geometry.
+    blade = .82 + .18 * math.cos(phase)
+    eyes = .20 if -.5 < phase < -.22 else 1
+    for rgb, gain in [((238, 242, 245), 1), ((182, 255, 46), eyes), ((182, 255, 46), blade)]:
+        colors.extend(tuple(c * gain * i / 15 for c in rgb) for i in range(1, 16))
     return bytes(round(c*level) for color in colors for c in color)
 
 
@@ -128,6 +148,7 @@ def main():
     for arg, default in [('width',720), ('height',1600), ('fps',24)]:
         parser.add_argument('--'+arg, type=int, default=default)
     parser.add_argument('--out', type=Path, default=Path('bootanimation.zip'))
+    parser.add_argument('--classic', action='store_true', help='Use the original cyan visor')
     parser.add_argument('--wallpaper', type=Path)
     a = parser.parse_args()
     if not (1 <= a.fps <= 120 and 1 <= a.width <= 8192 and 1 <= a.height <= 8192
@@ -135,7 +156,7 @@ def main():
         parser.error('Invalid resolution or frame rate')
     if a.wallpaper and (a.wallpaper.resolve() == a.out.resolve() or a.wallpaper.suffix.lower() != '.png'):
         parser.error('Use a separate PNG for wallpaper')
-    encode = Plate(a.width, a.height, False).encoder()
+    encode = Plate(a.width, a.height, False, a.classic).encoder()
     with zipfile.ZipFile(a.out, 'w', compression=zipfile.ZIP_STORED) as archive:
         def add(name, data):
             archive.writestr(zipfile.ZipInfo(name), data, compress_type=zipfile.ZIP_STORED)
@@ -147,7 +168,7 @@ def main():
         for i in range(loop):
             add(f'part1/{i:04}.png', encode(palette(1, i*math.tau/loop)))
     if a.wallpaper:
-        a.wallpaper.write_bytes(Plate(a.width,a.height,True).encoder()(palette(1,1.8)))
+        a.wallpaper.write_bytes(Plate(a.width,a.height,True,a.classic).encoder()(palette(1,1.8)))
     print(a.out, a.width, a.height, a.fps, intro+loop)
 
 
