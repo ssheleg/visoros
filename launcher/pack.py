@@ -1,17 +1,58 @@
-"""Bundle only trusted application resources into the local Home document."""
+"""Bundle trusted local resources. Station identity and artwork are deployment inputs."""
+import base64
+import json
+import os
 from pathlib import Path
+import re
 import sys
 
-def bundle():
+MODULES = [
+    "kit/tokens.css", "console.css", "matrix.css", "identity.css", "assistant.js",
+    "forecast.js", "navigation.js", "instruments.js", "telemetry.js", "panels.js",
+    "hud.js", "gadgets.js", "runtime.js", "desktop.js", "hub.js", "signal.js", "identity.js"
+]
+
+
+def product(res=None):
+    value = os.getenv("VISOR_PRODUCT_DIR")
+    if not value:
+        return {}
+    root = Path(value)
+    data = json.loads((root / "product.json").read_text(encoding="utf-8"))
+    if set(data) != {"mark", "hub", "handle", "version", "seed"}:
+        raise ValueError("Unexpected product settings")
+    for field in ("mark", "hub", "handle", "version"):
+        if not re.fullmatch(r"[a-zA-Z0-9_. ]{1,32}", data[field]):
+            raise ValueError("Invalid product metadata")
+    if type(data["seed"]) is not int:
+        raise ValueError("Expected integer seed")
+    field = (root / "field.bin").read_bytes()
+    if not 6 <= len(field) <= 128*128*6 or len(field) % 6 or max(field[::6]+field[1::6]) >= 128:
+        raise ValueError("Invalid point field")
+    data["points"] = base64.b64encode(field).decode("ascii")
+    if res:
+        icon = (root / "icon.png").read_bytes()
+        if not icon.startswith(b"\x89PNG\r\n\x1a\n") or len(icon) > 400000:
+            raise ValueError("Invalid icon")
+        (res / "drawable/visor.xml").unlink()
+        (res / "drawable/visor.png").write_bytes(icon)
+    return data
+
+
+def bundle(res=None):
     base = Path(__file__).parent
-    html = (base / 'assets/home.html').read_text(encoding="utf-8")
-    for filename in ['kit/tokens.css', 'console.css', 'matrix.css', 'assistant.js', 'forecast.js', 'navigation.js', 'instruments.js', 'telemetry.js', 'panels.js', 'hud.js']:
-        marker = '/*inline:' + filename + '*/'
+    html = (base / "assets/home.html").read_text(encoding="utf-8")
+    html = html.replace("/*product-profile*/{}", json.dumps(product(res)))
+    for filename in MODULES:
+        marker = "/*inline:" + filename + "*/"
         source = (base / filename).read_text(encoding="utf-8")
-        if html.count(marker) != 1 or '</script' in source.lower() or '</style' in source.lower():
+        if html.count(marker) != 1 or "</script" in source.lower() or "</style" in source.lower():
             raise ValueError(filename)
         html = html.replace(marker, source)
+    if len(html.encode("utf-8")) > 524288:
+        raise ValueError("Home exceeds the native payload limit")
     return html
 
+
 if __name__ == "__main__":
-    Path(sys.argv[1]).write_text(bundle(), encoding="utf-8")
+    Path(sys.argv[1]).write_text(bundle(Path(sys.argv[2]) if len(sys.argv)>2 else None), encoding="utf-8")

@@ -1,4 +1,4 @@
-# Visor Home 0.2.0 | Two editions, one workspace
+# Visor Home 0.3.0 | Two editions, one workspace
 
 This directory contains a lab Android app and a self-contained browser preview with optional weather requests. The system edition below is a target contract. This package contains no handset image or device installer. See [scenarios](../docs/ux/scenarios.md) for user flows.
 
@@ -79,6 +79,10 @@ The green terminal theme is the default. Choose the original cyan or ultraviolet
 - inbox selects one of three independent [native widget slots](src/Inbox.java).
 - instrument embeds [validated static chart data](panels.js) from the [agent kit](kit/AGENTS.md). Use the same JSON for phone import and preview.
 - board can switch between numbers, bars with compatible units and a ring for status counts.
+
+## Hardware edition
+
+See [the device profile and integration notes](HARDWARE.md). Settings expose the device mark, boot sequence, local event console, app drawer, quick actions, runtime and gadget filters. [Runtime profiles](RUNTIME.md) are app associations. [Station kit](kit/README.md) includes the chart definitions and a preview generator.
 
 ## Next delivery gates
 

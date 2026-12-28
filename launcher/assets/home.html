@@ -412,10 +412,12 @@
     /*inline:kit/tokens.css*/
 /*inline:console.css*/
 /*inline:matrix.css*/
+/*inline:identity.css*/
     </style>
   </head>
   <body>
     <main id="home">
+      <button id="startup" hidden aria-label="Пропустить заставку"><canvas id="bootLogo"></canvas><span id="bootName"></span><span class="signal-bar"></span><small>VISOR / HOME</small></button>
       <div id="scroll">
         <header><div class="brand">VISOR<span id="profile">MATRIX</span></div><div class="row" id="tools"></div></header>
         <div class="instrument">
@@ -467,9 +469,13 @@
     </main>
     <script>
       "use strict";
+      const ownerPack=/*product-profile*/{};
       const $ = (s) => document.getElementById(s),
         bridge = window.Visor;
       const icons = {
+        gadgets:"M6 4h12v16H6zM9 1v3M15 1v3M9 8h6v5H9zM11 17h2",
+        hub:"M4 3h16v13H9l-5 5ZM8 8h8M8 12h5",
+        journal:"M3 4h18v16H3zM6 9l3 3-3 3M12 15h5",
         instrument:"M2 12h5l4-8 4 16 3-8h4",system:"M5 5h14v14H5zM9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3",
         agent:"M4 5l7 7-7 7M13 18h8",
         weather:"M5 18a4 4 0 0 1 0-8A6 6 0 0 1 17 9a4.5 4.5 0 0 1 1 9Z",
@@ -535,6 +541,7 @@
         say.timer = setTimeout(() => ($("status").hidden = true), 3600);
       }
       const types = {
+        gadgets:"Гаджеты",hub:(ownerPack.hub||"Проекты")+" CEO",journal:"Консоль",
         instrument:"Панель из файла",system:"Система",weather:"Погода",agent:"Помощник",inbox:"Telegram",
         note: "Заметка",
         count: "Счётчик",
@@ -553,11 +560,14 @@
               { type:"weather", title:"Погода", color:"dark", wide:true },
               { type: "board", title: "Мой проект", wide: true, color: "dark", source: "", starter: true },
               { type:"system", title:"Система", wide:true, color:"dark" },
+              { type:"journal", title:"Консоль", wide:true, color:"dark" },
               { type: "note", title: "Заметка", value: "Записать задачу", color: "light", wide: false },
               { type: "count", title: "Фокус", value: 0, color: "mint", wide: false },
             ],
           },
           {name:"Агент", widgets:[{type:"agent",title:"Помощник",wide:true,color:"dark"}]},
+          {name:ownerPack.hub||"Центр", widgets:[{type:"hub",title:"Связь с CEO",wide:true,color:"dark"},{type:"board",title:"Доска проекта",wide:true,color:"dark",source:"",starter:true}]},
+          {name:"Гаджеты",widgets:[{type:"gadgets",title:"Подключения",wide:true,color:"dark"},{type:"system",title:"Система",wide:true,color:"dark"}]},
           ...[1,2,3].map(slot=>({name:"TG "+slot,widgets:[{type:"inbox",slot,title:"Telegram "+slot,wide:true,color:"dark"}]}))
         ],
       });
@@ -707,7 +717,7 @@
       }
       function done() {
         hide();
-        save();
+        if(save())visorIdentity.push("FS","Данные сохранены");
         draw();
       }
       function sheet(t, ...nodes) {
@@ -815,7 +825,10 @@
             if(w.type==="weather")forecastCard(b);
             if(w.type==="system")telemetryCard(b);
             if(w.type==="inbox")inboxCard(b,w.slot);
-            if(w.type==="agent")agentCard(b);
+            if(w.type==="agent"){agentCard(b);b.append(el("small","Среда · "+runtimeLabel()))}
+            if(w.type==="gadgets")gadgetCard(b);
+            if(w.type==="journal")visorIdentity.card(b);
+            if(w.type==="hub")hubCard(b);
             if (w.type === "note") b.append(el("div", w.value, "note"));
             if (w.type === "count") b.append(el("strong", metric(w)), el("small", "Изменить значение"));
             if (w.type === "pin")
@@ -858,13 +871,7 @@
           }),
         );
         if (!cards().length || editing) $("grid").append(btn("Новый виджет", add, "plus", "tile wide"));
-        $("dock").replaceChildren(
-          btn("Проекты", sources, "board", "", true),
-          btn("visor>",()=>agentOpen(),null,"main"),
-          btn("Добавить виджет",add,"plus","",true),
-          btn("Шаблоны и помощник",()=>agentSetup(),"agent","",true),
-          btn("Приложения", () => apps(false), "apps", "", true),
-        );
+        desktopDock();
       }
       function pageEdit(i) {
         const isNew = i < 0;
@@ -941,7 +948,10 @@
         if(w.type==="weather")return forecastOpen();
         if(w.type==="system")return telemetryOpen();
         if(w.type==="inbox")return inboxOpen(w.slot);
-        if(w.type==="agent")return agentOpen();
+        if(w.type==="agent")return runtimeLaunch();
+        if(w.type==="gadgets")return gadgetOpen();
+        if(w.type==="journal")return consoleOpen();
+        if(w.type==="hub")return hubOpen();
         if (w.type === "count") {
           let actions = el("div", null, "actions");
           for (let d of [-1, 1])
@@ -1250,11 +1260,10 @@
             if (!old && feeds.length >= 12) return say("Сначала отключите один из проектов");
             let apply = () => {
               feeds = feeds.filter((p) => p.id !== f.id).concat(f);
-              for (let w of cards())
+              for (let w of state.pages.flatMap(p=>p.widgets))
                 if (w.type === "board" && w.starter && !w.source) {
                   w.source = f.id;
                   w.keys = f.metrics.slice(0, 3).map((m) => m.id);
-                  break;
                 }
               if (bridge && linked) bridge.keep(f.id);
               done();
@@ -1329,7 +1338,7 @@
       }
       function settings() {
         let items = [el("p", bridge ? "Visor Home · Android" : "Visor Home · Предпросмотр в браузере")];
-        items.push(hud.action(),btn("Шаблоны и имя помощника",()=>agentSetup(),"agent"),btn("Блоки Telegram",inboxSettings,"inbox"));
+        items.push(btn("Панель быстрого запуска",desktopSettings,"apps"),btn("Знак и консоль",visorIdentity.settingsView,"journal"),btn("Среда агента · "+runtimeLabel(),runtimeOpen,"agent"),btn(hubName+" CEO",hubOpen,"hub"),btn("Подключённые гаджеты",gadgetOpen,"gadgets"),hud.action(),btn("Шаблоны и имя помощника",()=>agentSetup(),"agent"),btn("Блоки Telegram",inboxSettings,"inbox"));
         if (bridge) items.push(btn("Домашний экран Android", () => bridge.chooseHome(), "apps"));
         items.push(
           btn(
@@ -1374,54 +1383,9 @@
         );
         sheet("Настройки", ...items);
       }
-      function apps(pin) {
-        if (!bridge)
-          return sheet(
-            "Приложения",
-            el(
-              "p",
-              "Установленные приложения доступны в Android. Здесь можно настроить столы и загрузить данные проекта.",
-            ),
-            btn("Вернуться на стол", hide, "board"),
-          );
-        let all = [];
-        try {
-          all = JSON.parse(bridge.apps());
-        } catch (e) {
-          return say("Список приложений недоступен");
-        }
-        let list = el("div", null, "list");
-        sheet(pin ? "Добавить ярлык" : "Приложения", field("Поиск", "search"), list);
-        const update = () => {
-          let term = $("search").value.toLocaleLowerCase();
-          let rows = all
-            .filter((a) => a.name.toLocaleLowerCase().includes(term))
-            .map((a) =>
-              btn(
-                a.name,
-                () => {
-                  if (pin)
-                    edit(-1, {
-                      type: "pin",
-                      app: a.id,
-                      title: a.name.slice(0, 48),
-                      color: "dark",
-                      wide: false,
-                    });
-                  else {
-                    hide();
-                    bridge.launch(a.id);
-                  }
-                },
-                pin ? "plus" : "arrow",
-              ),
-            );
-          list.replaceChildren(...(rows.length ? rows : [el("p", "Приложения не найдены")]));
-        };
-        $("search").oninput = update;
-        update();
-      }
+      function apps(pin){desktopApps(pin)}
       function goHome() {
+        if(!$("startup").hidden){$("startup").click();return true}
         if (hide()) return true;
         if (editing) {
           editing = false;
@@ -1443,10 +1407,17 @@
       /*inline:assistant.js*/
       /*inline:forecast.js*/
       /*inline:navigation.js*/
+      /*inline:gadgets.js*/
+      /*inline:runtime.js*/
+      /*inline:desktop.js*/
+      /*inline:hub.js*/
+      /*inline:signal.js*/
       /*inline:hud.js*/
+      /*inline:identity.js*/
       tick();
       setInterval(tick, 10000);
       draw();
+      visorIdentity.start();
     </script>
   </body>
 </html>

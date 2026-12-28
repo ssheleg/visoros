@@ -1,4 +1,4 @@
-# Visor Home 0.2 | Workspace and system design
+# Visor Home 0.3 | Workspace and system design
 
 The product starts as a configurable home on Android. A supported system build will eventually load the same desks and visual conventions at boot. There is one layout contract. The OS, service identities, device drivers and access grants are separate. An installation cannot promote itself into firmware.
 
@@ -6,12 +6,14 @@ The product starts as a configurable home on Android. A supported system build w
 
 The first page answers what is happening now. The clock uses local time, the orbit uses seconds, weather uses an explicit request and a timestamp, project data uses observations, and device bars use host measurements. Glyph rain and the sweep are decoration only. Green Matrix, cyan Visor and ultraviolet are presentation choices. Nothing about authority changes with the theme. See [the HUD](hud.js), [motion and layout](matrix.css), [core tests](tests/home.cjs) and [gesture checks](tests/console.cjs).
 
-A tap on the active tab edits its name. A swipe or keyboard arrow changes page. An independent scroll position is retained for each named page during the current session. Each page can contain short and full-width cards. The dock has project sources, a local prompt, add, setup and apps. Use edit to resize, recolor, move or remove. A person can create desks without a network or an account.
+A tap on the active tab edits its name. A swipe or keyboard arrow changes page. An independent scroll position is retained for each named page during the current session. Each page can contain short and full-width cards. By default the configurable dock has project sources, a local prompt, add, setup and apps. Use edit to resize, recolor, move or remove. A person can create desks without a network or an account.
 
 | Desk | Initial surface | Interaction | Failure state |
 | --- | --- | --- | --- |
 | Home | Clock, weather, project, device, note, counter | Select city, read a project file, inspect measurements | Date or explicit missing source |
 | Agent | Local prompt and setup | Name the helper, preview an action and confirm | Unsupported requests leave the layout untouched |
+| Project hub | Local snapshots and CEO destination | Prepare status request, task or question | No automatic delivery or automatic project subscription |
+| Gadgets | USB host peripherals and audio outputs | Choose visible categories, open system settings | An absent API is distinct from an empty list |
 | TG 1, TG 2, TG 3 | One slot on each page | Tap to bind, configure and view a native chat widget | Client missing, user cancelled, provider removed |
 | Custom | Empty or imported panel | Add, reorder and move cards | Unsupported data rejected before replacement |
 

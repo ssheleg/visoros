@@ -21,6 +21,7 @@ public final class Home extends Activity {
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private WebView view;
     private Telemetry telemetry;
+    private Gadgets gadgets;
     private Forecast forecast;
     private Inbox inbox;
     private SharedPreferences links;
@@ -32,6 +33,7 @@ public final class Home extends Activity {
         links = getSharedPreferences("project-links", MODE_PRIVATE);
         view = new WebView(this);
         telemetry = new Telemetry(this);
+        gadgets = new Gadgets(this);
         forecast = new Forecast(this, view);
         inbox = new Inbox(this, view);
         view.setBackgroundColor(Color.rgb(6,11,18));
@@ -96,6 +98,32 @@ public final class Home extends Activity {
     }
 
     public final class Host {
+        @JavascriptInterface public String gadgets() { return gadgets.read(); }
+        @JavascriptInterface public void bluetoothSettings() {
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); }
+                catch (RuntimeException e) { inform("Настройки Bluetooth недоступны"); }
+            });
+        }
+        @JavascriptInterface public boolean ceoAvailable() {
+            for (String client : new String[]{"org.telegram.messenger", "org.telegram.messenger.web"})
+                if (getPackageManager().getLaunchIntentForPackage(client) != null) return true;
+            return false;
+        }
+        @JavascriptInterface public void ceoDraft(String handle, String draft) {
+            if (handle == null || !handle.matches("[a-zA-Z][a-zA-Z0-9_]{4,31}") || draft == null || draft.length() > 600) return;
+            runOnUiThread(() -> {
+                Uri.Builder destination = new Uri.Builder().scheme("tg").authority("resolve").appendQueryParameter("domain", handle);
+                if (!draft.isEmpty()) destination.appendQueryParameter("text", draft);
+                for (String client : new String[]{"org.telegram.messenger", "org.telegram.messenger.web"}) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, destination.build()).setPackage(client));
+                        return;
+                    } catch (ActivityNotFoundException | SecurityException ignored) { }
+                }
+                inform("Для чата нужен Telegram. Войдите в клиент и откройте чат ещё раз");
+            });
+        }
         @JavascriptInterface public String telemetry() { return telemetry.read(); }
         @JavascriptInterface public void forecast(String city) { forecast.request(city); }
         @JavascriptInterface public String inboxState(int slot) { return inbox.state(slot); }

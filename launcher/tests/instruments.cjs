@@ -76,7 +76,7 @@ const path = require("node:path");
     await page.evaluate(() => {
       document.body.append(instrumentChart({ kind: "trend", title: "A", values: [1, 3, 1] }));
     });
-    await page.waitForTimeout(500);
+    await page.waitForFunction(() => document.getAnimations().length === 0, null, {timeout:3000});
     assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
     assert.deepEqual(errors, []);
     console.log(

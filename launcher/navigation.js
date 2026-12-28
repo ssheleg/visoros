@@ -3,7 +3,7 @@ function switchPage(index){
  if(index<0||index>=state.pages.length||state.active===index||!$("overlay").hidden)return;
  const scroller=$("scroll");
  positions.set(current().name,scroller.scrollTop);
- state.active=index; editing=false;save();draw();
+ state.active=index; editing=false;save();visorIdentity.push("UI","Стол "+(index+1));draw();
  scroller.scrollTop=positions.get(current().name)||0;
 }
 function inboxStatus(slot){

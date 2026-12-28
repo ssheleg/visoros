@@ -12,3 +12,8 @@ Status: proposed. Channel: human.
 - S10 (F6). Three separate slots display provider-owned widgets after consent. Never treat a shortcut or absent provider as a connected account. No message goes to the local command parser.
 - S11 (F6). A horizontal swipe changes page. Vertical scroll stays on the page. Return restores position. Modal interaction is isolated.
 - S12 (F6). The animated instrument stops on request and respects reduced motion. Show measured device metrics separately from decorative graphics. Render charts only for compatible data. Switching visual presets does not change sources.
+- S13 (F7). Fit a three to six action dock at 320 pixels. Favorite and pin an app. Survive removed targets and report unavailability.
+- S14 (F7). The helper works locally without a provider. Selecting a client stores preferences only, requires review and never opens it while saving. A missing client offers the local fallback.
+- S15 (F7). The boot animation is skippable. A static logo and hidden logo are persistent. The console stores short session events without input text and clears on request.
+- S16 (F7). Show only enumerated USB host peripherals and audio outputs. Missing APIs do not imply zero devices. Bluetooth settings open only on tap.
+- S17 (F7). An owner-provisioned contact can receive a user-reviewed draft in a supported client. Show the difference between opening a client, sending a message and receiving a verified task receipt.
