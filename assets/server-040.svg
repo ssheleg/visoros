@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="720" viewBox="-4 59 368 736">
+<rect x="-4" width="368" height="820" fill="#030906"/>
+<g font-family="DejaVu Sans Mono,monospace">
+
+<rect x="0" y="60.8" width="360" height="734" fill="#030906" stroke="#78ff98" rx="3"/>
+<rect x="16" y="119.8" width="328" height="1" fill="#21432e" stroke="none" rx="0"/>
+<text x="16" y="104.1" font-size="18" font-weight="600" fill="#78ff98" textLength="125.1" lengthAdjust="spacingAndGlyphs">План сервера</text>
+<rect x="300" y="75.8" width="44" height="44" fill="#08150f" stroke="#21432e" rx="5"/>
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#e1ffea" stroke-width="1.8px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" opacity="1" x="311.5" y="87.3">
+<path d="M6 6l12 12M18 6L6 18">
+</path>
+</svg>
+<text x="16" y="141.7" font-size="12" font-weight="400" fill="#f4f6f8" textLength="326.4" lengthAdjust="spacingAndGlyphs">HomeDroid 2.1.1 · Без учёта Linux, моделей и</text>
+<text x="16" y="159.1" font-size="12" font-weight="400" fill="#f4f6f8" textLength="304.1" lengthAdjust="spacingAndGlyphs">ваших файлов. Сохранение не устанавливает</text>
+<text x="16" y="176.5" font-size="12" font-weight="400" fill="#f4f6f8" textLength="51.9" lengthAdjust="spacingAndGlyphs">модули.</text>
+<rect x="16" y="189" width="328" height="52" fill="#08150f" stroke="#21432e" rx="3"/>
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#78ff98" stroke-width="1.8px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" opacity="1" x="32" y="204.5">
+<path d="M3 3h18v7H3zM3 14h18v7H3zM6 6h2M6 17h2">
+</path>
+</svg>
+<text x="61" y="219.9" font-size="14" font-weight="550" fill="#e1ffea" textLength="103.8" lengthAdjust="spacingAndGlyphs">Файлы и сайт</text>
+<rect x="16" y="249" width="328" height="52" fill="#08150f" stroke="#21432e" rx="3"/>
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#78ff98" stroke-width="1.8px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" opacity="1" x="32" y="264.5">
+<path d="M3 3h18v7H3zM3 14h18v7H3zM6 6h2M6 17h2">
+</path>
+</svg>
+<text x="61" y="279.9" font-size="14" font-weight="550" fill="#e1ffea" textLength="112.5" lengthAdjust="spacingAndGlyphs">Датчики и дом</text>
+<rect x="16" y="309" width="328" height="52" fill="#08150f" stroke="#21432e" rx="3"/>
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#78ff98" stroke-width="1.8px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" opacity="1" x="32" y="324.5">
+<path d="M3 3h18v7H3zM3 14h18v7H3zM6 6h2M6 17h2">
+</path>
+</svg>
+<text x="61" y="339.9" font-size="14" font-weight="550" fill="#e1ffea" textLength="77.9" lengthAdjust="spacingAndGlyphs">Медиатека</text>
+<clipPath id="clip12">
+<rect x="16" y="369" width="328" height="288.8" fill="white" stroke="none" rx="0"/>
+</clipPath>
+<g clip-path="url(#clip12)">
+<rect x="16" y="369" width="328" height="288.8" fill="none" stroke="#21432e" rx="0"/>
+<rect x="16" y="431" width="328" height="1" fill="#21432e" stroke="none" rx="0"/>
+<rect x="16" y="393.5" width="20" height="20" fill="#18201d" stroke="#608572" rx="4"/>
+<text x="48" y="401" font-size="14" font-weight="400" fill="#f4f6f8" textLength="103.8" lengthAdjust="spacingAndGlyphs">Файлы и SFTP</text>
+<text x="48" y="415.8" font-size="11" font-weight="400" fill="#91b49b" textLength="225.2" lengthAdjust="spacingAndGlyphs">Передача файлов между устройствами</text>
+<rect x="16" y="499" width="328" height="1" fill="#21432e" stroke="none" rx="0"/>
+<rect x="16" y="461.5" width="20" height="20" fill="#18201d" stroke="#608572" rx="4"/>
+<text x="48" y="469" font-size="14" font-weight="400" fill="#f4f6f8" textLength="43.3" lengthAdjust="spacingAndGlyphs">Caddy</text>
+<text x="48" y="483.8" font-size="11" font-weight="400" fill="#91b49b" textLength="92.7" lengthAdjust="spacingAndGlyphs">Локальный сайт</text>
+<rect x="16" y="567" width="328" height="1" fill="#21432e" stroke="none" rx="0"/>
+<rect x="16" y="529.5" width="20" height="20" fill="#18201d" stroke="#608572" rx="4"/>
+<text x="48" y="537" font-size="14" font-weight="400" fill="#f4f6f8" textLength="77.9" lengthAdjust="spacingAndGlyphs">Syncthing</text>
+<text x="48" y="551.8" font-size="11" font-weight="400" fill="#91b49b" textLength="125.8" lengthAdjust="spacingAndGlyphs">Синхронизация папок</text>
+<text x="310.9" y="543.3" font-size="11" font-weight="400" fill="#91b49b" textLength="33.1" lengthAdjust="spacingAndGlyphs">35 МБ</text>
+<rect x="16" y="635" width="328" height="1" fill="#21432e" stroke="none" rx="0"/>
+<rect x="16" y="597.5" width="20" height="20" fill="#78ff98" stroke="#608572" rx="4"/>
+<path d="M20 607.5l5 5 7 -10" fill="none" stroke="#041209" stroke-width="2"/>
+<text x="48" y="605" font-size="14" font-weight="400" fill="#f4f6f8" textLength="77.9" lengthAdjust="spacingAndGlyphs">Mosquitto</text>
+<text x="48" y="619.8" font-size="11" font-weight="400" fill="#91b49b" textLength="112.6" lengthAdjust="spacingAndGlyphs">MQTT для датчиков</text>
+<text x="310.9" y="611.3" font-size="11" font-weight="400" fill="#91b49b" textLength="33.1" lengthAdjust="spacingAndGlyphs">15 МБ</text>
+<rect x="16" y="703" width="328" height="1" fill="#21432e" stroke="none" rx="0"/>
+<rect x="16" y="669.3" width="20" height="20" fill="#78ff98" stroke="#608572" rx="4"/>
+<path d="M20 679.3l5 5 7 -10" fill="none" stroke="#041209" stroke-width="2"/>
+<text x="48" y="669.4" font-size="14" font-weight="400" fill="#f4f6f8" textLength="121.2" lengthAdjust="spacingAndGlyphs">Home Assistant</text>
+<text x="48" y="684.2" font-size="11" font-weight="400" fill="#91b49b" textLength="238.4" lengthAdjust="spacingAndGlyphs">Core без USB, Bluetooth и дополнений</text>
+<text x="48" y="699.1" font-size="11" font-weight="400" fill="#91b49b" textLength="13.2" lengthAdjust="spacingAndGlyphs">OS</text>
+<text x="304.3" y="683.2" font-size="11" font-weight="400" fill="#91b49b" textLength="39.7" lengthAdjust="spacingAndGlyphs">900 МБ</text>
+<rect x="16" y="771" width="328" height="1" fill="#21432e" stroke="none" rx="0"/>
+<rect x="16" y="733.5" width="20" height="20" fill="#78ff98" stroke="#608572" rx="4"/>
+<path d="M20 743.5l5 5 7 -10" fill="none" stroke="#041209" stroke-width="2"/>
+<text x="48" y="741" font-size="14" font-weight="400" fill="#f4f6f8" textLength="69.2" lengthAdjust="spacingAndGlyphs">Node-RED</text>
+<text x="48" y="755.8" font-size="11" font-weight="400" fill="#91b49b" textLength="145.7" lengthAdjust="spacingAndGlyphs">Сценарии автоматизации</text>
+<text x="304.3" y="747.3" font-size="11" font-weight="400" fill="#91b49b" textLength="39.7" lengthAdjust="spacingAndGlyphs">120 МБ</text>
+</g>
+<text x="16" y="690.8" font-size="14" font-weight="400" fill="#78ff98" textLength="295" lengthAdjust="spacingAndGlyphs">Выбрано 3 · ≈ 1035 МБ · ОЗУ ≈ 490…740 МБ</text>
+<rect x="16" y="728.1" width="328" height="52" fill="#78ff98" stroke="none" rx="3"/>
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#051319" stroke-width="1.8px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" opacity="1" x="104.9" y="743.6">
+<path d="M4 20l5-1 12-12-4-4L5 15zM14 6l4 4">
+</path>
+</svg>
+<text x="133.9" y="759" font-size="14" font-weight="650" fill="#051319" textLength="121.2" lengthAdjust="spacingAndGlyphs">Сохранить план</text>
+</g>
+</svg>

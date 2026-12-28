@@ -3,41 +3,55 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-22D3EE)](LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/ssheleg/visoros/ci.yml?branch=main&label=CI)](https://github.com/ssheleg/visoros/actions/workflows/ci.yml)
 [![Python and Bash tests](https://img.shields.io/badge/tests-Python%20%2B%20Bash-334766)](tests/test_kit.py)
-[![Zero-Google](https://img.shields.io/badge/Zero--Google-optional%20setup-06B6D4)](android-configs/fdroid-apps.txt)
+[![Visor Home 0.4.0](https://img.shields.io/badge/Visor_Home-0.4.0-40be72)](https://github.com/ssheleg/visoros/tree/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher)
 
 [English](README.md) · [Русский](README-RU.md)
 
-# Own the hardware you paid for
+# VisorOS
 
-**VisorOS is a modern, open-source answer to closed, outdated operating systems that lock you out of hardware you bought.** When a vendor stops shipping updates, you should be able to choose an up-to-date OS, see what your phone can do and put it back to work.
+**Build a phone dashboard, then give an old Android a job.** Visor Home 0.4.0 is a launcher you can try without root. Put project charts, an ASCII weather map and device readings on separate desks. Add [HomeDroid](https://github.com/sudiptacmd/homedroid/releases/tag/v2.1.1) to use the phone as a file server, a small web host or an MQTT broker.
 
-## Zero-barrier entry with a built-in agent
+[Launcher source](https://github.com/ssheleg/visoros/tree/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher) · [Android build guide](https://github.com/ssheleg/visoros/blob/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher/README.md) · [Widget kit](https://github.com/ssheleg/visoros/tree/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher/kit) · [Home server guide](https://github.com/ssheleg/visoros/blob/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher/HOMEDROID.md)
 
-VisorOS Mobile is designed to be **AI-native, agent-friendly and MCP-first**. The Model Context Protocol (MCP) will give agents a common way to work across the OS, Linux userspace, hardware bus, IoT devices, robotics and authorized security tools.
+<p align="center">
+  <img src="assets/home-040.svg" width="32%" alt="Visor Home with the clock, ASCII map and system readings"/>
+  <img src="assets/charts-040.svg" width="32%" alt="Station 07 sample with temperature history and a release queue"/>
+  <img src="assets/server-040.svg" width="32%" alt="HomeDroid service planner showing the sensor preset"/>
+</p>
 
-> **Our promise**
->
-> You don’t need to be a Linux, hardware or security genius. The built-in agent will help you inspect devices, flash safely and connect an ESP32, Raspberry Pi, Arduino, Flipper Zero or other IoT device. Learn one step at a time. **All you need is curiosity.**
+*Vector previews from the public build. The interface is in Russian. Station 07 uses sample data.*
 
-**Start today with the Mobile kit.** [Try the offline quickstart](#quickstart) to find the ESP32 inside a sample Hardware Signer and preview a Linux setup. No phone, model or bootloader unlock required. The kit includes device detection, image verification, flashing and provisioning scripts, model profiles and an artwork generator. The built-in agent, voice control, live connectors and hardware stop button are on the [roadmap](ROADMAP.md).
+## Try the launcher on your computer
 
-## Five vision pillars
+The Android toolkit lives on `main`. The commands below open the **0.4.0 development snapshot** in a new directory. You need Git and Python 3.9 or later.
 
-1. **A hardened OS for hackers and hardware builders.** A Zero-Google setup will pair strict permissions, Verified Boot awareness and a hardware emergency stop (ESTOP) with low-level access for hardware development and authorized security testing. You decide which tools get access.
-2. **Robotics & Physical AI.** Pair ESP32, STM32 or Arduino controllers with a Raspberry Pi for companion computing. Agents will use micro-ROS, ROS 2, MQTT and serial telemetry to read sensors, propose actuator commands and verify the result after local approval.
-3. **Smart home & network management.** Ask the phone’s agent to diagnose Wi-Fi, onboard a BLE sensor or check a room’s temperature through Home Assistant, MQTT, Zigbee or Matter.
-4. **Hardware security signers & gadgets.** Plug personal security signers, Flipper Zero and new gadgets into one MCP bus. Native adapters will share a versioned interface across USB-C OTG, WebUSB, Web Serial and the CLI.
-5. **Upstream Host Orchestrator & pluggable model routing.** The Compute Offload Bridge will send approved development, build and agent jobs to a paired desktop or server. The Model-Matrix / Mode Router starts with the kit’s selectable `standard` and `unlock` profiles. Switching models grants no extra device permissions.
+```bash
+git clone --no-checkout https://github.com/ssheleg/visoros.git visor-home-040
+git -C visor-home-040 checkout --detach dc125e5b6b7cf974f5225445b95e99c645be491d
+python3 -B visor-home-040/launcher/pack.py visor-home-040/Visor-Home.html
+```
 
-## VisorOS editions
+Open `visor-home-040/Visor-Home.html` in your browser. Select **+ → Панель из файла** and choose [example.json](https://github.com/ssheleg/visoros/blob/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher/kit/example.json) from `launcher/kit`. Change a value in your local file and import it again to refresh the chart. App launching and Android widgets require the Android build.
 
-| Edition | Availability | Where it runs |
-| --- | --- | --- |
-| **VisorOS Mobile** | Available now as this kit | Compatible Android phones running GrapheneOS, LineageOS or a Project Treble AOSP GSI with Alpine or Debian userspace. Native Linux ports via postmarketOS or Droidian are under evaluation. |
-| **VisorOS SBC** | Roadmap | Raspberry Pi, Orange Pi and other ARM single-board computers running headless as robotics controllers or IoT hubs. |
-| **VisorOS Linux** | Roadmap | x86_64 and ARM64 Linux laptops, mini-PCs and appliances sharing the MCP bus, udev rules, orchestrator, `standard`/`unlock` model router and ESTOP. |
+## Turn a spare phone into a server
 
-Changing the base OS is optional. For a Zero-Google setup, choose a supported build without Google services and review the apps you install. Provisioning alone cannot remove vendor services. OS images, APKs, firmware and model weights are separate downloads.
+1. **Check the architecture.** Use the ABI of the installed Android system. A 64-bit processor can run a 32-bit OS. On ARMv7, start with file transfers and Syncthing. HomeDroid 2.1.1 requires a supported 64-bit system for Jellyfin, Immich and Home Assistant.
+2. **Plan the workload.** Open **Сервер → Домашний сервер → Подобрать модули**. Choose files and web hosting, sensors or media. Visor estimates storage and RAM. Saving a plan leaves the phone unchanged apart from your selection.
+3. **Set up HomeDroid separately.** Create the administrator account on a trusted network. Enable one service at a time and test a restore before relying on the phone for backups. Return to Visor to connect the status and dock clock widgets through Android.
+
+The [snapshot adapter](https://github.com/ssheleg/visoros/blob/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher/homedroid_snapshot.py) converts a previously authorized status export into a small, dated file for a second phone. It keeps numeric readings and omits network addresses, names and credentials.
+
+**Test status.** The launcher and the handoff to HomeDroid were tested on an Android 16 emulator through the widget permission prompts. Long-running services, power use and recovery still need testing on physical phones. The launcher uses a temporary signing identity for each lab build. Export your layout before removing a trial build.
+
+## Choose a starting point
+
+| Goal | Start here |
+| --- | --- |
+| Customize your Android home screen | [Visor Home 0.4.0](https://github.com/ssheleg/visoros/tree/dc125e5b6b7cf974f5225445b95e99c645be491d/launcher) runs on Android 10 or later. Try it from the app drawer before changing your default Home. |
+| Explore hardware without a phone | The [Mobile toolkit quickstart](#quickstart) finds an ESP32 in an example inventory and previews Linux setup. |
+| Develop a native OS or a board port | The [roadmap](ROADMAP.md) covers native Linux, single-board computers and agent integrations. A flashable phone image is outside this preview. |
+
+VisorOS code is MIT-licensed. HomeDroid is a separate GPLv3 application with its own releases.
 
 ## Quickstart
 
@@ -104,6 +118,17 @@ flowchart TD
 ```
 
 The [runtime policy](android-configs/agent-runtime.example.yaml) starts at read-only tier 0. [Connector defaults](android-configs/connectors.example.yaml) disable inbound access and the host bridge. ESTOP currently guards specific local actions. See [safety boundaries](SECURITY.md) before connecting equipment.
+
+<details>
+<summary>Five directions for VisorOS</summary>
+
+1. **A hardened OS for hackers and hardware builders.** A Zero-Google setup will pair strict permissions, Verified Boot awareness and a hardware emergency stop (ESTOP) with low-level access for hardware development and authorized security testing. You decide which tools get access.
+2. **Robotics & Physical AI.** Pair ESP32, STM32 or Arduino controllers with a Raspberry Pi for companion computing. Agents will use micro-ROS, ROS 2, MQTT and serial telemetry to read sensors, propose actuator commands and verify the result after local approval.
+3. **Smart home & network management.** Ask the phone’s agent to diagnose Wi-Fi, onboard a BLE sensor or check a room’s temperature through Home Assistant, MQTT, Zigbee or Matter.
+4. **Hardware security signers & gadgets.** Plug personal security signers, Flipper Zero and new gadgets into one MCP bus. Native adapters will share a versioned interface across USB-C OTG, WebUSB, Web Serial and the CLI.
+5. **Upstream Host Orchestrator & pluggable model routing.** The Compute Offload Bridge will send approved development, build and agent jobs to a paired desktop or server. The Model-Matrix / Mode Router starts with the kit’s selectable `standard` and `unlock` profiles. Switching models grants no extra device permissions.
+
+</details>
 
 ## Hardware & IoT expansion matrix
 
