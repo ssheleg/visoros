@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'; connect-src https://geocoding-api.open-meteo.com https://api.open-meteo.com"
     />
     <title>Visor Home</title>
     <style>
@@ -68,20 +68,6 @@
         overflow: hidden;
         background: linear-gradient(#19344c, #476876 23%, #f4af79 43%, #213e4c 65%, #0d1b25);
         isolation: isolate;
-      }
-      #sky {
-        position: absolute;
-        width: 100%;
-        height: 100%;
-        z-index: -1;
-        top: 0;
-        pointer-events: none;
-      }
-      #home[data-tone="plum"] #sky {
-        filter: hue-rotate(66deg) saturate(0.8);
-      }
-      #home[data-tone="forest"] #sky {
-        filter: hue-rotate(-48deg) saturate(0.72);
       }
       #scroll {
         overflow: auto;
@@ -423,81 +409,47 @@
           padding: 13px;
         }
       }
+    /*inline:kit/tokens.css*/
+/*inline:console.css*/
+/*inline:matrix.css*/
     </style>
   </head>
   <body>
     <main id="home">
-      <svg
-        id="sky"
-        viewBox="0 0 420 900"
-        preserveAspectRatio="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id="dawn" x2="0" y2="1">
-            <stop stop-color="#132c46" />
-            <stop offset=".19" stop-color="#59788b" />
-            <stop offset=".32" stop-color="#edac85" />
-            <stop offset=".42" stop-color="#ffcf86" />
-            <stop offset=".65" stop-color="#20404e" />
-            <stop offset="1" stop-color="#0b1823" />
-          </linearGradient>
-          <radialGradient id="light">
-            <stop stop-color="#ffdc8c" stop-opacity=".85" />
-            <stop offset="1" stop-color="#ffb483" stop-opacity="0" />
-          </radialGradient>
-          <linearGradient id="lake" x2="0" y2="1">
-            <stop stop-color="#efa879" />
-            <stop offset=".25" stop-color="#547d86" />
-            <stop offset="1" stop-color="#102637" />
-          </linearGradient>
-        </defs>
-        <path fill="url(#dawn)" d="M0 0h420v900H0z" />
-        <ellipse cx="315" cy="275" rx="206" ry="180" fill="url(#light)" />
-        <circle fill="#fff3c5" cx="315" cy="277" r="44" />
-        <g fill="#ffefdb" opacity=".8">
-          <circle cx="69" cy="88" r="1" />
-          <circle cx="290" cy="90" r="1" />
-          <circle cx="375" cy="145" r="1.3" />
-          <circle cx="243" cy="114" r=".8" />
-          <circle cx="246" cy="46" r=".8" />
-        </g>
-        <path
-          d="M0 309L58 278 81 282 130 267 156 283 186 276 221 301 247 293 282 317 293 311 308 315 352 285 368 289 420 265V407H0"
-          fill="#b1827d"
-        />
-        <path
-          d="M0 287L27 268 81 292 102 287 148 311 176 305 201 317 238 304 280 336 341 316 368 321 420 300V410H0"
-          fill="#79697a"
-        />
-        <path
-          d="M0 275L42 299 69 304 109 327 138 335 210 361 255 358 312 345 332 333 359 331 405 303 420 307V412H0"
-          fill="#41556a"
-        />
-        <path d="M0 367H420V592H0" fill="url(#lake)" />
-        <path
-          d="M0 303L51 322 79 340 177 367 231 372 121 374 39 402 0 396M420 303L382 329 348 339 291 358 247 366 278 371 294 374 347 390 420 400"
-          fill="#263e50"
-        />
-        <path d="M0 350L108 388 138 393 23 417 100 447 288 473 343 451 420 431V900H0" fill="#102532" />
-        <path d="M420 371L387 372 339 389 305 401 230 414 349 425 420 452" fill="#162e3e" />
-        <g stroke="#ffdcad" opacity=".75">
-          <path d="M210 379h85m-57 8h64m-111 7h65m7 6h32m-133 4h62m-11 10h39m-70 11h29" />
-        </g>
-        <path d="M0 455L70 490 108 489 168 518 310 513 420 471V900H0" fill="#0c1e2b" />
-      </svg>
       <div id="scroll">
-        <header>
-          <div class="brand">
-            <svg width="25" height="22" viewBox="0 0 26 22">
-              <path d="M1 2h6l6 12 6-12h6L14 21h-2Z" fill="currentColor" /></svg
-            >VISOR
-          </div>
-          <div class="row" id="tools"></div>
-        </header>
-        <div id="clock"></div>
-        <div id="date"></div>
+        <header><div class="brand">VISOR<span id="profile">MATRIX</span></div><div class="row" id="tools"></div></header>
+        <div class="instrument">
+          <canvas id="rain" aria-hidden="true"></canvas><div class="readout"><div id="mode"><span id="hostMode"></span><span id="seconds"></span></div><div id="clock" role="img"></div><div id="date"></div></div>
+          <div class="helmet" id="dial"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 256 256" role="img" aria-label="Visor">
+  <defs>
+    <linearGradient id="shell" x2="0" y2="1">
+      <stop stop-color="#b0cfc4"/><stop offset="1" stop-color="#0a1f1b"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="#dffff2"/><stop offset=".38" stop-color="var(--mint)"/><stop offset="1" stop-color="var(--mint)"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="var(--mint)" stop-opacity=".85"/><stop offset="1" stop-color="var(--mint)" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g id="helmet">
+    <path fill="#06120e" d="M25 92 48 53 89 26H167L208 53 231 92 216 163 154 229H102L40 163Z"/>
+    <path fill="url(#shell)" d="M26 94 49 53 90 26H166L207 53 230 94 176 77H80Z"/>
+    <path fill="#3e5b54" d="M26 94 49 53 90 26 66 64 105 77H80ZM230 94 207 53 166 26 190 64 151 77H176Z"/>
+    <path fill="#10261e" d="M26 94 49 53 66 64ZM230 94 207 53 190 64Z"/>
+    <path fill="#02120b" d="M102 25H154L145 39H111Z"/>
+    <path fill="var(--mint)" d="M115 31H141L139 34H117Z"/>
+    <ellipse cx="128" cy="121" rx="126" ry="52" fill="url(#halo)"/>
+    <path fill="url(#glass)" d="M26 101 128 117 230 101 208 132 153 145 128 166 103 145 48 132Z"/>
+    <path fill="none" stroke="#10382b" stroke-width="2" d="M38 116 128 131 218 116M43 123 128 139 213 123" opacity=".8"/>
+    <path fill="#ecfff9" d="M26 101 128 117 230 101 223 106 128 122 33 106Z"/>
+    <path fill="url(#shell)" d="M33 126 45 140 85 150 115 207 69 174 60 151 61 176 41 160ZM223 126 211 140 171 150 141 207 187 174 196 151 195 176 215 160Z"/>
+    <path fill="#143426" d="M69 174 85 150 115 207ZM187 174 171 150 141 207Z"/>
+    <path fill="#6c9182" d="M69 186 112 216H144L187 186 154 229H102Z"/>
+    <path fill="var(--mint)" d="M107 159 128 176 149 159 128 202Z"/>
+  </g>
+</svg></div>
+        </div>
         <nav id="pages"></nav>
         <section id="grid"></section>
       </div>
@@ -518,6 +470,11 @@
       const $ = (s) => document.getElementById(s),
         bridge = window.Visor;
       const icons = {
+        instrument:"M2 12h5l4-8 4 16 3-8h4",system:"M5 5h14v14H5zM9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3",
+        agent:"M4 5l7 7-7 7M13 18h8",
+        weather:"M5 18a4 4 0 0 1 0-8A6 6 0 0 1 17 9a4.5 4.5 0 0 1 1 9Z",
+        inbox:"M2 11L22 3l-5 18-6-5-3 3v-6L22 3",
+
         plus: "M12 5v14M5 12h14",
         close: "M6 6l12 12M18 6L6 18",
         edit: "M4 20l5-1 12-12-4-4L5 15zM14 6l4 4",
@@ -578,6 +535,7 @@
         say.timer = setTimeout(() => ($("status").hidden = true), 3600);
       }
       const types = {
+        instrument:"Панель из файла",system:"Система",weather:"Погода",agent:"Помощник",inbox:"Telegram",
         note: "Заметка",
         count: "Счётчик",
         board: "Проект",
@@ -586,17 +544,21 @@
       };
       const empty = () => ({
         version: 1,
-        tone: "dawn",
+        tone: "forest",
         active: 0,
         pages: [
           {
             name: "Главная",
             widgets: [
+              { type:"weather", title:"Погода", color:"dark", wide:true },
               { type: "board", title: "Мой проект", wide: true, color: "dark", source: "", starter: true },
-              { type: "note", title: "Заметка", value: "Что важно сегодня?", color: "light", wide: false },
+              { type:"system", title:"Система", wide:true, color:"dark" },
+              { type: "note", title: "Заметка", value: "Записать задачу", color: "light", wide: false },
               { type: "count", title: "Фокус", value: 0, color: "mint", wide: false },
             ],
           },
+          {name:"Агент", widgets:[{type:"agent",title:"Помощник",wide:true,color:"dark"}]},
+          ...[1,2,3].map(slot=>({name:"TG "+slot,widgets:[{type:"inbox",slot,title:"Telegram "+slot,wide:true,color:"dark"}]}))
         ],
       });
       const clean = (s, n = 48) => {
@@ -672,6 +634,13 @@
             wide: w.wide === true,
             color: oneOf(w.color, ["mint", "dark", "light"]),
           };
+        if(type==="instrument"){
+           o.batch=clean(w.batch);o.spec=panelData(w.spec);
+           if(!Number.isInteger(w.index)||w.index<0||w.index>=12)throw Error("slot");
+           o.index=w.index;
+        }
+        if(type==="board")o.graph=oneOf(w.graph||"auto",["auto","bars","values"]);
+        if(type==="inbox")o.slot=oneOf(w.slot,[1,2,3]);
         if (type === "note") o.value = clean(w.value, 600);
         if (type === "count") o.value = number(w.value);
         if (type === "pin") o.app = clean(w.app, 300);
@@ -774,7 +743,13 @@
       }
       function tick() {
         let d = new Date();
-        $("clock").textContent = d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+        if(!document.hidden) {
+          const info=telemetryRead();
+          $("hostMode").textContent=info.battery===null?(bridge?"ANDROID":"WEB / PREVIEW"):"BAT "+info.battery+"%"+(info.charging?" +":"");
+          document.querySelectorAll('#grid [data-type="system"]').forEach(tile=>{
+            tile.replaceChildren(tile.querySelector(".heading"));telemetryCard(tile)
+          });
+        }
         let s = d.toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" });
         $("date").textContent = s[0].toUpperCase() + s.slice(1);
       }
@@ -794,6 +769,7 @@
       }
       function draw() {
         $("home").dataset.tone = state.tone;
+        $("profile").textContent=({dawn:"VISOR OS",forest:"MATRIX",plum:"UV"})[state.tone];
         $("tools").replaceChildren(
           btn(
             editing ? "Готово" : "Править стол",
@@ -815,11 +791,7 @@
                 pageEdit(i);
                 return;
               }
-              state.active = i;
-              editing = false;
-              save();
-              draw();
-              $("scroll").scrollTop = 0;
+              switchPage(i);
             },
             null,
             state.active === i ? "sel" : "",
@@ -838,6 +810,12 @@
               head = el("div", null, "heading");
             head.append(icon(w.type, 18), el("span", w.title), icon(editing ? "edit" : "arrow", 16));
             b.append(head);
+            b.dataset.type=w.type;
+            if(w.type==="instrument")b.append(instrumentChart(w.spec),el("small",w.batch+" · Снимок"));
+            if(w.type==="weather")forecastCard(b);
+            if(w.type==="system")telemetryCard(b);
+            if(w.type==="inbox")inboxCard(b,w.slot);
+            if(w.type==="agent")agentCard(b);
             if (w.type === "note") b.append(el("div", w.value, "note"));
             if (w.type === "count") b.append(el("strong", metric(w)), el("small", "Изменить значение"));
             if (w.type === "pin")
@@ -861,7 +839,16 @@
                   a.append(el("strong", m.value === null ? "…" : metric(m)), el("div", m.label));
                   row.append(a);
                 }
-                b.append(row, el("small", f.name + " · " + stamp(f)));
+                const comparable=w.wide&&selected.length>1&&selected.every(m=>m.value!==null&&m.unit===selected[0].unit);
+                const statusSet=["backlog","running","review","paused","done","cancelled"];
+                const isStatus=comparable&&selected.every(m=>statusSet.includes(m.id)&&Number.isInteger(m.value)&&m.value>=0&&!m.unit);
+                if(comparable && w.graph!=="values" && (w.graph==="bars"||isStatus)){
+                  const ring=isStatus&&w.graph!=="bars"&&selected.reduce((sum,m)=>sum+m.value,0)>0;
+                  let graphic=instrumentChart({kind:ring?"ring":"bars",values:selected.map(m=>m.value),labels:selected.map(m=>m.label),title:"Выбранные показатели",unit:selected[0].unit});
+                  if(ring){const display=el("div",null,"project-display");display.append(graphic,row);b.append(display)}
+                  else b.append(graphic);
+                }else b.append(row);
+                b.append(el("small", f.name + " · " + stamp(f)));
               } else {
                 let m = f.metrics.find((m) => m.id === w.key);
                 b.append(el("strong", m ? metric(m) : "Нет данных"), el("small", f.name + " · " + stamp(f)));
@@ -873,7 +860,9 @@
         if (!cards().length || editing) $("grid").append(btn("Новый виджет", add, "plus", "tile wide"));
         $("dock").replaceChildren(
           btn("Проекты", sources, "board", "", true),
-          btn("Добавить виджет", add, "plus", "main"),
+          btn("visor>",()=>agentOpen(),null,"main"),
+          btn("Добавить виджет",add,"plus","",true),
+          btn("Шаблоны и помощник",()=>agentSetup(),"agent","",true),
           btn("Приложения", () => apps(false), "apps", "", true),
         );
       }
@@ -928,13 +917,14 @@
             btn(
               t,
               () => {
+                if(k==="instrument")return pick("panel");
                 if (k === "pin") return apps(true);
                 if ((k === "board" || k === "chart") && !feeds.length) return sources();
                 edit(-1, {
                   type: k,
                   title: t,
                   value: k === "count" ? 0 : "",
-                  wide: k === "board" || k === "note",
+                  wide: !["count","chart"].includes(k),slot:1,
                   color: k === "note" ? "light" : "dark",
                   source: feeds[0]?.id || "",
                 });
@@ -947,6 +937,11 @@
       function openWidget(i) {
         const w = cards()[i];
         if (editing) return edit(i, w);
+        if(w.type==="instrument")return panelDetails(w,i);
+        if(w.type==="weather")return forecastOpen();
+        if(w.type==="system")return telemetryOpen();
+        if(w.type==="inbox")return inboxOpen(w.slot);
+        if(w.type==="agent")return agentOpen();
         if (w.type === "count") {
           let actions = el("div", null, "actions");
           for (let d of [-1, 1])
@@ -1004,6 +999,8 @@
           );
           fields.push(el("div", null, "metricChoice"));
         }
+        if(w.type==="board")fields.push(select("Вид данных","graph",[["auto","Кольцо для статусов"],["bars","Полосы для общих единиц"],["values","Только числа"]],w.graph||"auto"));
+        if(w.type==="inbox")fields.push(select("Блок Telegram","inboxSlot",[1,2,3].map(n=>[String(n),"Telegram "+n]),String(w.slot)));
         if (projectType && !feeds.length) fields.push(btn("Подключить проект", sources, "import"));
         fields.push(
           select(
@@ -1019,9 +1016,9 @@
             "Цвет",
             "color",
             [
-              ["dark", "Ночь"],
-              ["mint", "Мята"],
-              ["light", "Мел"],
+              ["dark", "Основной"],
+              ["mint", "Зелёный"],
+              ["light", "Янтарь"],
             ],
             w.color,
           ),
@@ -1032,6 +1029,8 @@
             () => {
               let next = {
                 ...w,
+                graph:w.type==="board"?$("graph").value:undefined,
+                slot:w.type==="inbox"?Number($("inboxSlot").value):undefined,
                 title: $("titleInput").value,
                 color: $("color").value,
                 wide: $("wide").value === "1",
@@ -1241,6 +1240,7 @@
         try {
           if (typeof raw !== "string" || new Blob([raw]).size > 524288) throw Error("size");
           let x = JSON.parse(raw);
+          if(kind==="panel"){if(new Blob([raw]).size>65536)throw Error("size");return panelImport(x)}
           if (kind === "project") {
             let f = project(x),
               old = feeds.find((p) => p.id === f.id);
@@ -1329,6 +1329,7 @@
       }
       function settings() {
         let items = [el("p", bridge ? "Visor Home · Android" : "Visor Home · Предпросмотр в браузере")];
+        items.push(hud.action(),btn("Шаблоны и имя помощника",()=>agentSetup(),"agent"),btn("Блоки Telegram",inboxSettings,"inbox"));
         if (bridge) items.push(btn("Домашний экран Android", () => bridge.chooseHome(), "apps"));
         items.push(
           btn(
@@ -1343,14 +1344,14 @@
           ),
           btn("Проекты", sources, "chart"),
           btn(
-            "Обои",
+            "Цвет терминала",
             () =>
               sheet(
-                "Обои",
+                "Цвет терминала",
                 ...[
-                  ["dawn", "Рассвет"],
-                  ["forest", "Хвойный лес"],
-                  ["plum", "Сумерки"],
+                  ["dawn", "Визор"],
+                  ["forest", "Matrix"],
+                  ["plum", "Ультрафиолет"],
                 ].map(([key, title]) =>
                   btn(
                     title,
@@ -1368,7 +1369,7 @@
           btn("Загрузить столы", () => pick("layout"), "import"),
           el(
             "p",
-            "В файл попадут названия, заметки, счётчики и ярлыки. Данные проектов сохраняются отдельно. Для изменения виджетов нажмите карандаш.",
+            "В файл попадут заметки, счётчики, ярлыки и значения импортированных панелей. Данные проектов сохраняются отдельно. Для изменения виджетов нажмите карандаш.",
           ),
         );
         sheet("Настройки", ...items);
@@ -1436,6 +1437,13 @@
       document.onkeydown = (e) => {
         if (e.key === "Escape") goHome();
       };
+      /*inline:panels.js*/
+      /*inline:instruments.js*/
+      /*inline:telemetry.js*/
+      /*inline:assistant.js*/
+      /*inline:forecast.js*/
+      /*inline:navigation.js*/
+      /*inline:hud.js*/
       tick();
       setInterval(tick, 10000);
       draw();

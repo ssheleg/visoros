@@ -1,18 +1,18 @@
-# Visor Home 0.1.0 | Two editions, one workspace
+# Visor Home 0.2.0 | Two editions, one workspace
 
-This directory contains a lab Android app and its offline browser preview. The system edition below is a target contract. This package contains no handset image or device installer. See [scenarios](../docs/ux/scenarios.md) for user flows.
+This directory contains a lab Android app and a self-contained browser preview with optional weather requests. The system edition below is a target contract. This package contains no handset image or device installer. See [scenarios](../docs/ux/scenarios.md) for user flows.
 
 ## What to run
 
-Open [assets/home.html](assets/home.html) locally to try the workspace. A modern WebView with local storage, optional chaining and Element.replaceChildren is required on Android. The Android package opens from the app list. Try the drawer, shortcuts and document picker before choosing it in system home settings. The previous home stays installed. Use Android's default app settings to switch back. Manufacturer restrictions may remove the choice.
+Build the preview with the first command below, then open the resulting HTML. [assets/home.html](assets/home.html) is a source template, and [pack.py](pack.py) includes the trusted modules and styles. A modern WebView with local storage, optional chaining and Element.replaceChildren is required on Android. The Android package opens from the app list. Try the drawer, shortcuts and document picker before choosing it in system home settings. The previous home stays installed. Use Android's default app settings to switch back. Manufacturer restrictions may remove the choice.
 
-For an offline lab build use JDK 21, the Android SDK platform 36, Build Tools 36.0.0, Bash and zip. Set ANDROID_HOME and put the JDK on PATH. The build refuses an existing output.
+For an offline lab build use JDK 21, the Android SDK platform 36, Build Tools 36.0.0, Python 3.9+, Bash and zip. Set ANDROID_HOME and put the JDK on PATH. The build refuses an existing output.
 
+    python3 -B launcher/pack.py "$HOME/Visor-Home-test.html"
     bash launcher/build.sh "$HOME/Visor-Home-test.apk"
-    python3 -B -m unittest discover -s launcher/tests
-    node launcher/tests/home.cjs
+    bash launcher/tests/run.sh
 
-The browser test needs Playwright and WebKit. WEBKIT_BIN selects an installed WebKit executable. SHOT optionally names a PNG. Python tests cover the adapter. The browser test exercises real local files and a simulated Android interface. Package verification is separate from tests on a real phone.
+The browser test needs Playwright and WebKit. WEBKIT_BIN selects an installed WebKit executable. SHOT optionally names a PNG. Python tests cover the adapter and the [instrument kit](kit/README.md). The browser test exercises real local files and a simulated Android interface. Package verification is separate from tests on a real phone.
 
 [SignLab.java](SignLab.java) uses a new ephemeral test identity every build. Retain the exact APK. A rebuild cannot update the previous install. Export layouts and retain source files first. Removing the app destroys its private data. A stable release identity and tested update path are required before distribution.
 
@@ -27,7 +27,7 @@ The browser test needs Playwright and WebKit. WEBKIT_BIN selects an installed We
 | Device controls | Unavailable | No privileged operations | Per-service, per-device permission |
 | Live project subscription | Pending | Pending | Pending |
 
-1. Keep the workspace independent of hardware and OS permissions. [home.html](assets/home.html) implements layout, project, widget validation and editing. [Home.java](src/Home.java) supplies apps, launch, chooseHome, pick, exportLayout, keep, forget and refresh. [AndroidManifest.xml](AndroidManifest.xml) declares HOME and LAUNCHER with no requested permissions. The app serves a bundled document, disables WebView network and file access, and validates every launch against the current app list.
+1. Keep the workspace independent of hardware and OS permissions. [home.html](assets/home.html) implements layout, project, widget validation and editing. [Home.java](src/Home.java) supplies apps, launch, chooseHome, pick, exportLayout, keep, forget and refresh. [AndroidManifest.xml](AndroidManifest.xml) declares HOME and LAUNCHER with INTERNET, ACCESS_COARSE_LOCATION and BIND_APPWIDGET. The location grant and the system widget flow are separate. See [the design](SPEC.md) and [reference study](RESEARCH.md). The app serves a bundled document, disables WebView network and file access, and validates every launch against the current app list.
 2. In the system edition, start with a board profile specifying display, input, storage, power, radio and recovery support. Each service advertises availability, required grant and version. Compute effective capabilities as the intersection of verified host features, policy and current user grants. Recheck at use and on resume. A missing service disables only its action. A layout never grants access.
 3. Build the system renderer above the compositor and input service. Share the JSON schema and conformance fixtures with Android. Do not depend on Android packages, Java or a browser in the system edition. On unsupported devices keep Home usable as an app. Never convert a user layout into an OS update.
 4. Qualify separately by board revision. Require reproducible boot, display and touch, persistent storage, charging and thermal controls, suspend and resume, verified recovery and a tested update rollback. Emulator boot does not meet these device gates. Track calling, audio, sensors, camera and connectivity before daily use.
@@ -44,7 +44,7 @@ Version 1 has tone (dawn, forest or plum), active (zero-based page) and 1 to 12 
 | chart | key | Show one metric, date and source |
 | board | keys, up to three distinct IDs in order | Show first on narrow card, tap for full snapshot |
 
-Export excludes project bindings, source data and file access. Titles, metric IDs, notes, counts and app identifiers can still be personal. Import confirms replacement, strips bindings and keeps the device's existing sources separate. Selecting a source again is explicit. Only the initial starter card can attach to the first imported snapshot. Missing metrics display as unavailable. Disconnect removes that source's cached values and releases its saved document grant when unused.
+Export excludes project bindings, fetched project data, weather and file access. Static instrument values are part of the layout. Titles, metric IDs, notes, counts and app identifiers can still be personal. Import confirms replacement, strips bindings and keeps the device's existing sources separate. Selecting a source again is explicit. Only the initial starter card can attach to the first imported snapshot. Missing metrics display as unavailable. Disconnect removes that source's cached values and releases its saved document grant when unused.
 
 ## Project adapter
 
@@ -69,9 +69,20 @@ Use UTF-8 JSON up to 512 KiB. Choose Projects, select the file, then add a metri
 
 The Android picker requests read access to a single document. If persistent access is refused, reselect it. A refresh checks source identity and timestamp. Explicit replacement of an existing source asks for confirmation. Bad data leaves the last snapshot untouched. A timestamp is an observation time, not evidence of live sync.
 
+## New cards and controls
+
+The green terminal theme is the default. Choose the original cyan or ultraviolet preset in Settings. Stop animations there or use reduced motion in the operating system. Tap the command prompt to issue local instructions. Select the prompt icon to name the helper or preview a template. Swipe between pages or use the arrow keys. Swipe up to see the rest of each page.
+
+- system displays local measurements. See [Telemetry.java](src/Telemetry.java) and [telemetry.js](telemetry.js).
+- agent opens the [local command palette](assistant.js). Commands run without cloud inference.
+- weather opens [city or one-time coarse location](src/Forecast.java). [forecast.js](forecast.js) renders the map and high and low temperatures.
+- inbox selects one of three independent [native widget slots](src/Inbox.java).
+- instrument embeds [validated static chart data](panels.js) from the [agent kit](kit/AGENTS.md). Use the same JSON for phone import and preview.
+- board can switch between numbers, bars with compatible units and a ring for status counts.
+
 ## Next delivery gates
 
 1. Test on a real handset with an up-to-date WebView. Check cold start, rotation, touch targets, system back, home selection and reversal, drawer, removed apps, picker cancellation, grant revocation, offline restart, large fonts and layout recovery. Verify exported data before making Home the default.
 2. Introduce live read access through a separate scoped adapter. Pair one project with explicit consent. Keep credentials outside widget data. Require a revocable read grant, revision, observation time, bounded retry, visible stale state and per-project cache purge on revocation. Test two isolated projects and revoked sessions. No silent network fallback or write actions.
-3. Add a declarative widget builder with source field selection, units, thresholds and chart templates. Keep imported content inert. Require schema migration, size limits, offline placeholders and tests on both hosts for every new type.
+3. Extend the declarative chart importer with threshold rules and interactive editing of historical samples. Keep imported content inert. Require schema migration, size limits, offline placeholders and tests on both hosts for every new type.
 4. Implement a native shell on a virtual board. Round-trip identical fixture layouts across both hosts. Accept the handset edition only after the hardware and recovery matrix above passes independently.

@@ -1,0 +1,10 @@
+:root {
+  --mint: #78ff98;
+  --ice: #e1ffea;
+  --bg: #030906;
+  --panel: #08150f;
+  --line: #21432e;
+  --muted: #91b49b;
+  --alert: #ffc566;
+  --mono: ui-monospace, monospace;
+}

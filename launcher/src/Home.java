@@ -20,6 +20,9 @@ public final class Home extends Activity {
     private static final String ORIGIN = "https://home.visor.invalid/";
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private WebView view;
+    private Telemetry telemetry;
+    private Forecast forecast;
+    private Inbox inbox;
     private SharedPreferences links;
     private String pickedKind, export;
     private Uri pending;
@@ -28,9 +31,14 @@ public final class Home extends Activity {
         super.onCreate(saved);
         links = getSharedPreferences("project-links", MODE_PRIVATE);
         view = new WebView(this);
-        view.setBackgroundColor(Color.rgb(19,44,70));
+        telemetry = new Telemetry(this);
+        forecast = new Forecast(this, view);
+        inbox = new Inbox(this, view);
+        view.setBackgroundColor(Color.rgb(6,11,18));
+        getWindow().setStatusBarColor(Color.rgb(6,11,18));
+        getWindow().setNavigationBarColor(Color.rgb(6,11,18));
         setContentView(view);
-        if (android.os.Build.VERSION.SDK_INT >= 30) {
+        if (android.os.Build.VERSION.SDK_INT >= 35) {
             view.setOnApplyWindowInsetsListener((v, insets) -> {
                 android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars()
                     | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
@@ -88,6 +96,11 @@ public final class Home extends Activity {
     }
 
     public final class Host {
+        @JavascriptInterface public String telemetry() { return telemetry.read(); }
+        @JavascriptInterface public void forecast(String city) { forecast.request(city); }
+        @JavascriptInterface public String inboxState(int slot) { return inbox.state(slot); }
+        @JavascriptInterface public void openInbox(int slot) { runOnUiThread(() -> inbox.open(slot)); }
+        @JavascriptInterface public void forgetInbox(int slot) { runOnUiThread(() -> inbox.forget(slot)); }
         @JavascriptInterface public void chooseHome() { runOnUiThread(Home.this::choose); }
         @JavascriptInterface public String apps() throws JSONException {
             JSONArray data = new JSONArray();
@@ -117,7 +130,7 @@ public final class Home extends Activity {
             });
         }
         @JavascriptInterface public void pick(String kind) {
-            if (!"layout".equals(kind) && !"project".equals(kind)) return;
+            if (!"layout".equals(kind) && !"project".equals(kind) && !"panel".equals(kind)) return;
             runOnUiThread(() -> {
                 pickedKind = kind;
                 pending = null;
@@ -191,6 +204,7 @@ public final class Home extends Activity {
     }
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (inbox.result(request, result, data)) return;
         if (result != RESULT_OK || data == null || data.getData() == null) return;
         Uri uri = data.getData();
         if (!"content".equals(uri.getScheme())) return;
@@ -216,7 +230,21 @@ public final class Home extends Activity {
         super.onNewIntent(intent);
         view.evaluateJavascript("hide();editing=false;draw();document.getElementById('scroll').scrollTop=0", null);
     }
+    @Override protected void onStart() {
+        super.onStart();
+        inbox.start();
+    }
+    @Override public void onRequestPermissionsResult(int code, String[] names, int[] grants) {
+        super.onRequestPermissionsResult(code, names, grants);
+        forecast.permission(code, grants);
+    }
+    @Override protected void onStop() {
+        forecast.stop();
+        inbox.stop();
+        super.onStop();
+    }
     @Override protected void onDestroy() {
+        forecast.close();
         io.shutdownNow();
         view.removeJavascriptInterface("Visor");
         view.destroy();
