@@ -91,7 +91,7 @@ const visorRuntimes = (() => {
       const fields = el("div");
       fields.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr);gap:8px";
       const save = btn(tr("Review settings"), review, null, "go");
-      const items = [selected, fields, save, offline()];
+      const items = [selected, fields, save, offline(),visorModels.button()];
       if (typeof reason === "string" && reason) items.unshift(note(reason));
       sheet(tr("Choose agent"), ...items);
       $("rtKind").onchange = () => {

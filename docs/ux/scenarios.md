@@ -47,3 +47,10 @@ A user imports a reduced server observation. Show its date and numeric gauges on
 - S28. Reach project setup, chat drafts, hardware and server actions from the corresponding desks. Show absent data honestly and retain offline actions with no connected client.
 
 Coverage for S23 to S28 is indexed in the [first use guide](../../launcher/FIRST-USE.md). The [motion tests](../../launcher/tests/motion060.cjs) cover desk direction, the input cue, reduced motion and reserve power. Device-specific outcomes need a separate install receipt.
+
+## Personal instruments
+- S29. Open a new desk in Matrix green. Preview six colors, change the palette and reopen without losing the choice.
+- S30. Browse blocks by purpose, inspect the source and find a favorite again. Add a clock, track a date and record a habit offline.
+- S31. Ask the local assistant to change color or add a named block. Check the proposed change before updating this desk.
+- S32. Find a local model, download an optional starter with consent, ask a question and recover if the runtime is offline. Keep the desktop usable throughout.
+- S33. Check the source of project data, find the project client and distinguish the Android app from a separate system build.

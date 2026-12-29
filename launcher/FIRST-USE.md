@@ -26,3 +26,11 @@ The agenda and focus session are shared across desks on this installation. Today
 Use **+** and search by purpose or source. **Build a custom chart** opens the [dashboard library](kit/README.md). Select a template or create a blank dashboard. Keep sample data labeled Demo. Android handles app pins and widget permission. Project data comes from selected files. A chat draft stays in the client until sent.
 
 For new components, register the kind, purpose and source in [the catalog](kit/catalog.js), use the same kind for validation and rendering in [Home](assets/home.html), then document the activation, empty state and offline behavior. Follow the [motion contract](MOTION.md). [First-use tests](tests/welcome.cjs) compare the catalog with the renderer. The [desktop MCP server](kit/mcp.py) exposes the same blocks and presets. It has no write channel to the phone.
+
+## Find a block or ask for one
+
+**Set up my desk → Setup checklist** links the active desk, colors, assistant, model and project sources. **My rhythm** groups world clocks, a countdown, a weekly habit and focus. Repeated copies of each time or habit block share a setting on this installation. The plus button opens the block catalog. Filter by purpose, search for a word or save a favorite with the star. The sample line illustrates a layout. Open a block to see your own data.
+
+Use **Settings → Preview colors** to preview a palette. Applying it affects every desk. New installations start in Matrix green. A saved palette stays in place. Try the assistant commands `Set color amber`, `Add world clocks`, `Build my rhythm`, `Models` and `CEO`. The [runtime guide](RUNTIME.md) distinguishes built-in controls, connected models and external clients. The CEO action opens project sources and, when configured, chat drafts. Sending takes place in the messaging client.
+
+See [palette tests](tests/prism.cjs), [time and habit tests](tests/extra.cjs), [setup and model tests](tests/matrix.cjs), and [block definitions](kit/catalog.js).

@@ -3,6 +3,7 @@
   const l = (en, ru) => language === "ru" ? ru : en;
   const catalog = visorCatalog.blocks;
   const copy = {
+    clocks:"Сравнить время в трёх городах",countdown:"Дни до события",habit:"Отмечать прогресс каждый день",
     today:"Задачи на день и следующий шаг", focus:"Запустить таймер для работы",
     routines:"Настроить напоминания и проверить запуски",agent:"Задать вопрос или вызвать команду",
     note:"Записать короткую заметку",count:"Отмечать привычку касанием",
@@ -13,7 +14,7 @@
     gadgets:"Посмотреть подключённые устройства",server:"Спланировать домашний сервер",
     journal:"Проверить события сеанса",
   };
-  const names = {daily:"План на день",project:"Мой проект",lab:"Лаборатория",field:"В пути"};
+  const names = {suggested:"Предложенный стол",rhythm:"Мой ритм",daily:"План на день",project:"Мой проект",lab:"Лаборатория",field:"В пути"};
   const source = {local:l("Offline","Локально"),network:l("Network","Сеть"),file:l("File","Файл"),
     android:"Android",profile:l("Profile","Профиль"),device:l("Device","Устройство")};
   const purpose = b => l(b.purpose,copy[b.kind]);
@@ -59,26 +60,61 @@
         l("No recorded runs","Запусков пока нет")));
     }
   }
+  const shelves=[
+    [l("Plan","Планы"),"today focus habit countdown routines count note"],
+    [l("Explore","Мир"),"clocks weather"],
+    [l("Work","Работа"),"agent hub board chart instrument inbox"],
+    [l("Phone","Телефон"),"system gadgets server journal pin"]
+  ];
+  const sample={
+    today:"02 / 05   ▰▰▱▱▱",focus:"25:00   ▶",habit:"● ● ○ ● ○ ○ ○",countdown:"D ∕ 14",
+    routines:"▂ ▄ ▆ ▂ ▆ ▆ ▂",count:"+1    042",note:"> …",clocks:"08:00 ∕ 16:00 ∕ 17:00",
+    weather:"☼  18°C   12°…21°",agent:"visor> ▊",hub:"↗ CEO",board:"03 ∕ 08   37%",chart:"▁▂▅▆▄▃▆█",
+    instrument:"▥   ◔   ▨",inbox:"TG 01",system:"RAM ▰▰▰▱",gadgets:"USB × 1",server:"LAN ∕ 8080",journal:"[01:23]  OK",pin:"▣  ↗"
+  };
   function blocks(){
     const filter=field(l("Find a block","Найти блок"),"blockSearch");
     const input=filter.querySelector("input");
     input.type="search";
-    const area=el("div",null,"block-list");
-    const reset=btn(l("Clear search","Очистить поиск"),()=>{input.value="";update();input.focus()});
+    const area=el("div",null,"block-list"), bar=el("div",null,"shelves");
+    const key="visor.stars.1";
+    let stars=[], active=0;
+    try{
+      const data=JSON.parse(localStorage.getItem(key));
+      if(Array.isArray(data))stars=catalog.map(b=>b.kind).filter(k=>data.includes(k));
+    }catch{}
+    const reset=btn(l("Clear search","Очистить поиск"),()=>{active=0;input.value="";update();input.focus()});
     const update=()=>{
       const q=input.value.toLocaleLowerCase().trim();
-      const list=catalog.filter(b=>[types[b.kind],b.kind,purpose(b),source[b.source]].join(" ").toLocaleLowerCase().includes(q));
+      const kinds=active===1?stars:active?shelves[active-2][1].split(" "):null;
+      Array.from(bar.children).forEach((n,i)=>n.setAttribute("aria-pressed",String(i===active)));
+      const list=catalog.filter(b=>(!kinds||kinds.includes(b.kind))&&
+        [types[b.kind],b.kind,purpose(b),source[b.source]].join(" ").toLocaleLowerCase().includes(q));
       const items=list.map(b=>{
-        const item=action(types[b.kind],purpose(b),b.kind,()=>addBlock(b.kind,types[b.kind]));
-        item.append(el("em",source[b.source]));
-        return item;
+        const k=b.kind, row=el("div",null,"pick-row");
+        const item=action(types[k],purpose(b),k,()=>addBlock(k,types[k]));
+        item.querySelector("span").append(el("small",source[b.source]+" · "+l("Sample","Пример")+"   "+sample[k],"block-sample"));
+        const marked=stars.includes(k);
+        const star=btn(marked?"★":"☆",()=>{
+          const next=marked?stars.filter(x=>x!==k):[...stars,k];
+          try{localStorage.setItem(key,JSON.stringify(next))}catch{return err()}
+          stars=next;update();
+          area.querySelector('[data-star="'+k+'"]')?.focus({preventScroll:true});
+        });
+        star.dataset.star=k;
+        star.setAttribute("aria-pressed",String(marked));
+        star.setAttribute("aria-label",l("Favorite ","Избранное ")+types[k]);
+        row.append(item,star);
+        return row;
       });
-      if(!items.length)items.push(el("p",l("No matching blocks","Ничего не найдено")),reset);
+      if(!items.length)items.push(el("p",active===1&&!stars.length?l("Tap a star to save a block here.","Нажмите звезду рядом с блоком."):l("No matching blocks","Ничего не найдено")),reset);
       area.replaceChildren(...items);
     };
+    [l("All","Все"),l("Favorites","Избранное"),...shelves.map(x=>x[0])].forEach((label,i)=>
+      bar.append(btn(label,()=>{active=i;update()})));
     input.oninput=update;
     update();
-    sheet(tr("New widget"),filter,
+    sheet(tr("New widget"),filter,bar,
       btn(l("Build a custom chart","Собрать свой график"),()=>visorKit.open(),"instrument"),area);
   }
   window.visorBlocks={open:blocks, live,refresh:()=>document.querySelectorAll("[data-live]").forEach(render)};
@@ -101,12 +137,24 @@
     n.replaceChildren(start,ask,btn(l("Dismiss setup","Скрыть настройку"),dismiss,"close","welcome-skip",true));
   }
   const descriptions={
+    rhythm:l("Time zones, a deadline and a weekly habit","Часовые пояса, срок и привычка"),
     daily:l("Tasks, focus sessions and reminders","Задачи, таймер и напоминания"),
     project:l("Project data, tasks and chat drafts","Данные проекта, задачи и сообщения"),
     lab:l("Phone health, gadgets and a server plan","Состояние телефона, устройства и сервер"),
     field:l("Forecast, quick notes and a counter","Прогноз, заметки и счётчик"),
   };
-  const tones=[["forest","Matrix"],["dawn",tr("Visor")],["plum",tr("Ultraviolet")]];
+  const tones=visorPrism.tones;
+  function guide(){
+    const linked=feeds.filter(f=>f.id!=="hd-snapshot");
+    sheet(l("Setup checklist","Этапы настройки"),
+      action("01 / "+current().name,l("Edit blocks and choose a starting desk","Выберите блоки и стартовый стол"),"board",open),
+      action("02 / "+tr("Terminal color"),visorPrism.tones.find(x=>x[0]===state.tone)[1],"sun",visorPrism.open),
+      action("03 / "+tr("Assistant"),l("Local commands ready. Ask what’s next.","Команды готовы. Спросите, что дальше."),"agent",()=>agentOpen("What's next?")),
+      action("04 / "+l("Model","Модель"),visorModels.selected()?l("Last choice · ","Последний выбор · ")+visorModels.selected():l("Optional. Connect a runtime or choose an app.","По желанию подключите сервис или приложение."),"apps",visorModels.open),
+      action("05 / "+hubName,l("Project files and examples · ","Файлы и примеры · ")+linked.length+l(". Import a snapshot or prepare a chat draft.",". Импортируйте данные или создайте черновик."),"hub",hubOpen),
+      el("p",l("Android controls app access. Weather can use a city instead of location. Allow notifications for reminders. Approve account widgets in Android.","Доступом управляет Android. Для погоды можно выбрать город. Разрешите уведомления для напоминаний и подтвердите виджеты аккаунтов в Android.")),
+      btn(tr("Back"),open));
+  }
   function open(){
     const options=visorCatalog.desks.map(p=>{
       const b=action(title(p),descriptions[p.id],p.blocks[0],()=>configure(p));
@@ -116,12 +164,14 @@
     });
     sheet(tr("Personalize"),
       el("p",l("Pick a starting point for a new desk. Your current desks stay here.","Выберите основу нового стола. Остальные столы сохранятся.")),
+      btn(l("Setup checklist","Этапы настройки"),guide,"system"),
       ...options,
+      grid(visorModels.button(),btn(hubName+" CEO",hubOpen,"hub")),
       grid(btn(l("Add one block","Добавить блок"),blocks,"plus"),btn(tr("Local assistant"),()=>agentOpen(),"agent")),
       btn(tr("Quick launch bar"),desktopSettings,"apps"),btn(tr("Logo and console"),visorIdentity.settingsView,"journal"),
       btn(l("Keep my setup","Оставить как есть"),()=>{dismiss();hide()}));
   }
-  const optional=["today","focus","routines","agent","board","weather","system","note","count","hub","server","journal","gadgets"];
+  const optional=["today","focus","clocks","habit","countdown","routines","agent","board","weather","system","note","count","hub","server","journal","gadgets"];
   function configure(p) {
     if(state.pages.length>=12)return say(tr("You already have 12 desks"));
     let name=title(p),tone=state.tone;
@@ -206,5 +256,5 @@
     }
     customize();
   }
-  window.visorStart={open,strip};
+  window.visorStart={open,strip,guide,configure};
 })();

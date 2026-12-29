@@ -220,6 +220,28 @@ const visorLocal = (() => {
     if (!q) return say(tr("Enter a command"));
     if (q.length > 600) return say(tr("Limit the command to 600 characters"));
     const question = lower(q).replace(/[.?!]+$/, "");
+    if (["models","model","ollama","модели"].includes(question))return visorModels.open();
+    if (["colors","themes","цвета"].includes(question))return visorPrism.open();
+    if (["hub","ceo",lower(hubName)+" ceo"].includes(question))return hubOpen();
+    const template=question.match(/^(?:build|make|собери) (.+)$/);
+    if(template){
+      const p=visorCatalog.desks.find(d=>d.id===template[1]||lower(d.title)===template[1]);
+      if(p)return visorStart.configure(p);
+    }
+    const color=question.match(/^(?:set colou?r|theme|цвет) (.+)$/);
+    if(color){
+      const pick=visorPrism.tones.find(([id,label])=>id===color[1]||lower(label)===color[1]);
+      if(!pick)return visorPrism.open();
+      return preview(tr("Terminal color")+" · "+pick[1],d=>d.tone=pick[0]);
+    }
+    const add=question.match(/^(?:add|добавь) (.+)$/);
+    if(add){
+      const k=Object.keys(types).find(k=>k===add[1]||lower(types[k])===add[1]);
+      if(k){
+        if(["chart","board","instrument","pin","inbox","note","count"].includes(k))return addBlock(k,types[k]);
+        return put(tile(k,types[k]),types[k]);
+      }
+    }
     if (["what's next", "what’s next", "what should i do next", "что дальше"].includes(question))
       return conversation({question:q, reply:"next"});
     if (["help", "what can you do", "помощь", "что ты можешь"].includes(question))
@@ -343,7 +365,7 @@ const visorLocal = (() => {
     };
     const composer = el("div",null,"local-command");
     composer.append(input,primary(tr("Run"),()=>run(box.value)));
-    nodes.push(composer);
+    nodes.push(composer,grid(visorModels.button(),btn(hubName+" CEO",hubOpen,"hub")));
     function grid(...buttons) {
       const g = el("div",null,"local-grid");
       g.append(...buttons);
@@ -357,6 +379,8 @@ const visorLocal = (() => {
     }
     const example = (value) => btn(value,()=>fill(value));
     const examples = grid(example(l("What's next?", "Что дальше?")),example(l("What's on this desk?", "Что на столе?")),
+      example(l("Build my rhythm","Собери rhythm")),example(l("Models","Модели")),
+      example(l("Add world clocks","Добавь мировое время")),example(l("Set color amber","Цвет Янтарь")),
       example(l("Create desk Studio", "Создай стол Студия")),example(l("Remind me to stretch", "Напомни размяться")));
     const hint = el("small",l("Tap an example to edit it", "Нажмите на пример, чтобы изменить его"),"local-help");
     if (retry || reply==="help") nodes.push(hint,examples);

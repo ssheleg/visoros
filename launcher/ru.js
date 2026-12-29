@@ -1,5 +1,6 @@
 // Optional Russian translations keyed by the English source label.
 const russian = {
+  "World clocks":"Мировое время","Countdown":"Обратный отсчёт","Weekly habit":"Привычка недели","Preview colors":"Палитра",
   "Use as start desk":"Открывать при запуске", "Resume last desk":"Открывать последний стол", "Start desk":"Стартовый стол",
   "Today":"Сегодня", "Focus timer":"Таймер фокуса", "Routine log":"Журнал правил",
   "Local assistant":"Локальный помощник", "Personalize":"Персонализация",

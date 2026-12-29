@@ -1,6 +1,16 @@
-# Visor Home 0.3 agent selection
+# Visor Home 0.7 agent selection
 
-## Supported behavior
+## Local chat on Android
+
+Open **Ask Visor → Models and clients**. Local commands work offline. For optional model chat, start a trusted [Ollama runtime](https://docs.ollama.com/) listening on the phone loopback port 11434. In a development emulator with a dedicated host runtime, a temporary Android reverse connection can forward the port. Any local app may reach that port. Only use an isolated test device with a trusted host. Remove the mapping after testing. No runtime is bundled.
+
+Choose **Check Ollama**. Pick a local chat model or select **Get Qwen3 0.6B** and confirm the download. The connected host stores the weights and needs network access and free space. You can install other compatible models in Ollama and refresh the list. A listed model may support embeddings only. The client excludes entries marked as remote or cloud. It cannot verify the server's identity or what the server does with a question.
+
+**Ask model** sends one question. **Design a desk** sends the goal with an allowed list of block types. The model cannot trigger commands. Only recognized block names enter the editable preview. Review the desk before creating it. Closing the sheet drops late replies. Stopping a download may leave partial files on the host. A saved model name records a choice, not service health.
+
+The [native bridge](src/LocalModels.java) uses a fixed loopback address, refuses redirects, limits input to 4096 characters and bounds responses to 128 KiB. See [network policy](res/xml/network_security_config.xml), [chat UI](models.js) and [browser checks with a simulated runtime](tests/matrix.cjs). The HTML preview uses local commands only.
+
+## External client profiles
 
 Open the agent picker, choose a runtime, choose an Android application, then optionally set a provider and model name. Review the exact app component before saving. Saving changes the default destination of the launcher prompt. Pressing the prompt is a separate action. The local commands action in the picker remains available at every stage.
 

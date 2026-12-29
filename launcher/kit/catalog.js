@@ -1,6 +1,9 @@
 const visorCatalog = {
   "version": "visor.kit/1",
   "blocks": [
+    {"kind":"clocks","purpose":"Compare three time zones before a call","source":"local"},
+    {"kind":"countdown","purpose":"Count days to a deadline","source":"local"},
+    {"kind":"habit","purpose":"Mark progress for each day this week","source":"local"},
     {"kind": "today", "purpose": "Plan the day and see the next open task", "source": "local"},
     {"kind": "focus", "purpose": "Start a timed work session", "source": "local"},
     {"kind": "agent", "purpose": "Ask for help or run a command", "source": "local"},
@@ -23,6 +26,7 @@ const visorCatalog = {
     {"id": "daily", "title": "Day plan", "blocks": ["today", "focus", "agent", "routines"]},
     {"id": "project", "title": "Project desk", "blocks": ["board", "today", "agent", "hub"]},
     {"id": "lab", "title": "Device lab", "blocks": ["system", "gadgets", "server", "journal"]},
+    {"id": "rhythm", "title": "My rhythm", "blocks": ["clocks", "countdown", "habit", "focus"]},
     {"id": "field", "title": "Field notes", "blocks": ["weather", "note", "count", "focus"]}
   ],
   "components": [

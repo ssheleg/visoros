@@ -24,6 +24,7 @@ public final class Home extends Activity {
     private Telemetry telemetry;
     private Gadgets gadgets;
     private Forecast forecast;
+    private LocalModels models;
     private Inbox inbox, serverPanels;
     private Server server;
     private SharedPreferences links;
@@ -44,6 +45,7 @@ public final class Home extends Activity {
         telemetry = new Telemetry(this);
         gadgets = new Gadgets(this);
         forecast = new Forecast(this, view);
+        models = new LocalModels(view);
         inbox = new Inbox(this, view, false);
         serverPanels = new Inbox(this, view, true);
         server = new Server(this, serverPanels);
@@ -151,6 +153,10 @@ public final class Home extends Activity {
                 inform(localized("Sign in to Telegram and reopen the chat", "Для чата нужен Telegram. Войдите в клиент и откройте чат ещё раз"));
             });
         }
+        @JavascriptInterface public void modelRequest(int id, String op, String model, String text) {
+            models.request(id, op, model, text);
+        }
+        @JavascriptInterface public void modelCancel(int id) { models.cancel(id); }
         @JavascriptInterface public String telemetry() { return telemetry.read(); }
         @JavascriptInterface public void forecast(String city) { forecast.request(city); }
         @JavascriptInterface public String serverInfo() { return server.info(); }
@@ -310,6 +316,7 @@ public final class Home extends Activity {
         super.onStop();
     }
     @Override protected void onDestroy() {
+        models.close();
         forecast.close();
         io.shutdownNow();
         view.removeJavascriptInterface("Visor");

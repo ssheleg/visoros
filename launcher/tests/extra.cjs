@@ -1,0 +1,80 @@
+const assert = require("node:assert/strict");
+const {webkit} = require("playwright");
+const {pathToFileURL} = require("node:url");
+
+(async () => {
+  const b = await webkit.launch(process.env.WEBKIT_BIN ? {executablePath:process.env.WEBKIT_BIN} : {});
+  try {
+    const p = await b.newPage({viewport:{width:320,height:640},timezoneId:"America/New_York",reducedMotion:"reduce"});
+    const errors = [];
+    p.on("pageerror",err=>errors.push(err.message));
+    p.setDefaultTimeout(4500);
+    const ready = () => p.waitForSelector("#startup[hidden]",{state:"attached"});
+    const time = async stamp => {
+      await p.clock.setFixedTime(new Date(stamp));
+      await p.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
+    };
+    const open = k => p.evaluate(kind=>visorExtra.open(kind),k);
+    const press = name => p.locator("#body").getByRole("button",{name,exact:true}).click();
+    const card = k => p.locator("[data-extra="+k+"]").first().textContent();
+    const mount = () => p.evaluate(()=>{
+      const tiles=["clocks","countdown","habit","habit"].map((k,i)=>{
+        const tile=btn(k,()=>visorExtra.open(k),null,i===3?"tile mint wide":"tile dark",true);
+        visorExtra.card(tile,k);
+        return tile;
+      });
+      $("grid").replaceChildren(...tiles);
+    });
+    await p.goto(pathToFileURL(process.env.VISOR_HTML).href);
+    await ready();
+    await time("2026-03-08T06:59:00Z");
+    await mount();
+    assert.match(await card("clocks"),/New York01:59/);
+    await time("2026-03-08T07:00:00Z");
+    assert.match(await card("clocks"),/New York03:00/);
+    await open("clocks");
+    await p.selectOption("#xCity0","Asia/Tokyo");
+    await press("Save");
+    assert.match(await p.locator("#status").textContent(),/different/);
+    await p.selectOption("#xCity0","Europe/Warsaw");
+    await press("Save");
+    await open("countdown");
+    await p.fill("#xName","<b>Review</b>");
+    await p.fill("#xDay","2026-03-07");
+    await press("Save");
+    assert.match(await p.locator("#status").textContent(),/later/);
+    await p.fill("#xDay","2026-03-10");
+    await press("Save");
+    assert.match(await card("countdown"),/<b>Review<\/b>2 d left/);
+    await open("habit");
+    await press("Sun"); await press("Mon"); await press("Save");
+    assert.equal(await p.locator(".x-ok").count(),4);
+    await p.reload(); await ready(); await mount();
+    assert.equal(await p.locator(".x-ok").count(),4);
+    assert.match(await card("clocks"),/Warsaw/);
+    await time("2026-03-09T03:59:00Z");
+    assert.match(await card("clocks"),/Tokyo12:59\+1d/);
+    assert.ok(await p.evaluate(()=>[...document.querySelectorAll(".x-read,.x-week")].every(t=>t.scrollWidth<=t.clientWidth)));
+    await open("habit");
+    await time("2026-03-09T04:00:00Z");
+    await press("Save");
+    assert.ok(await p.locator(".x-day").last().isDisabled());
+    assert.match(await card("habit"),/0 \/ 7/);
+    assert.match(await card("countdown"),/1 d left/);
+    assert.equal(await p.locator("[data-extra=countdown] .x-rail div").evaluate(n=>n.style.width),"50%");
+    await p.evaluate(()=>localStorage.setItem("visor.extra.1.habit","{"));
+    await press("Save"); await press("Reset this widget");
+    assert.equal(await p.locator(".x-day").count(),7);
+    await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw Error()};});
+    await press("Mon"); await press("Save");
+    assert.match(await p.locator("#status").textContent(),/Could not save/);
+    await p.evaluate(()=>localStorage.removeItem("visor.extra.1.habit"));
+    await p.reload(); await ready();
+    await p.evaluate(()=>localStorage.setItem("visor.language.1","ru"));
+    await p.reload(); await ready(); await mount(); await open("habit");
+    await press("Пн"); await press("Сохранить");
+    assert.match(await card("habit"),/1 \/ 7 дней/);
+    assert.deepEqual(errors,[]);
+    console.log("PASS clocks, DST, countdown, habit, stale edits, rollover, reload, width and storage errors");
+  } finally {await b.close()}
+})().catch(err=>{console.error(err);process.exit(1)});

@@ -1,4 +1,4 @@
-# Visor Home 0.6.0 | Two editions, one workspace
+# Visor Home 0.7.0 | Two editions, one workspace
 
 English is the default. Change it in **Settings → Language**. The choice stays on this device and does not travel with desk exports. [Launcher guide](../LAUNCHER.md) covers setup, project panels, local commands and transfers.
 
@@ -42,10 +42,14 @@ The browser test needs Playwright and WebKit. WEBKIT_BIN selects an installed We
 
 ## Layout and widgets
 
-Version 1 has tone (dawn, forest or plum), active (zero-based page) and 1 to 12 pages. Each page has a unique name up to 22 characters and up to 24 ordered widgets. Each widget has type, title (48), wide and color (dark, mint or light). The editor validates input, supports move and resize, and confirms destructive actions. Local storage uses visor1. Clearing storage or changing browser origin can lose local changes. Personal notes are plain text. Protect exported files.
+Version 1 has tone (forest, dawn, plum, amber, ice or rose), active (zero-based page) and 1 to 12 pages. Each page has a unique name up to 22 characters and up to 24 ordered widgets. Each widget has type, title (48), wide and color (dark, mint or light). The editor validates input, supports move and resize, and confirms destructive actions. Local storage uses visor1. Clearing storage or changing browser origin can lose local changes. Personal notes are plain text. Protect exported files.
 
 | Type | Payload | Behavior |
 | --- | --- | --- |
+| clocks | Shared city preferences | Compare up to three time zones |
+| habit | Shared weekly log | Mark a day or undo it |
+| countdown | Shared calendar date | Count down to a target |
+| today, routines, focus | Local agenda or timer | Open tasks, rules or timer |
 | server | Local module plan | [HomeDroid status, clock and resource planning](HOMEDROID.md) |
 | note | value, up to 600 characters | Edit on tap |
 | count | finite value, magnitude up to 10^12 | Adjust locally by one or edit |

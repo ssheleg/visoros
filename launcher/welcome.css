@@ -46,3 +46,16 @@
 #dock:not([data-custom]) .main:before{content:"Agent";font:500 11px var(--mono);color:var(--muted)}
 html[lang=ru] #dock:not([data-custom]) .main:before{content:"Агент"}
 @media(max-width:365px){#dock:not([data-custom]) .main:before{display:none}}
+.model-answer,#body .option span,#body .go span{overflow-wrap:anywhere;min-width:0}
+.model-answer{white-space:pre-wrap;border-left:2px solid var(--mint);padding:10px;background:var(--panel)}
+.model-busy{font:600 14px var(--mono);color:var(--mint);padding:14px}
+.model-busy:after{content:" ▊"}
+@media(prefers-reduced-motion:no-preference){#home:not(.calm) .model-busy:after{animation:reply 1s steps(2) infinite}}
+@keyframes reply{50%{opacity:.15}}
+.shelves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#body .shelves button,#body button[data-star]{min-height:44px;padding:4px;justify-content:center;text-align:center;font:600 12px var(--mono)}
+#body .pick-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px}
+#body .pick-row button.block-option{grid-template-columns:18px minmax(0,1fr)}
+#body button[data-star]{font-size:21px}
+#body .shelves button[aria-pressed=true],#body button[data-star][aria-pressed=true]{color:var(--mint);border-color:var(--mint);background:var(--bg)}
+#body .block-sample{color:var(--mint);font-size:10px;margin-top:8px;white-space:pre-wrap}

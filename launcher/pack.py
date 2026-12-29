@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from helmet import sprite, vector
 
 MODULES = [
-    "motion.css", "assistant.css", "focus.css", "welcome.css", "focus.js", "welcome.js", "kit/catalog.js", "library.js", "automations.js", "beacon.js", "agent-tools.js",
+    "motion.css", "assistant.css", "focus.css", "welcome.css", "extra.css", "prism.css", "prism.js", "models.js", "extra.js", "focus.js", "welcome.js", "kit/catalog.js", "library.js", "automations.js", "beacon.js", "agent-tools.js",
     "ru.js", "locale.js",
     "kit/tokens.css", "console.css", "matrix.css", "identity.css", "assistant.js",
     "forecast.js", "navigation.js", "instruments.js", "telemetry.js", "panels.js",
