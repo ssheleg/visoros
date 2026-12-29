@@ -4,6 +4,7 @@ const visorSignal = (() => {
   const buffers = new WeakMap(),
     running = new WeakMap();
   const duration = 1500;
+  const warning = [255, 32, 149], success = [232, 255, 171];
   function noise(initial) {
     let n = initial >>> 0 || 0x56495352;
     return (limit) => {
@@ -71,7 +72,7 @@ const visorSignal = (() => {
     }
     return { effect: state.effect, age: time - state.at, wait: state.until - time };
   }
-  function render(canvas, elapsed, boot, still = false, change = Infinity) {
+  function render(canvas, elapsed, boot, still = false, change = Infinity, cue = Infinity) {
     const pack = typeof ownerPack === "undefined" ? null : ownerPack;
     const state = prepare(canvas, pack?.points, pack?.seed >>> 0);
     if (!state) return Infinity;
@@ -114,8 +115,18 @@ const visorSignal = (() => {
     }
     const mode = !boot && typeof document !== "undefined" ? document.getElementById("home")?.dataset.beacon : null;
     const pulse = mode === "busy" && !still;
-    const scan = 58 + (t % 850) * 50 / 850;
-    if (pulse) wait = Math.min(wait, 55);
+    // Keep motion on existing points. A result sends one trace along the blade.
+    const age = Number.isFinite(cue) ? cue : t;
+    const scan = 58 + (age % 850) * 50 / 850;
+    const result = !still && (mode === "ok" || mode === "warn") && cue >= 0 && cue < 480;
+    const trace = mode === "ok" ? 108 - 50 * cue / 480 : 58 + 50 * cue / 480;
+    const color = mode === "warn" ? warning : success;
+    if (pulse || result) {
+      eyes = true;
+      loss = null;
+      if (change >= 180) band = null;
+      wait = Math.min(wait, pulse ? 68 : Math.min(42, 480 - cue));
+    }
     const top = band === null ? 128 : Math.floor((146 * band) / 550) - 18;
     if (band !== null) wait = Math.min(wait, 40 - (band % 40), 550 - band);
     if (loss !== null) wait = Math.min(wait, 40 - (loss % 40));
@@ -133,7 +144,10 @@ const visorSignal = (() => {
       pixels[offset + 2] = light * points[i + 4];
       pixels[offset + 3] = 255;
       const role = points[i + 5];
-      if (mode === "warn" && role === 5) {
+      if (role === 3 && result) {
+        const gain = Math.max(0, 1 - Math.abs(y - trace) / 9);
+        for (let c = 0; c < 3; c++) pixels[offset + c] += (color[c] - pixels[offset + c]) * gain;
+      } else if (mode === "warn" && role === 5) {
         pixels[offset] = 255;
         pixels[offset + 1] = 32;
         pixels[offset + 2] = 149;
@@ -163,7 +177,11 @@ const visorSignal = (() => {
     const media = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
     const begin = performance.now();
     const events = typeof document === "undefined" ? null : document;
-    let lastChange = -Infinity;
+    let lastChange = -Infinity, lastCue = -Infinity;
+    function status() {
+      lastCue = performance.now();
+      step();
+    }
     function sweep() {
       lastChange = performance.now();
       step();
@@ -175,7 +193,7 @@ const visorSignal = (() => {
       clearTimeout(timer);
       observer?.disconnect();
       media?.removeEventListener?.("change", step);
-      events?.removeEventListener("visor:beacon", step);
+      events?.removeEventListener("visor:beacon", status);
       events?.removeEventListener("visor:desk", sweep);
       events?.removeEventListener("visibilitychange", step);
       running.delete(canvas);
@@ -185,8 +203,8 @@ const visorSignal = (() => {
       clearTimeout(timer);
       if (events?.hidden && !boot) return;
       const elapsed = Math.max(0, performance.now() - begin);
-      const calm = media?.matches || !!canvas.closest?.(".calm");
-      const next = render(canvas, elapsed, boot, calm, performance.now() - lastChange);
+      const calm = media?.matches || !!canvas.closest?.(".calm, [data-reserve]");
+      const next = render(canvas, elapsed, boot, calm, performance.now() - lastChange, performance.now() - lastCue);
       if (boot && elapsed >= duration) {
         cancel();
         done();
@@ -196,14 +214,14 @@ const visorSignal = (() => {
       if (Number.isFinite(delay)) timer = setTimeout(step, Math.max(1, Math.ceil(delay)));
     }
     if (!boot) {
-      events?.addEventListener("visor:beacon", step);
+      events?.addEventListener("visor:beacon", status);
       events?.addEventListener("visor:desk", sweep);
       events?.addEventListener("visibilitychange", step);
     }
     running.set(canvas, cancel);
     media?.addEventListener?.("change", step);
     for (let node = canvas; node; node = node.parentElement)
-      observer?.observe(node, { attributes: true, attributeFilter: ["class"] });
+      observer?.observe(node, { attributes: true, attributeFilter: ["class", "data-reserve"] });
     step();
     return cancel;
   }

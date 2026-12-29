@@ -55,6 +55,11 @@ const visorBeacon = (() => {
     const previous = index;
     box.parentElement.toggleAttribute("data-editing", editing);
     index = state.active;
+    if (previous !== index && count) {
+      home.dataset.travel = index < previous ? "back" : "forward";
+    }
+    const selected = tabs.querySelector(".sel");
+    if (selected) selected.setAttribute("aria-current", "page");
     if (count !== state.pages.length) {
       count = state.pages.length;
       rail.replaceChildren(...state.pages.map(() => document.createElement("i")));
@@ -65,6 +70,15 @@ const visorBeacon = (() => {
     else paint();
   }
 
+  // Sample only on entry or return. A web preview has no phone battery.
+  function power() {
+    home.toggleAttribute("data-away", document.hidden);
+    if (document.hidden) return;
+    const {battery, charging} = telemetryRead();
+    home.toggleAttribute("data-reserve", battery !== null && battery <= 15 && !charging);
+  }
+  power();
+  document.addEventListener("visibilitychange", power);
   followDesk();
   new MutationObserver(followDesk).observe(tabs, {childList: true});
   // The existing status region announces its own content. Only use its visibility.

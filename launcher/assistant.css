@@ -1,0 +1,32 @@
+/* The readout shows this desk and the shared agenda. One tick per task. */
+.local-readout,.local-turn,.local-tile {display:grid;gap:8px;min-width:0;overflow-wrap:anywhere}
+.local-readout {padding:12px;border:1px solid var(--line);border-left:2px solid var(--mint);background:var(--panel)}
+.local-meta,.local-name {display:flex;align-items:center;gap:7px;min-width:0;font:600 12px/1.35 var(--mono);color:var(--mint)}
+.local-meta svg,.local-name svg{flex:none}
+.local-meta small{color:var(--muted);margin-left:auto;font:inherit;white-space:nowrap}
+.local-readout strong{font:600 15px/1.42 var(--mono);color:var(--ice)}
+.local-readout small,.local-turn small,.local-help {font:13px/1.5 var(--mono);color:var(--muted)}
+.local-ticks{display:flex;gap:3px;height:5px}
+.local-ticks i{flex:1;background:var(--line)}
+.local-ticks i[data-done]{background:var(--mint)}
+.local-ticks i[data-next]{outline:1px solid var(--mint);outline-offset:-1px}
+.local-turn{padding:10px 12px;border-left:2px solid var(--mint);font:14px/1.5 var(--mono);animation:local-reply var(--settle)}
+.local-turn[data-retry]{border-color:var(--alert)}
+.local-mode{display:flex;gap:6px;align-items:center;letter-spacing:.03em;color:var(--muted);font:12px/1.4 var(--mono)}
+.local-mode:before {content:"";width:6px;height:6px;background:var(--mint);flex:none}
+.local-command {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
+#body .local-command label,#body .local-command .go{margin:0}
+#body .local-command input,#body .local-command .go{min-height:48px;height:48px;padding:10px}
+#body .local-command .go{min-width:56px}
+#body .local-command input:focus{border-color:var(--mint);box-shadow:inset 3px 0 var(--mint)}
+.local-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#body .local-grid .option{min-height:48px;padding:9px;font:600 13px/1.35 var(--mono);gap:7px}
+#body .local-grid svg{width:17px;flex:none}
+#body .local-help{margin:6px 0 0}
+#body .local-grid .option:active{border-color:var(--mint)}
+.local-name{font-size:17px}
+.local-name:after{content:"";display:inline-block;width:7px;height:14px;background:var(--mint)}
+.local-tile small{font:12px/1.4 var(--mono)}
+.local-tile [data-agenda-summary]{display:grid;gap:6px;min-width:0}
+@keyframes local-reply {from{opacity:.55;transform:translateY(3px)}}
+@media(max-width:339px){#body .local-grid svg{display:none}}

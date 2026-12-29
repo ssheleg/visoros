@@ -1,5 +1,30 @@
 const visorCatalog = {
   "version": "visor.kit/1",
+  "blocks": [
+    {"kind": "today", "purpose": "Plan the day and see the next open task", "source": "local"},
+    {"kind": "focus", "purpose": "Start a timed work session", "source": "local"},
+    {"kind": "agent", "purpose": "Ask for help or run a command", "source": "local"},
+    {"kind": "routines", "purpose": "Schedule reminders and inspect runs", "source": "local"},
+    {"kind": "note", "purpose": "Keep a short note on this desk", "source": "local"},
+    {"kind": "count", "purpose": "Track a habit one tap at a time", "source": "local"},
+    {"kind": "weather", "purpose": "Choose a city for the forecast", "source": "network"},
+    {"kind": "board", "purpose": "Connect a project snapshot", "source": "file"},
+    {"kind": "chart", "purpose": "Follow a selected project metric", "source": "file"},
+    {"kind": "instrument", "purpose": "Import a chart panel as JSON", "source": "file"},
+    {"kind": "hub", "purpose": "Review projects and prepare chat drafts", "source": "profile"},
+    {"kind": "inbox", "purpose": "Choose a Telegram account widget", "source": "android"},
+    {"kind": "pin", "purpose": "Pin an installed app", "source": "android"},
+    {"kind": "system", "purpose": "Check battery, memory and storage", "source": "device"},
+    {"kind": "gadgets", "purpose": "Inspect connected devices", "source": "device"},
+    {"kind": "server", "purpose": "Plan services for a home server", "source": "device"},
+    {"kind": "journal", "purpose": "Read events from this session", "source": "local"}
+  ],
+  "desks": [
+    {"id": "daily", "title": "Day plan", "blocks": ["today", "focus", "agent", "routines"]},
+    {"id": "project", "title": "Project desk", "blocks": ["board", "today", "agent", "hub"]},
+    {"id": "lab", "title": "Device lab", "blocks": ["system", "gadgets", "server", "journal"]},
+    {"id": "field", "title": "Field notes", "blocks": ["weather", "note", "count", "focus"]}
+  ],
   "components": [
     {"kind":"trend","title":"Trend","purpose":"Change over time","min":2,"max":48,"width":"full","example":{"title":"Latency","values":[28,27,22,25,16,19,17,14],"unit":"ms"}},
     {"kind":"bars","title":"Bars","purpose":"Compare categories","min":1,"max":8,"width":"full","example":{"title":"Requests","values":[18,30,7],"labels":["API","Web","Files"]}},

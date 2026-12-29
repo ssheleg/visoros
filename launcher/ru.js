@@ -1,5 +1,8 @@
 // Optional Russian translations keyed by the English source label.
 const russian = {
+  "Use as start desk":"Открывать при запуске", "Resume last desk":"Открывать последний стол", "Start desk":"Стартовый стол",
+  "Today":"Сегодня", "Focus timer":"Таймер фокуса", "Routine log":"Журнал правил",
+  "Local assistant":"Локальный помощник", "Personalize":"Персонализация",
   "Next action": "Следующий шаг",
   "Set a goal to guide this desk": "Укажите цель для этого стола",
   "No open tasks": "Открытых задач нет",

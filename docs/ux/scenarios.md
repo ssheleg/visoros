@@ -36,3 +36,14 @@ A user imports a reduced server observation. Show its date and numeric gauges on
 - S20. Save a goal and two tasks. Complete one. Next action identifies the open task. Apply the progress draft and see half complete. Keep task text out of the panel. See [local tools](../../launcher/tests/desk_tools.cjs).
 - S21. Try each example, cancel, edit and apply. Reapply the same panel without duplicating cards. Reject malformed values. See [library](../../launcher/tests/library.cjs) and [desktop tools](../../launcher/tests/test_mcp.py).
 - S22. Schedule a reminder, reject an invalid expression, pause and resume. Catch up only once per rule. Keep Android message delivery optional and retain local activity after permission denial. See [agenda](../../launcher/tests/automations.cjs).
+
+### First use and personalization
+
+- S23. Launch without an account. Start from the Home strip or skip it. The assistant stays available through the prompt and Settings. Retry personalization later. Never interrupt a returning user with a modal.
+- S24. Choose a purpose, name the new desk, select blocks and a color, then review. Back retains edits. Cancel leaves the workspace intact. Creation appends one desk and keeps every other page. Reject blank and duplicate names, stale data and over-capacity layouts.
+- S25. Search by use case, add a block, configure it and find it on the current desk. Distinguish phone-only actions and project imports. Keep all blocks reachable without a model account.
+- S26. Open the assistant, try an example, set a goal and record a task. Show the next action and update progress as tasks change. Never pass command text to another app implicitly.
+- S27. Start a focus timer. Leave the desk, return and resume after a pause. Show the same remaining time across cards and recover from background suspension. Local schedules stay independent.
+- S28. Reach project setup, chat drafts, hardware and server actions from the corresponding desks. Show absent data honestly and retain offline actions with no connected client.
+
+Coverage for S23 to S28 is indexed in the [first use guide](../../launcher/FIRST-USE.md). The [motion tests](../../launcher/tests/motion060.cjs) cover desk direction, the input cue, reduced motion and reserve power. Device-specific outcomes need a separate install receipt.

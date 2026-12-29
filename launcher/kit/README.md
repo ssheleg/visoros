@@ -86,3 +86,7 @@ Use a stable panel title and widget order across refreshes. Limits are measured 
 The [local assistant](../agent-tools.js) calls a JSON-RPC dispatcher inside the launcher. It shares the [catalog](catalog.js) with the desktop tool. No listener runs on the phone. Use `tools/list` and `tools/call` with `search` for operations. The in-process `execute` takes an operation and an optional template ID in `template`. The desktop tool uses the separate input schema above.
 
 Read `desk.context` for the active desk and local agenda. Use `agenda.next` to identify the first open task. Prefer `dashboard.progress` for counts and `dashboard.template` for editable examples. Both return drafts. Apply changes through the review sheet. The [integration test](../tests/desk_tools.cjs) exercises the path from two tasks to a progress panel. Follow [motion and component rules](../MOTION.md) for all new instruments.
+
+## Desk blocks and presets
+
+Read the `blocks` and `desks` arrays in `kit.catalog` before proposing a layout. Every block has a kind, purpose and source. A source indicates what the user needs to supply. A desk is an ordered list of block kinds. A chart panel is a separate format with four instrument kinds. Never pass a desk definition to dashboard.compose. The [first use guide](../FIRST-USE.md) explains how to activate blocks on the phone.

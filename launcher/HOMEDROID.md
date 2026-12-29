@@ -1,4 +1,4 @@
-# Home server | Visor Home 0.5.0
+# Home server | Visor Home 0.6.0
 
 ## Decision and sources
 

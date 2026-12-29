@@ -1,4 +1,4 @@
-# Hardware profile and collaboration | 0.5
+# Hardware profile and collaboration | 0.6
 
 ## Build boundary
 

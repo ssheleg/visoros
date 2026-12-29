@@ -143,6 +143,7 @@ const visorAgenda = (() => {
   }
   function refresh() {
     document.querySelectorAll("[data-agenda-summary]").forEach(renderStatus);
+    window.visorBlocks?.refresh();
   }
   function commit(value, expected, status) {
     try {
@@ -378,5 +379,9 @@ const visorAgenda = (() => {
     renderStatus(status);
     node.append(status);
   }
-  return { open, schedules, card, controls, command, context };
+  function activity() {
+    return readable ? {running:data.rules.filter(r => r.on).length, total:data.rules.length,
+      log:data.log.map(r => ({ok:r.ok, when:r.when}))} : null;
+  }
+  return { open, schedules, card, controls, command, context, activity };
 })();

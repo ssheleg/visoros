@@ -35,7 +35,10 @@ function localizeStarter(saved, defaults) {
   saved.pages.forEach((page, index) => {
     const from = other.pages[index], to = defaults.pages[index];
     if (!from || !page.widgets.some(w => from.widgets.some(ref => ref.type === w.type))) return;
-    if (page.name === from.name && !saved.pages.some(p => p.name === to.name)) page.name = to.name;
+    if (page.name === from.name && !saved.pages.some(p => p.name === to.name)) {
+      if(saved.start===page.name)saved.start=to.name;
+      page.name = to.name;
+    }
     page.widgets.forEach(w => {
       const match = from.widgets.findIndex(ref => ref.type === w.type && ref.title === w.title);
       if (match >= 0) w.title = to.widgets[match].title;

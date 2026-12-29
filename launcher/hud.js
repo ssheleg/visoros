@@ -69,7 +69,7 @@ const hud = (() => {
  function update(){
   cancelAnimationFrame(frame);
   tint=getComputedStyle(home).getPropertyValue("--mint").trim();
-  const calm=frozen||reduced.matches;
+  const calm=frozen||reduced.matches||home.hasAttribute("data-reserve");
   home.classList.toggle("calm",calm);
   if(!visible||document.hidden||!$("overlay").hidden)return;
   paint(0);
@@ -80,7 +80,7 @@ const hud = (() => {
  document.addEventListener("visibilitychange",update);
  window.addEventListener("resize",update);
  new MutationObserver(update).observe($("overlay"),{attributes:true,attributeFilter:["hidden"]});
- new MutationObserver(update).observe(home,{attributes:true,attributeFilter:["data-tone"]});
+ new MutationObserver(update).observe(home,{attributes:true,attributeFilter:["data-tone","data-reserve"]});
  setInterval(()=>{if(!document.hidden&&visible)time()},1000);
  time();update();
  return {action:()=>btn(frozen?tr("Start animation"):tr("Stop animation"),()=>{

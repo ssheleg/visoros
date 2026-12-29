@@ -414,6 +414,9 @@
 /*inline:matrix.css*/
 /*inline:identity.css*/
 /*inline:motion.css*/
+/*inline:assistant.css*/
+/*inline:focus.css*/
+/*inline:welcome.css*/
     </style>
   </head>
   <body>
@@ -454,6 +457,7 @@
 </svg></div>
         </div>
         <nav id="pages"></nav>
+        <div id="welcome" hidden></div>
         <section id="grid"></section>
       </div>
       <div class="dock"><div class="foot" id="dock"></div></div>
@@ -477,6 +481,9 @@
       /*inline:locale.js*/
       $("startup").setAttribute("aria-label", tr("Skip intro"));
       const icons = {
+        focus:"M8 3h8M12 3v3M19 5l2 2-2 2M12 10v5l3 2M4 14a8 8 0 1 1 16 0 8 8 0 1 1-16 0",
+        today:"M3 6l2 2 4-5M12 6h9M3 14l2 2 4-5M12 14h9M12 20h9",
+        routines:"M4 10V4h6M4 10a8 8 0 1 1 0 5M12 8v5l3 2",
         server:"M3 3h18v7H3zM3 14h18v7H3zM6 6h2M6 17h2",
         gadgets:"M6 4h12v16H6zM9 1v3M15 1v3M9 8h6v5H9zM11 17h2",
         hub:"M4 3h16v13H9l-5 5ZM8 8h8M8 12h5",
@@ -546,6 +553,7 @@
         say.timer = setTimeout(() => ($("status").hidden = true), 3600);
       }
       const types = {
+        today:tr("Today"), focus:tr("Focus timer"), routines:tr("Routine log"),
         server:tr("Home server"),gadgets:tr("Gadgets"),hub:(ownerPack.hub||tr("Projects"))+" CEO",journal:tr("Console"),
         instrument:tr("Panel from file"),system:tr("System"),weather:tr("Weather"),agent:tr("Assistant"),inbox:"Telegram",
         note: tr("Note"),
@@ -685,6 +693,7 @@
           active: Number.isInteger(x.active) && pages[x.active] ? x.active : 0,
           tone: oneOf(x.tone, ["dawn", "forest", "plum"]),
           pages,
+          ...(names.has(x.start) ? {start:x.start} : {}),
         };
       }
       let state = empty(),
@@ -696,6 +705,7 @@
         if (raw) {
           let x = JSON.parse(raw);
           state = localizeStarter(layout(x.state), state);
+          if(state.start)state.active=Math.max(0,state.pages.findIndex(p=>p.name===state.start));
           feeds = x.feeds.map(project);
         }
       } catch (e) {
@@ -830,6 +840,8 @@
             b.append(head);
             b.dataset.type=w.type;
             if(w.type==="instrument")b.append(instrumentChart(w.spec),el("small",w.batch+tr(" · Snapshot")));
+            if(w.type==="focus")visorFocus.card(b);
+            if(w.type==="today"||w.type==="routines")visorBlocks.live(b,w.type);
             if(w.type==="weather")forecastCard(b);
             if(w.type==="system")telemetryCard(b);
             if(w.type==="inbox")inboxCard(b,w.slot);
@@ -881,6 +893,7 @@
         );
         if (!cards().length || editing) $("grid").append(btn(tr("New widget"), add, "plus", "tile wide"));
         desktopDock();
+        window.visorStart?.strip();
       }
       function pageEdit(i) {
         const isNew = i < 0;
@@ -896,7 +909,10 @@
               if (isNew) {
                 state.pages.push({ name, widgets: [] });
                 state.active = state.pages.length - 1;
-              } else state.pages[i].name = name;
+              } else {
+                if(state.start===state.pages[i].name)state.start=name;
+                state.pages[i].name = name;
+              }
               editing = false;
               done();
             },
@@ -904,6 +920,16 @@
             "go",
           ),
         ];
+        if (!isNew) {
+          const pinned=state.start===state.pages[i].name;
+          items.push(btn(pinned?tr("Resume last desk"):tr("Use as start desk"),()=>{
+            const old=state;
+            state={...old,start:pinned?undefined:state.pages[i].name};
+            if(!save()){state=old;return}
+            hide();draw();
+            say(pinned?tr("Resume last desk"):tr("Start desk")+" · "+state.start);
+          },"board"));
+        }
         if (!isNew && state.pages.length > 1)
           items.push(
             btn(
@@ -925,15 +951,10 @@
           );
         sheet(isNew ? tr("New desk") : tr("Desk name"), ...items);
       }
-      function add() {
+      function add() { return visorBlocks.open(); }
+      function addBlock(k,t) {
         if (cards().length >= 24) return say(tr("This desk already has 24 widgets"));
-        sheet(
-          tr("New widget"),
-          ...Object.entries(types).map(([k, t]) =>
-            btn(
-              t,
-              () => {
-                if(k==="instrument")return pick("panel");
+        if(k==="instrument")return pick("panel");
                 if (k === "pin") return apps(true);
                 if ((k === "board" || k === "chart") && !feeds.length) return sources();
                 edit(-1, {
@@ -944,15 +965,13 @@
                   color: k === "note" ? "light" : "dark",
                   source: feeds[0]?.id || "",
                 });
-              },
-              k,
-            ),
-          ),
-        );
       }
       function openWidget(i) {
         const w = cards()[i];
         if (editing) return edit(i, w);
+        if(w.type==="today")return visorAgenda.open();
+        if(w.type==="routines")return visorAgenda.schedules();
+        if(w.type==="focus")return visorFocus.open();
         if(w.type==="instrument")return panelDetails(w,i);
         if(w.type==="weather")return forecastOpen();
         if(w.type==="system")return telemetryOpen();
@@ -1071,10 +1090,14 @@
               } catch (e) {
                 return say(tr("Check the widget name and value"));
               }
-              if (existing) cards()[i] = next;
-              else cards().push(next);
-              editing = false;
-              done();
+              const before=state;
+              const draft=layout(state);
+              const target=draft.pages[draft.active].widgets;
+              if(existing)target[i]=next;else target.push(next);
+              state=draft;
+              if(!save()){state=before;return}
+              editing=false;hide();visorIdentity.push("FS",tr("Data saved"));draw();
+              if(!existing)$("grid").querySelectorAll(".tile")[target.length-1]?.scrollIntoView({block:"nearest"});
             },
             null,
             "go",
@@ -1350,6 +1373,8 @@
       function settings() {
         let items = [el("p", bridge ? "Visor Home · Android" : tr("Visor Home · Browser preview"))];
         items.push(btn(tr("Language"), chooseLanguage),
+          btn(tr("Personalize"), () => visorStart.open(), "board"),
+          btn(tr("Local assistant"), () => agentOpen(), "agent"),
           btn(tr("Dashboard library"), () => visorKit.open(), "instrument"),
           btn(tr("Goals and tasks"), () => visorAgenda.open(), "agent"),
           btn(tr("Schedules"), () => visorAgenda.schedules(), "count"),
@@ -1399,6 +1424,12 @@
         sheet(tr("Settings"), ...items);
       }
       function apps(pin){desktopApps(pin)}
+      function returnHome() {
+        hide();editing=false;
+        const index=state.pages.findIndex(p=>p.name===state.start);
+        if(index>=0&&index!==state.active)switchPage(index);else draw();
+        $("scroll").scrollTop=0;
+      }
       function goHome() {
         if(!$("startup").hidden){$("startup").click();return true}
         if (hide()) return true;
@@ -1435,6 +1466,8 @@
       /*inline:hud.js*/
       /*inline:beacon.js*/
       /*inline:identity.js*/
+      /*inline:focus.js*/
+      /*inline:welcome.js*/
       tick();
       setInterval(tick, 10000);
       draw();

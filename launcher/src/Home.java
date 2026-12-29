@@ -289,7 +289,7 @@ public final class Home extends Activity {
     }
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        view.evaluateJavascript("hide();editing=false;draw();document.getElementById('scroll').scrollTop=0", null);
+        view.evaluateJavascript("if(typeof returnHome==='function')returnHome()", null);
     }
     @Override protected void onStart() {
         super.onStart();

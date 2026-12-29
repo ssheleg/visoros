@@ -214,11 +214,24 @@ const visorLocal = (() => {
 
   function run(raw) {
     const addressed = lower(raw).startsWith(lower(name()) + ",");
-    const q = (addressed ? raw.trim().slice(name().length + 1) : raw)
+    let q = (addressed ? raw.trim().slice(name().length + 1) : raw)
       .trim()
       .replace(/^(?:please,?\s+|пожалуйста,\s*|пожалуйста\s+)/i, "");
     if (!q) return say(tr("Enter a command"));
     if (q.length > 600) return say(tr("Limit the command to 600 characters"));
+    const question = lower(q).replace(/[.?!]+$/, "");
+    if (["what's next", "what’s next", "what should i do next", "что дальше"].includes(question))
+      return conversation({question:q, reply:"next"});
+    if (["help", "what can you do", "помощь", "что ты можешь"].includes(question))
+      return conversation({question:q, reply:"help"});
+    if (["what's on this desk", "what’s on this desk", "что на столе"].includes(question))
+      return conversation({question:q, reply:"desk"});
+    if (/^(?:personalize|personalise|персонализация)$/.test(question) && window.visorStart)
+      return window.visorStart.open();
+    if (/^(?:add blocks?|blocks?|блоки|добавить блок)$/.test(question) && window.visorBlocks)
+      return window.visorBlocks.open();
+    q = q.replace(/^(?:i need to|мне нужно) +/i,"Add task ")
+      .replace(/^remind me to +/i,"Remind ");
     if (/^(?:next|next action|дальше)$/i.test(q)) return deskTools.next();
     if (visorAgenda.command(q)) return;
     const m = q.match(
@@ -256,16 +269,70 @@ const visorLocal = (() => {
       if (inbox[1]) return inboxOpen(Number(inbox[1]));
       return sheet("Telegram", ...[1, 2, 3].map((n) => btn(tr("Account ") + n, () => inboxOpen(n))), back());
     }
-    open();
-    $("agentRequest").value = raw;
+    conversation({retry:raw});
     say(tr("Unknown command. Choose an example below"));
   }
 
-  function open(initial = "") {
-    if (typeof initial === "string" && initial.trim()) return run(initial);
-    const input = field(tr("Command"), "agentRequest", "", "input", 600);
+  const l = (en, ru) => language === "ru" ? ru : en;
+  function readout(c) {
+    const panel = el("div", null, "local-readout");
+    const head = el("div", null, "local-meta");
+    head.append(icon("board", 17), el("span", current().name),
+      el("small", l("Widgets ", "Виджеты ") + cards().length + "/24"));
+    panel.append(head);
+    if (!c) {
+      panel.append(el("small", l("Agenda unavailable. Try a desk command.", "Задачи недоступны. Попробуйте команду для стола.")));
+      return panel;
+    }
+    const next = c.tasks.find(t => !t.done);
+    if (c.goal) panel.append(el("small", l("Goal · ", "Цель · ") + c.goal));
+    if (!c.tasks.length) {
+      panel.append(el("strong", c.goal ? l("What’s the first step?", "С чего начнём?")
+        : l("What would you like to do?", "Что хотите сделать?")));
+    } else {
+      const ticks = el("div", null, "local-ticks");
+      ticks.setAttribute("aria-hidden", "true");
+      for (const task of c.tasks) {
+        const tick = el("i");
+        if (task.done) tick.dataset.done = "";
+        if (task === next) tick.dataset.next = "";
+        ticks.append(tick);
+      }
+      const done = c.tasks.filter(t => t.done).length;
+      panel.append(el("strong", next ? l("Next · ", "Дальше · ") + next.text : l("All tasks complete", "Все задачи выполнены")),
+        ticks, el("small", l("Tasks complete · ", "Задачи выполнены · ") + done + "/" + c.tasks.length));
+    }
+    return panel;
+  }
+
+  function conversation({question, reply, retry} = {}) {
+    const c = deskTools.call("desk.context");
+    const nodes = [el("div",tr("Local commands · No language model"),"local-mode")];
+    if (reply || retry) {
+      const response = el("div",null,"local-turn");
+      response.setAttribute("role","status");
+      if (retry) {
+        response.dataset.retry = "";
+        response.append(el("span",l("I don’t recognize that command. Edit it or try an example.",
+          "Такой команды нет. Исправьте текст или выберите пример.")));
+      } else {
+        response.append(el("small", "> " + question));
+        const message = reply === "help"
+          ? l("I can organize desks, track tasks and set reminders. Choose an example to edit before running it.",
+            "Я могу настроить столы, вести задачи и напоминать о них. Выберите пример и измените его перед запуском.")
+          : reply === "desk"
+            ? cards().map(w=>w.title).join(" · ") || l("This desk is empty. Add a block to get started.", "Стол пуст. Добавьте первый блок.")
+            : !c ? l("I can’t read the agenda.", "Не удалось прочитать задачи.")
+              : c.tasks.some(t=>!t.done) ? l("Start with the first open task below.", "Начните с первой открытой задачи ниже.")
+                : l("You have no open tasks. Add one to plan your next step.", "Нет открытых задач. Добавьте задачу для следующего шага.");
+        response.append(el("span",message));
+      }
+      nodes.push(response);
+    }
+    if (reply !== "help" && !retry) nodes.push(readout(c));
+    const input = field(tr("Command"), "agentRequest", retry || "", "input", 600);
     const box = input.querySelector("input");
-    box.placeholder = tr("Add note Buy coffee");
+    box.placeholder = l("Add task Buy coffee", "Добавь задачу Купить кофе");
     box.autocomplete = "off";
     box.setAttribute("enterkeyhint", "go");
     box.onkeydown = (e) => {
@@ -274,33 +341,53 @@ const visorLocal = (() => {
         run(box.value);
       }
     };
-    const shortcuts = el("div");
-    shortcuts.style.cssText = "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px";
-    for (const action of [tr("Summary"), tr("Weather"), "Telegram", tr("Apps")])
-      shortcuts.append(btn(action, () => run(action)));
-    sheet(
-      name(),
-      line(tr("Local commands · No language model")),
-      input,
-      primary(tr("Run"), () => run(box.value)),
-      btn(tr("Next action"), deskTools.next, "agent"),
-      ...visorAgenda.controls(),
-      shortcuts,
-      ...[tr("Add note "), tr("Create desk "), tr("Add counter "), tr("Metric ")].map((prefix) =>
-        btn(prefix.trim(), () => {
-          box.value = prefix;
-          box.focus();
-        }),
-      ),
-      btn(tr("Name and templates"), setup, "settings"),
-    );
+    const composer = el("div",null,"local-command");
+    composer.append(input,primary(tr("Run"),()=>run(box.value)));
+    nodes.push(composer);
+    function grid(...buttons) {
+      const g = el("div",null,"local-grid");
+      g.append(...buttons);
+      return g;
+    }
+    function fill(value) {
+      box.value=value;
+      box.focus();
+      box.setSelectionRange(value.length,value.length);
+      box.scrollIntoView({block:"nearest"});
+    }
+    const example = (value) => btn(value,()=>fill(value));
+    const examples = grid(example(l("What's next?", "Что дальше?")),example(l("What's on this desk?", "Что на столе?")),
+      example(l("Create desk Studio", "Создай стол Студия")),example(l("Remind me to stretch", "Напомни размяться")));
+    const hint = el("small",l("Tap an example to edit it", "Нажмите на пример, чтобы изменить его"),"local-help");
+    if (retry || reply==="help") nodes.push(hint,examples);
+    const start = [];
+    if (!c?.goal) start.push(btn(l("Set a goal", "Указать цель"),()=>fill(l("Goal ", "Цель ")),"pin"));
+    if (c?.tasks.length) start.push(btn(tr("Preview progress panel"), deskTools.progress,"chart"));
+    start.push(btn(l("Add task", "Добавить задачу"),()=>fill(l("Add task ", "Добавь задачу ")),"plus"));
+    if (window.visorBlocks) start.push(btn(l("Add blocks","Добавить блоки"),()=>window.visorBlocks.open(),"apps"));
+    if (window.visorStart) start.push(btn(l("Personalize","Персонализация"),()=>window.visorStart.open(),"settings"));
+    nodes.push(grid(...start),grid(btn(tr("Next action"),deskTools.next,"agent"),...visorAgenda.controls()));
+    if (!retry && reply!=="help") nodes.push(hint,examples);
+    nodes.push(grid(...[tr("Summary"),tr("Weather"),"Telegram",tr("Apps")].map(action=>btn(action,()=>run(action)))),
+      grid(...[tr("Add note "),tr("Create desk "),tr("Add counter "),tr("Metric ")].map(prefix=>btn(prefix.trim(),()=>fill(prefix)))),
+      btn(tr("Name and templates"),setup,"settings"),
+      el("p",l("For a language model, choose an Android app. It opens separately and gets no command text.",
+        "Для работы с языковой моделью выберите приложение Android. Оно откроется отдельно без текста команд."),"local-help"),
+      btn(tr("Agent runtime · ")+runtimeLabel(),runtimeOpen,"agent"));
+    sheet(name(),...nodes);
   }
-
+  function open(initial = "") {
+    if (typeof initial === "string" && initial.trim()) return run(initial);
+    conversation();
+  }
   function card(element) {
-    const command = el("div", "> " + name() + " _");
-    command.style.cssText = "font:600 19px monospace;letter-spacing:-.4px;overflow-wrap:anywhere";
-    element.append(command);
-    visorAgenda.card(element);
+    const tile = el("div",null,"local-tile");
+    const title = el("div",null,"local-name");
+    title.append(icon("agent",18),el("span",name()));
+    tile.append(title);
+    visorAgenda.card(tile);
+    tile.append(el("small",l("Tap to open the selected assistant","Нажмите, чтобы открыть помощника")));
+    element.append(tile);
   }
   return { open, setup, card };
 })();

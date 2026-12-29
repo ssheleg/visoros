@@ -12,7 +12,7 @@ CATALOG = json.loads((BASE / "catalog.js").read_text(encoding="utf-8")
                      .removeprefix("const visorCatalog = ").strip().removesuffix(";"))
 TEMPLATES = {t["id"]: t for t in CATALOG["templates"]}
 TOKENS = dict(re.findall(r"(--[a-z]+):\s*([^;]+);", (BASE / "tokens.css").read_text()))
-TYPES = "server gadgets hub journal instrument system weather agent inbox note count board chart pin".split()
+TYPES = [block["kind"] for block in CATALOG["blocks"]]
 VERSIONS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
 VERSION = "io.modelcontextprotocol/protocolVersion"
 SERVER = {"name": "visor-home-kit", "version": "1.0.0"}
@@ -123,6 +123,7 @@ def call(name, args):
     require(set(data) == set(OPS[op][1]["required"]), "Unexpected or missing input fields")
     if op == "kit.catalog":
         return {"components": CATALOG["components"], "tokens": TOKENS, "deskWidgets": TYPES,
+                "blocks": CATALOG["blocks"], "desks": CATALOG["desks"],
                 "templates": [{k: t[k] for k in ("id", "title", "description")} for t in TEMPLATES.values()],
                 "limits": {"widgets": 12, "title": 48, "labels": 22, "unit": 10, "bytes": 65536},
                 "placement": "Same title and index update a widget. Omitted indexes are retained."}
